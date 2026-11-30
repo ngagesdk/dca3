@@ -7,8 +7,8 @@
 #include "main.h"
 #include "Population.h"
 
-float CIniFile::PedNumberMultiplier = 0.6f;	// dreamcast default
-float CIniFile::CarNumberMultiplier = 0.6f;	// dreamcast default
+Real CIniFile::PedNumberMultiplier = 0.6f;	// dreamcast default
+Real CIniFile::CarNumberMultiplier = 0.6f;	// dreamcast default
 
 void CIniFile::LoadIniFile()
 {
@@ -18,14 +18,14 @@ void CIniFile::LoadIniFile()
 	int f = CFileMgr::OpenFile("gta3.ini", "r");
 	if (f){
 		CFileMgr::ReadLine(f, gString, 200);
-		sscanf(gString, "%f", &PedNumberMultiplier);
+		ScanReals(gString, "%f", &PedNumberMultiplier);
 		PedNumberMultiplier = Min(3.0f, Max(0.5f, PedNumberMultiplier));
 		CFileMgr::ReadLine(f, gString, 200);
-		sscanf(gString, "%f", &CarNumberMultiplier);
+		ScanReals(gString, "%f", &CarNumberMultiplier);
 		CarNumberMultiplier = Min(3.0f, Max(0.5f, CarNumberMultiplier));
 		CFileMgr::CloseFile(f);
 	}
 	#endif
-	CPopulation::MaxNumberOfPedsInUse = DEFAULT_MAX_NUMBER_OF_PEDS * PedNumberMultiplier;
-	CCarCtrl::MaxNumberOfCarsInUse = DEFAULT_MAX_NUMBER_OF_CARS * CarNumberMultiplier;
+	CPopulation::MaxNumberOfPedsInUse = (int32)(PedNumberMultiplier * DEFAULT_MAX_NUMBER_OF_PEDS);
+	CCarCtrl::MaxNumberOfCarsInUse = (int32)(CarNumberMultiplier * DEFAULT_MAX_NUMBER_OF_CARS);
 }

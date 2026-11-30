@@ -21,18 +21,18 @@ class CExplosion
 {
 	eExplosionType m_ExplosionType;
 	CVector m_vecPosition;
-	float m_fRadius;
-	float m_fPropagationRate;
+	Real m_fRadius;
+	Real m_fPropagationRate;
 	CEntity *m_pCreatorEntity;
 	CEntity *m_pVictimEntity;
-	float m_fStopTime;
+	MsTimeF m_fStopTime;
 	uint8 m_nIteration;
 	uint8 m_nActiveCounter;
-	float m_fStartTime;
+	MsTimeF m_fStartTime;
 	uint32 m_nParticlesExpireTime;
-	float m_fPower;
+	Real m_fPower;
 	bool m_bIsBoat;
-	float m_fZshift;
+	Real m_fZshift;
 public:
 	static void Initialise();
 	static void Shutdown();
@@ -42,8 +42,8 @@ public:
 	static CVector *GetExplosionPosition(uint8 id);
 	static bool AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionType type, const CVector &pos, uint32 lifetime);
 	static void Update();
-	static bool TestForExplosionInArea(eExplosionType type, float x1, float x2, float y1, float y2, float z1, float z2);
-	static void RemoveAllExplosionsInArea(CVector pos, float radius);
+	static bool TestForExplosionInArea(eExplosionType type, Real x1, Real x2, Real y1, Real y2, Real z1, Real z2);
+	static void RemoveAllExplosionsInArea(CVector pos, Real radius);
 };
 
 extern CExplosion gaExplosion[NUM_EXPLOSIONS];

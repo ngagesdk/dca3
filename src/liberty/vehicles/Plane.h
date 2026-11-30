@@ -12,18 +12,18 @@ enum ePlaneNodes
 struct CPlaneNode
 {
 	CVector p;	// position
-	float t;	// xy-distance from start on path
+	Real t;	// xy-distance from start on path
 	bool bOnGround;	// i.e. not flying
 };
 
 struct CPlaneInterpolationLine
 {
 	uint8 type;
-	float time;	// when does this keyframe start
+	Real time;	// when does this keyframe start
 	// initial values at start of frame
-	float position;
-	float speed;
-	float acceleration;
+	Real position;
+	Real speed;
+	Real acceleration;
 };
 
 class CPlane : public CVehicle
@@ -33,7 +33,7 @@ public:
 	int16 m_nPlaneId;
 	int16 m_isFarAway;
 	int16 m_nCurPathNode;
-	float m_fSpeed;
+	Real m_fSpeed;
 	uint32 m_nFrameWhenHit;
 	bool m_bHasBeenHit;
 	bool m_bIsDrugRunCesna;
@@ -52,7 +52,7 @@ public:
 
 	static void InitPlanes(void);
 	static void Shutdown(void);
-	static CPlaneNode *LoadPath(char const *filename, int32 &numNodes, float &totalLength, bool loop);
+	static CPlaneNode *LoadPath(char const *filename, int32 &numNodes, Real &totalLength, bool loop);
 	static void UpdatePlanes(void);
 	static bool TestRocketCollision(CVector *rocketPos);
 	static void CreateIncomingCesna(void);
@@ -66,6 +66,6 @@ public:
 
 VALIDATE_SIZE(CPlane, 0x29C);
 
-extern float LandingPoint;
-extern float TakeOffPoint;
-extern float PlanePathPosition[3];
+extern Real LandingPoint;
+extern Real TakeOffPoint;
+extern Real PlanePathPosition[3];

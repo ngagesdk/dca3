@@ -9,9 +9,9 @@ CDoor::CDoor(void)
 }
 
 void
-CDoor::Open(float ratio)
+CDoor::Open(Real ratio)
 {
-	float open;
+	Real open;
 
 	m_fPrevAngle = m_fAngle;
 	open = RetAngleWhenOpen();
@@ -34,7 +34,7 @@ CDoor::Process(CVehicle *vehicle)
 	vecSpeedDiff = Multiply3x3(vecSpeedDiff, vehicle->GetMatrix());
 
 	// air resistance
-	float fSpeedDiff = 0.0f;	// uninitialized in game
+	Real fSpeedDiff = 0.0f;	// uninitialized in game
 	switch(m_nAxis){
 	case 0:	// x-axis
 		if(m_nDirn)
@@ -73,7 +73,7 @@ CDoor::Process(CVehicle *vehicle)
 	m_vecSpeed = speed;
 }
 
-float
+Real
 CDoor::RetAngleWhenClosed(void)
 {
 	if(Abs(m_fMaxAngle) < Abs(m_fMinAngle))
@@ -82,7 +82,7 @@ CDoor::RetAngleWhenClosed(void)
 		return m_fMinAngle;
 }
 
-float
+Real
 CDoor::RetAngleWhenOpen(void)
 {
 	if(Abs(m_fMaxAngle) < Abs(m_fMinAngle))
@@ -91,10 +91,10 @@ CDoor::RetAngleWhenOpen(void)
 		return m_fMaxAngle;
 }
 
-float
+Real
 CDoor::GetAngleOpenRatio(void)
 {
-	float open = RetAngleWhenOpen();
+	Real open = RetAngleWhenOpen();
 	if(open == 0.0f)
 		return 0.0f;
 	return m_fAngle/open;
@@ -122,9 +122,9 @@ CTrainDoor::CTrainDoor(void)
 }
 
 void
-CTrainDoor::Open(float ratio)
+CTrainDoor::Open(Real ratio)
 {
-	float open;
+	Real open;
 
 	m_fPrevPosn = m_fPosn;
 	open = RetTranslationWhenOpen();
@@ -136,7 +136,7 @@ CTrainDoor::Open(float ratio)
 	}
 }
 
-float
+Real
 CTrainDoor::RetTranslationWhenClosed(void)
 {
 	if(Abs(m_fClosedPosn) < Abs(m_fOpenPosn))
@@ -145,7 +145,7 @@ CTrainDoor::RetTranslationWhenClosed(void)
 		return m_fOpenPosn;
 }
 
-float
+Real
 CTrainDoor::RetTranslationWhenOpen(void)
 {
 	if(Abs(m_fClosedPosn) < Abs(m_fOpenPosn))

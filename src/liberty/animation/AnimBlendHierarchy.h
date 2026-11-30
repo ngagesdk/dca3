@@ -15,7 +15,7 @@ public:
 	char name[24];
 	CAnimBlendSequence *sequences;
 	int16 numSequences;
-	float totalLength;
+	Real totalLength;
 
 	CAnimBlendHierarchy(void);
 	void Shutdown(void);

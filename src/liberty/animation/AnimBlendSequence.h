@@ -35,8 +35,8 @@ struct CAnimBlendPlayer {
 	unsigned readOffset_initial;
 
 	uint16_t predicted_y, predicted_p, predicted_r;
-	float predicted_tx = 0, predicted_ty = 0, predicted_tz = 0;
-	float nextDeltaTime;
+	Real predicted_tx = 0, predicted_ty = 0, predicted_tz = 0;
+	Real nextDeltaTime;
 	
 	template <typename T>
 	T read_unaligned(uint32_t ro) {
@@ -67,18 +67,28 @@ struct CAnimBlendPlayer {
 
 	__always_inline CQuaternion fromSphericalFixed(uint16_t y, uint16_t p, uint16_t r) {
 		CQuaternion q;
-		#if !defined(DC_SH4)
+		#if defined(GTA_NGAGE)
+			// y/p/r are fractions of a turn in 1/65536: the binary-angle sine
+			// table takes them directly (<< 16 to its 2^32-per-turn scale)
+			Real ys = Real::FromRaw(fx::SinBin((uint32)y << 16)), yc = Real::FromRaw(fx::SinBin(((uint32)y << 16) + 0x40000000u));
+			Real ps = Real::FromRaw(fx::SinBin((uint32)p << 16)), pc = Real::FromRaw(fx::SinBin(((uint32)p << 16) + 0x40000000u));
+			Real rs = Real::FromRaw(fx::SinBin((uint32)r << 16)), rc = Real::FromRaw(fx::SinBin(((uint32)r << 16) + 0x40000000u));
+			q.w = yc * pc;
+			q.x = yc * ps;
+			q.y = ys * rc;
+			q.z = ys * rs;
+		#elif !defined(DC_SH4)
 			q.w = cos((y / 65536.0f) * 2 * M_PI) * cos((p / 65536.0f) * 2 * M_PI);
 			q.x = cos((y / 65536.0f) * 2 * M_PI) * sin((p / 65536.0f) * 2 * M_PI);
 			q.y = sin((y / 65536.0f) * 2 * M_PI) * cos((r / 65536.0f) * 2 * M_PI);
 			q.z = sin((y / 65536.0f) * 2 * M_PI) * sin((r / 65536.0f) * 2 * M_PI);
 		#else
-			register float __ys __asm__("fr0");
-			register float __yc __asm__("fr1");
-			register float __ps __asm__("fr2");
-			register float __pc __asm__("fr3");
-			register float __rs __asm__("fr4");
-			register float __rc __asm__("fr5");
+			register Real __ys __asm__("fr0");
+			register Real __yc __asm__("fr1");
+			register Real __ps __asm__("fr2");
+			register Real __pc __asm__("fr3");
+			register Real __rs __asm__("fr4");
+			register Real __rc __asm__("fr5");
 
 			__asm__ __volatile__( 
 				R"(
@@ -154,13 +164,13 @@ struct CAnimBlendPlayer {
 				if (byteVal == 128) {
 					uint16_t diff = read<uint16_t>();
 					if (diff != 32768) {
-						predicted_tx += static_cast<int16_t>(diff) / 128.f;
+						predicted_tx += Real(static_cast<int16_t>(diff)) / 128.f;
 					} else {
-						predicted_tx = read<float>();
+						predicted_tx = RealFromFileFloat(read<uint32_t>());
 					}
 				} else {
 					int8_t diff = static_cast<int8_t>(byteVal);
-					predicted_tx += diff / 127.f;
+					predicted_tx += Real(diff) / 127.f;
 				}
 			}
 			// Translation Y:
@@ -169,13 +179,13 @@ struct CAnimBlendPlayer {
 				if (byteVal == 128) {
 					uint16_t diff = read<uint16_t>();
 					if (diff != 32768) {
-						predicted_ty += static_cast<int16_t>(diff) / 128.f;
+						predicted_ty += Real(static_cast<int16_t>(diff)) / 128.f;
 					} else {
-						predicted_ty = read<float>();
+						predicted_ty = RealFromFileFloat(read<uint32_t>());
 					}
 				} else {
 					int8_t diff = static_cast<int8_t>(byteVal);
-					predicted_ty += diff / 127.f;
+					predicted_ty += Real(diff) / 127.f;
 				}
 			}
 			// Translation Z:
@@ -184,13 +194,13 @@ struct CAnimBlendPlayer {
 				if (byteVal == 128) {
 					uint16_t diff = read<uint16_t>();
 					if (diff != 32768) {
-						predicted_tz += static_cast<int16_t>(diff) / 128.f;
+						predicted_tz += Real(static_cast<int16_t>(diff)) / 128.f;
 					} else {
-						predicted_tz = read<float>();
+						predicted_tz = RealFromFileFloat(read<uint32_t>());
 					}
 				} else {
 					int8_t diff = static_cast<int8_t>(byteVal);
-					predicted_tz += diff / 127.f;
+					predicted_tz += Real(diff) / 127.f;
 				}
 			}
 		
@@ -201,12 +211,12 @@ struct CAnimBlendPlayer {
 		{
 			uint8_t byteValPacked = read<uint8_t>();
 			uint8_t byteVal = byteValPacked & 127;
-			float diff;
+			Real diff;
 			if (byteVal == 127) {
 				uint16_t fixed_diff = read<uint16_t>();
-				diff = fixed_diff / 256.f;
+				diff = Real(fixed_diff) / 256.f;
 			} else {
-				diff = byteVal / 256.f;
+				diff = Real(byteVal) / 256.f;
 			}
 			nextDeltaTime = diff;
 
@@ -222,7 +232,7 @@ struct CAnimBlendPlayer {
 	CQuaternion GetNextRotation() {
 		return nextRotation;
 	}
-	float GetNextTimeDelta() {
+	Real GetNextTimeDelta() {
 		return nextDeltaTime;
 	}
 
@@ -245,37 +255,37 @@ struct CAnimBlendPlayer {
 
 	void SeekToStart() {
 		readOffset = 0;
-		float startTime = read_aligned<float>();
-		float endTime = read_aligned<float>();
+		Real startTime = RealFromFileFloat(read_aligned<uint32_t>());
+		Real endTime = RealFromFileFloat(read_aligned<uint32_t>());
 
 		if (type & KF_TRANS) {
 			CVector startTranslation;
 			if (type & FLAGS_HAS_TRANS_LARGE) {
-				startTranslation.x = read_aligned<float>();
-				startTranslation.y = read_aligned<float>();
-				startTranslation.z = read_aligned<float>();
+				startTranslation.x = RealFromFileFloat(read_aligned<uint32_t>());
+				startTranslation.y = RealFromFileFloat(read_aligned<uint32_t>());
+				startTranslation.z = RealFromFileFloat(read_aligned<uint32_t>());
 				predicted_tx = startTranslation.x;
 				predicted_ty = startTranslation.y;
 				predicted_tz = startTranslation.z;
 
 				CVector endTranslation;
 				// Read final translation (may be used for verification or ignored)
-				endTranslation.x = read_aligned<float>();
-				endTranslation.y = read_aligned<float>();
-				endTranslation.z = read_aligned<float>();
+				endTranslation.x = RealFromFileFloat(read_aligned<uint32_t>());
+				endTranslation.y = RealFromFileFloat(read_aligned<uint32_t>());
+				endTranslation.z = RealFromFileFloat(read_aligned<uint32_t>());
 			} else {
-				startTranslation.x = read_aligned<int16_t>() / 128.f;
-				startTranslation.y = read_aligned<int16_t>() / 128.f;
-				startTranslation.z = read_aligned<int16_t>() / 128.f;
+				startTranslation.x = Real(read_aligned<int16_t>()) / 128.f;
+				startTranslation.y = Real(read_aligned<int16_t>()) / 128.f;
+				startTranslation.z = Real(read_aligned<int16_t>()) / 128.f;
 				predicted_tx = startTranslation.x;
 				predicted_ty = startTranslation.y;
 				predicted_tz = startTranslation.z;
 
 				CVector endTranslation;
 				// Read final translation (for completeness)
-				endTranslation.x = read_aligned<int16_t>() / 128.f;
-				endTranslation.y = read_aligned<int16_t>() / 128.f;
-				endTranslation.z = read_aligned<int16_t>() / 128.f;
+				endTranslation.x = Real(read_aligned<int16_t>()) / 128.f;
+				endTranslation.y = Real(read_aligned<int16_t>()) / 128.f;
+				endTranslation.z = Real(read_aligned<int16_t>()) / 128.f;
 			}
 
 			nextTranslation = startTranslation;
@@ -337,35 +347,35 @@ public:
 
 	struct InitData {
 		CVector startTranslation, endTranslation;
-		float endTime;
+		Real endTime;
 	};
 
 	__always_inline InitData GetInitData() {
 		InitData rv;
 		uint32_t readOffset = 0;
 
-		float startTime = read_aligned<float>(readOffset);
-		rv.endTime = read_aligned<float>(readOffset);
+		Real startTime = RealFromFileFloat(read_aligned<uint32_t>(readOffset));
+		rv.endTime = RealFromFileFloat(read_aligned<uint32_t>(readOffset));
 
 		if (type & KF_TRANS) {
 			if (type & FLAGS_HAS_TRANS_LARGE) {
-                rv.startTranslation.x = read_aligned<float>(readOffset);
-                rv.startTranslation.y = read_aligned<float>(readOffset);
-                rv.startTranslation.z = read_aligned<float>(readOffset);
+                rv.startTranslation.x = RealFromFileFloat(read_aligned<uint32_t>(readOffset));
+                rv.startTranslation.y = RealFromFileFloat(read_aligned<uint32_t>(readOffset));
+                rv.startTranslation.z = RealFromFileFloat(read_aligned<uint32_t>(readOffset));
 
                 // Read final translation (may be used for verification or ignored)
-                rv.endTranslation.x = read_aligned<float>(readOffset);
-                rv.endTranslation.y = read_aligned<float>(readOffset);
-                rv.endTranslation.z = read_aligned<float>(readOffset);
+                rv.endTranslation.x = RealFromFileFloat(read_aligned<uint32_t>(readOffset));
+                rv.endTranslation.y = RealFromFileFloat(read_aligned<uint32_t>(readOffset));
+                rv.endTranslation.z = RealFromFileFloat(read_aligned<uint32_t>(readOffset));
             } else {
-                rv.startTranslation.x = read_aligned<int16_t>(readOffset) / 128.f;
-                rv.startTranslation.y = read_aligned<int16_t>(readOffset) / 128.f;
-                rv.startTranslation.z = read_aligned<int16_t>(readOffset) / 128.f;
+                rv.startTranslation.x = Real(read_aligned<int16_t>(readOffset)) / 128.f;
+                rv.startTranslation.y = Real(read_aligned<int16_t>(readOffset)) / 128.f;
+                rv.startTranslation.z = Real(read_aligned<int16_t>(readOffset)) / 128.f;
 
                 // Read final translation (for completeness)
-                rv.endTranslation.x = read_aligned<int16_t>(readOffset) / 128.f;
-                rv.endTranslation.y = read_aligned<int16_t>(readOffset) / 128.f;
-                rv.endTranslation.z = read_aligned<int16_t>(readOffset) / 128.f;
+                rv.endTranslation.x = Real(read_aligned<int16_t>(readOffset)) / 128.f;
+                rv.endTranslation.y = Real(read_aligned<int16_t>(readOffset)) / 128.f;
+                rv.endTranslation.z = Real(read_aligned<int16_t>(readOffset)) / 128.f;
             }
 		} else {
 			rv.startTranslation = { 0, 0, 0 };
@@ -379,7 +389,7 @@ public:
 	CVector GetStartTranslation() {
 		return GetInitData().startTranslation;
 	}
-	float GetEndTime() {
+	Real GetEndTime() {
 		return GetInitData().endTime;
 	}
 	CVector GetEndTranslation() {

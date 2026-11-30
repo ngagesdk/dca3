@@ -13,14 +13,14 @@ class CCopPed : public CPed
 {
 public:
 	int16 m_nRoadblockNode;
-	float m_fDistanceToTarget;
+	Real m_fDistanceToTarget;
 	bool m_bIsInPursuit;
 	bool m_bIsDisabledCop;
 	int8 field_1350;
 	bool m_bBeatingSuspect;
 	bool m_bStopAndShootDisabledZone;
 	bool m_bZoneDisabled;
-	float m_fAbseilPos; // VC leftover, unused
+	Real m_fAbseilPos; // VC leftover, unused
 	eCopType m_nCopType;
 	int8 field_1364;
 

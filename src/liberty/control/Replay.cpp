@@ -89,26 +89,26 @@ uint8 CReplay::ClockHours;
 uint8 CReplay::ClockMinutes;
 uint16 CReplay::OldWeatherType;
 uint16 CReplay::NewWeatherType;
-float CReplay::WeatherInterpolationValue;
-float CReplay::TimeStepNonClipped;
-float CReplay::TimeStep;
-float CReplay::TimeScale;
-float CReplay::CameraFixedX;
-float CReplay::CameraFixedY;
-float CReplay::CameraFixedZ;
+Real CReplay::WeatherInterpolationValue;
+Real CReplay::TimeStepNonClipped;
+Real CReplay::TimeStep;
+Real CReplay::TimeScale;
+Real CReplay::CameraFixedX;
+Real CReplay::CameraFixedY;
+Real CReplay::CameraFixedZ;
 int32 CReplay::OldRadioStation;
 int8 CReplay::CameraMode;
 bool CReplay::bAllowLookAroundCam;
-float CReplay::LoadSceneX;
-float CReplay::LoadSceneY;
-float CReplay::LoadSceneZ;
-float CReplay::CameraFocusX;
-float CReplay::CameraFocusY;
-float CReplay::CameraFocusZ;
+Real CReplay::LoadSceneX;
+Real CReplay::LoadSceneY;
+Real CReplay::LoadSceneZ;
+Real CReplay::CameraFocusX;
+Real CReplay::CameraFocusY;
+Real CReplay::CameraFocusZ;
 bool CReplay::bPlayerInRCBuggy;
-float CReplay::fDistanceLookAroundCam;
-float CReplay::fBetaAngleLookAroundCam;
-float CReplay::fAlphaAngleLookAroundCam;
+Real CReplay::fDistanceLookAroundCam;
+Real CReplay::fBetaAngleLookAroundCam;
+Real CReplay::fAlphaAngleLookAroundCam;
 #ifdef FIX_BUGS
 uint8* CReplay::pGarages;
 CFire* CReplay::FireArray;
@@ -400,7 +400,7 @@ void CReplay::StorePedUpdate(CPed *ped, int id)
 void CReplay::StorePedAnimation(CPed *ped, CStoredAnimationState *state)
 {
 	CAnimBlendAssociation* second;
-	float blend_amount;
+	Real blend_amount;
 	CAnimBlendAssociation* main = RpAnimBlendClumpGetMainAssociation((RpClump*)ped->m_rwObject, &second, &blend_amount);
 	if (main){
 		state->animId = main->animId;
@@ -493,7 +493,7 @@ void CReplay::StoreDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState
 	}
 }
 
-void CReplay::ProcessPedUpdate(CPed *ped, float interpolation, CAddressInReplayBuffer *buffer)
+void CReplay::ProcessPedUpdate(CPed *ped, Real interpolation, CAddressInReplayBuffer *buffer)
 {
 	tPedUpdatePacket *pp = (tPedUpdatePacket*)&buffer->m_pBase[buffer->m_nOffset];
 	if (!ped){
@@ -541,9 +541,9 @@ void CReplay::RetrievePedAnimation(CPed *ped, CStoredAnimationState *state)
 	anim1->SetBlend(1.0f, 1.0f);
 	anim1->callbackType = CAnimBlendAssociation::CB_NONE;
 	if (state->blendAmount && state->secAnimId){
-		float time = state->secTime * 4.0f / 255.0f;
-		float speed = state->secSpeed * 3.0f / 255.0f;
-		float blend = state->blendAmount * 2.0f / 255.0f;
+		Real time = state->secTime * 4.0f / 255.0f;
+		Real speed = state->secSpeed * 3.0f / 255.0f;
+		Real blend = state->blendAmount * 2.0f / 255.0f;
 		CAnimBlendAssociation* anim2 = CAnimManager::BlendAnimation(
 			(RpClump*)ped->m_rwObject,
 			(state->secAnimId > 3) ? ASSOCGRP_STD : ped->m_animGroup,
@@ -555,9 +555,9 @@ void CReplay::RetrievePedAnimation(CPed *ped, CStoredAnimationState *state)
 	}
 	RpAnimBlendClumpRemoveAssociations((RpClump*)ped->m_rwObject, 0x10);
 	if (state->partAnimId){
-		float time = state->partAnimTime * 4.0f / 255.0f;
-		float speed = state->partAnimSpeed * 3.0f / 255.0f;
-		float blend = state->partBlendAmount * 2.0f / 255.0f;
+		Real time = state->partAnimTime * 4.0f / 255.0f;
+		Real speed = state->partAnimSpeed * 3.0f / 255.0f;
+		Real blend = state->partBlendAmount * 2.0f / 255.0f;
 		if (blend > 0.0f && state->partAnimId != ANIM_STD_IDLE){
 			CAnimBlendAssociation* anim3 = CAnimManager::BlendAnimation(
 				(RpClump*)ped->m_rwObject, ASSOCGRP_STD, (AnimationId)state->partAnimId, 1000.0f);
@@ -665,7 +665,7 @@ void CReplay::PlaybackThisFrame(void)
 // next two functions are only found in mobile version
 // most likely they were optimized out for being unused
 
-void CReplay::TriggerPlaybackLastCoupleOfSeconds(uint32 start, uint8 cam_mode, float cam_x, float cam_y, float cam_z, uint32 slomo)
+void CReplay::TriggerPlaybackLastCoupleOfSeconds(uint32 start, uint8 cam_mode, Real cam_x, Real cam_y, Real cam_z, uint32 slomo)
 {
 	if (Mode != MODE_RECORD)
 		return;
@@ -721,7 +721,7 @@ void CReplay::StoreCarUpdate(CVehicle *vehicle, int id)
 	Record.m_nOffset += sizeof(tVehicleUpdatePacket);
 }
 
-void CReplay::ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressInReplayBuffer *buffer)
+void CReplay::ProcessCarUpdate(CVehicle *vehicle, Real interpolation, CAddressInReplayBuffer *buffer)
 {
 	tVehicleUpdatePacket* vp = (tVehicleUpdatePacket*)&buffer->m_pBase[buffer->m_nOffset];
 	if (!vehicle){
@@ -791,7 +791,7 @@ void CReplay::ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressI
 		((CBoat*)vehicle)->m_bIsAnchored = false;
 }
 
-bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer){
+bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, Real interpolation, uint32 *pTimer){
 	/* Mistake. Not even sure what this is even doing here...
 	 * PlayerWanted is a backup to restore at the end of replay.
 	 * Setting current wanted pointer to it makes it useless.
@@ -804,7 +804,7 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, flo
 #endif
 
 	CBulletTraces::Init();
-	float split = 1.0f - interpolation;
+	Real split = 1.0f - interpolation;
 	int ped_min_index = 0; /* Optimization due to peds and vehicles placed in buffer sequentially. */
 	int vehicle_min_index = 0; /* So next ped can't have pool index less than current. */
 	for(;;){
@@ -1072,7 +1072,7 @@ void CReplay::ProcessReplayCamera(void)
 	RwFrameUpdateObjects(RwCameraGetFrame(TheCamera.m_pRwCamera));
 }
 
-void CReplay::TriggerPlayback(uint8 cam_mode, float cam_x, float cam_y, float cam_z, bool load_scene)
+void CReplay::TriggerPlayback(uint8 cam_mode, Real cam_x, Real cam_y, Real cam_z, bool load_scene)
 {
 	if (Mode != MODE_RECORD)
 		return;
@@ -1538,8 +1538,8 @@ void CReplay::ProcessLookAroundCam(void)
 {
 	if (!bAllowLookAroundCam)
 		return;
-	float x_moved = CPad::NewMouseControllerState.x / 200.0f;
-	float y_moved = CPad::NewMouseControllerState.y / 200.0f;
+	Real x_moved = CPad::NewMouseControllerState.x / 200.0f;
+	Real y_moved = CPad::NewMouseControllerState.y / 200.0f;
 	if (x_moved > 0.01f || y_moved > 0.01f) {
 		if (FramesActiveLookAroundCam == 0)
 			fDistanceLookAroundCam = 9.0f;

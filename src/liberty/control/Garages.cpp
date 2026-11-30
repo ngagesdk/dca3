@@ -358,7 +358,7 @@ void CGarage::Update()
 			}
 			break;
 		case GS_CLOSING:
-			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? Real(ROTATED_DOOR_CLOSE_SPEED) : Real(DEFAULT_DOOR_CLOSE_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == 0.0f) {
 				m_eGarageState = GS_FULLYCLOSED;
 				m_nTimeToStartAction = CTimer::GetTimeInMilliseconds() + TIME_TO_RESPRAY;
@@ -455,7 +455,7 @@ void CGarage::Update()
 				m_fY2 + DISTANCE_TO_CALL_OFF_CHASE);
 			break;
 		case GS_OPENING:
-			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? Real(ROTATED_DOOR_OPEN_SPEED) : Real(DEFAULT_DOOR_OPEN_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == m_fDoorHeight) {
 				m_eGarageState = GS_OPENEDCONTAINSCAR;
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
@@ -500,7 +500,7 @@ void CGarage::Update()
 				}
 			break;
 		case GS_CLOSING:
-			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? Real(ROTATED_DOOR_CLOSE_SPEED) : Real(DEFAULT_DOOR_CLOSE_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == 0.0f) {
 				m_eGarageState = GS_FULLYCLOSED;
 				m_nTimeToStartAction = CTimer::GetTimeInMilliseconds() + TIME_TO_SETUP_BOMB;
@@ -566,7 +566,7 @@ void CGarage::Update()
 			}
 			break;
 		case GS_OPENING:
-			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? Real(ROTATED_DOOR_OPEN_SPEED) : Real(DEFAULT_DOOR_OPEN_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == m_fDoorHeight) {
 				m_eGarageState = GS_OPENEDCONTAINSCAR;
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
@@ -586,7 +586,7 @@ void CGarage::Update()
 	case GARAGE_MISSION:
 		switch (m_eGarageState) {
 		case GS_OPENED:
-			if (((CVector2D)FindPlayerCoors() - CVector2D(GetGarageCenterX(), GetGarageCenterY())).MagnitudeSqr() > SQR(DISTANCE_TO_CLOSE_MISSION_GARAGE)) {
+			if (((CVector2D)FindPlayerCoors() - CVector2D(GetGarageCenterX(), GetGarageCenterY())).MagnitudeSqr() > SqrWide(DISTANCE_TO_CLOSE_MISSION_GARAGE)) {
 				if ((CTimer::GetFrameCounter() & 0x1F) == 0 && !IsAnyOtherCarTouchingGarage(nil)) {
 					m_eGarageState = GS_CLOSING;
 					m_bClosingWithoutTargetCar = true;
@@ -602,7 +602,7 @@ void CGarage::Update()
 			}
 			break;
 		case GS_CLOSING:
-			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? Real(ROTATED_DOOR_CLOSE_SPEED) : Real(DEFAULT_DOOR_CLOSE_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == 0.0f) {
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
 				if (m_bClosingWithoutTargetCar)
@@ -631,7 +631,7 @@ void CGarage::Update()
 			}
 			break;
 		case GS_OPENING:
-			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? Real(ROTATED_DOOR_OPEN_SPEED) : Real(DEFAULT_DOOR_OPEN_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == m_fDoorHeight) {
 				m_eGarageState = GS_OPENED;
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
@@ -668,7 +668,7 @@ void CGarage::Update()
 			}
 			break;
 		case GS_CLOSING:
-			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? Real(ROTATED_DOOR_CLOSE_SPEED) : Real(DEFAULT_DOOR_CLOSE_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == 0.0f) {
 				m_eGarageState = GS_FULLYCLOSED;
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
@@ -715,7 +715,7 @@ void CGarage::Update()
 				m_pTarget = FindPlayerVehicle();
 				m_pTarget->RegisterReference((CEntity**)&m_pTarget);
 			}
-			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? Real(ROTATED_DOOR_OPEN_SPEED) : Real(DEFAULT_DOOR_OPEN_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == m_fDoorHeight) {
 				m_eGarageState = GS_OPENED;
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
@@ -764,7 +764,7 @@ void CGarage::Update()
 			}
 			break;
 		case GS_CLOSING:
-			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? Real(ROTATED_DOOR_CLOSE_SPEED) : Real(DEFAULT_DOOR_CLOSE_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == 0.0f) {
 				m_eGarageState = GS_FULLYCLOSED;
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
@@ -804,7 +804,7 @@ void CGarage::Update()
 				m_pTarget = FindPlayerVehicle();
 				m_pTarget->RegisterReference((CEntity**)&m_pTarget);
 			}
-			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? Real(ROTATED_DOOR_OPEN_SPEED) : Real(DEFAULT_DOOR_OPEN_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == m_fDoorHeight) {
 				m_eGarageState = GS_OPENED;
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
@@ -825,7 +825,7 @@ void CGarage::Update()
 				m_eGarageState = GS_CLOSING;
 			break;
 		case GS_CLOSING:
-			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? Real(ROTATED_DOOR_CLOSE_SPEED) : Real(DEFAULT_DOOR_CLOSE_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == 0.0f) {
 				m_eGarageState = GS_FULLYCLOSED;
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
@@ -836,7 +836,7 @@ void CGarage::Update()
 		case GS_FULLYCLOSED:
 			break;
 		case GS_OPENING:
-			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? Real(ROTATED_DOOR_OPEN_SPEED) : Real(DEFAULT_DOOR_OPEN_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == m_fDoorHeight) {
 				m_eGarageState = GS_OPENED;
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
@@ -881,7 +881,12 @@ void CGarage::Update()
 				}
 				if (m_fDoorPos == 0.0f) {
 					CGarages::CrushedCarId = CPools::GetVehiclePool()->GetIndex(m_pTarget);
-					float reward = Min(CRUSHER_MAX_REWARD, CRUSHER_MIN_REWARD + m_pTarget->pHandling->nMonetaryValue * m_pTarget->m_fHealth * CRUSHER_REWARD_COEFFICIENT);
+#ifdef GTA_NGAGE
+					// value*health reaches ~1e8: form it as an int, then divide
+					int32 reward = Min(CRUSHER_MAX_REWARD, CRUSHER_MIN_REWARD + RealMulToInt(m_pTarget->m_fHealth, m_pTarget->pHandling->nMonetaryValue) / 500000);
+#else
+					Real reward = Min(CRUSHER_MAX_REWARD, CRUSHER_MIN_REWARD + m_pTarget->pHandling->nMonetaryValue * m_pTarget->m_fHealth * CRUSHER_REWARD_COEFFICIENT);
+#endif
 					CWorld::Players[CWorld::PlayerInFocus].m_nMoney += reward;
 					DestroyVehicleAndDriverAndPassengers(m_pTarget);
 					++CStats::CarsCrushed;
@@ -897,7 +902,7 @@ void CGarage::Update()
 			break;
 		case GS_AFTERDROPOFF:
 			if (CTimer::GetTimeInMilliseconds() <= m_nTimeToStartAction) {
-				UpdateCrusherShake((myrand() & 0xFF - 128) * 0.0002f, (myrand() & 0xFF - 128) * 0.0002f);
+				UpdateCrusherShake(Real(myrand() & (0xFF - 128)) * 0.0002f, Real(myrand() & (0xFF - 128)) * 0.0002f);
 			}
 			else {
 				UpdateCrusherShake(0.0f, 0.0f);
@@ -925,7 +930,7 @@ void CGarage::Update()
 	case GARAGE_MISSION_KEEPCAR_REMAINCLOSED:
 		switch (m_eGarageState) {
 		case GS_OPENED:
-			if (((CVector2D)FindPlayerCoors() - CVector2D(GetGarageCenterX(), GetGarageCenterY())).MagnitudeSqr() > SQR(DISTANCE_TO_CLOSE_MISSION_GARAGE) &&
+			if (((CVector2D)FindPlayerCoors() - CVector2D(GetGarageCenterX(), GetGarageCenterY())).MagnitudeSqr() > SqrWide(DISTANCE_TO_CLOSE_MISSION_GARAGE) &&
 				!IsAnyOtherCarTouchingGarage(nil)) {
 				m_eGarageState = GS_CLOSING;
 				m_bClosingWithoutTargetCar = true;
@@ -938,7 +943,7 @@ void CGarage::Update()
 			}
 			break;
 		case GS_CLOSING:
-			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? Real(ROTATED_DOOR_CLOSE_SPEED) : Real(DEFAULT_DOOR_CLOSE_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == 0.0f) {
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
 				if (m_bClosingWithoutTargetCar)
@@ -966,7 +971,7 @@ void CGarage::Update()
 				m_eGarageState = GS_OPENING;
 			break;
 		case GS_OPENING:
-			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? Real(ROTATED_DOOR_OPEN_SPEED) : Real(DEFAULT_DOOR_OPEN_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == m_fDoorHeight) {
 				m_eGarageState = GS_OPENED;
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
@@ -986,7 +991,7 @@ void CGarage::Update()
 	case GARAGE_FOR_SCRIPT_TO_OPEN:
 		switch (m_eGarageState) {
 		case GS_OPENING:
-			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? Real(ROTATED_DOOR_OPEN_SPEED) : Real(DEFAULT_DOOR_OPEN_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == m_fDoorHeight) {
 				m_eGarageState = GS_OPENED;
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
@@ -1006,7 +1011,7 @@ void CGarage::Update()
 	case GARAGE_FOR_SCRIPT_TO_OPEN_AND_CLOSE:
 		switch (m_eGarageState) {
 		case GS_CLOSING:
-			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? Real(ROTATED_DOOR_CLOSE_SPEED) : Real(DEFAULT_DOOR_CLOSE_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == 0.0f) {
 				m_eGarageState = GS_FULLYCLOSED;
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
@@ -1014,7 +1019,7 @@ void CGarage::Update()
 			UpdateDoorsHeight();
 			break;
 		case GS_OPENING:
-			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? Real(ROTATED_DOOR_OPEN_SPEED) : Real(DEFAULT_DOOR_OPEN_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == m_fDoorHeight) {
 				m_eGarageState = GS_OPENED;
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
@@ -1036,7 +1041,7 @@ void CGarage::Update()
 		switch (m_eGarageState) {
 		case GS_OPENED:
 		{
-			float distance = CalcDistToGarageRectangleSquared(FindPlayerCoors().x, FindPlayerCoors().y);
+			Wide distance = CalcDistToGarageRectangleSquared(FindPlayerCoors().x, FindPlayerCoors().y);
 			// Close car doors either if player is far, or if he is in vehicle and garage is full,
 			// or if player is very very far so that we can remove whatever is blocking garage door without him noticing
 			if ((distance > SQR(DISTANCE_TO_CLOSE_HIDEOUT_GARAGE_IN_CAR) ||
@@ -1055,7 +1060,7 @@ void CGarage::Update()
 			break;
 		}
 		case GS_CLOSING:
-			m_fDoorPos = Max(0.0f, m_fDoorPos - HIDEOUT_DOOR_SPEED_COEFFICIENT * (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Max(0.0f, m_fDoorPos - HIDEOUT_DOOR_SPEED_COEFFICIENT * (m_bRotatedDoor ? Real(ROTATED_DOOR_CLOSE_SPEED) : Real(DEFAULT_DOOR_CLOSE_SPEED)) * CTimer::GetTimeStep());
 			if (!IsPlayerOutsideGarage())
 				m_eGarageState = GS_OPENING;
 			else if (m_fDoorPos == 0.0f) {
@@ -1072,12 +1077,12 @@ void CGarage::Update()
 			break;
 		case GS_FULLYCLOSED:
 		{
-			float distance = CalcDistToGarageRectangleSquared(FindPlayerCoors().x, FindPlayerCoors().y);
+			Wide distance = CalcDistToGarageRectangleSquared(FindPlayerCoors().x, FindPlayerCoors().y);
 			if (distance < SQR(DISTANCE_TO_OPEN_HIDEOUT_GARAGE_ON_FOOT) ||
 				distance < SQR(DISTANCE_TO_OPEN_HIDEOUT_GARAGE_IN_CAR) && FindPlayerVehicle()) {
 				if (FindPlayerVehicle() && CGarages::CountCarsInHideoutGarage(m_eGarageType) >= CGarages::FindMaxNumStoredCarsForGarage(m_eGarageType)) {
 					if (m_pDoor1) {
-						if (((CVector2D)FindPlayerVehicle()->GetPosition() - (CVector2D)m_pDoor1->GetPosition()).MagnitudeSqr() < SQR(DISTANCE_TO_SHOW_HIDEOUT_MESSAGE) &&
+						if (((CVector2D)FindPlayerVehicle()->GetPosition() - (CVector2D)m_pDoor1->GetPosition()).MagnitudeSqr() < SqrWide(DISTANCE_TO_SHOW_HIDEOUT_MESSAGE) &&
 							CTimer::GetTimeInMilliseconds() - CGarages::LastTimeHelpMessage > TIME_BETWEEN_HIDEOUT_MESSAGES) {
 							CHud::SetHelpMessage(TheText.Get("GA_21"), false); // You cannot store any more cars in this garage.
 							CGarages::LastTimeHelpMessage = CTimer::GetTimeInMilliseconds();
@@ -1103,7 +1108,7 @@ void CGarage::Update()
 			break;
 		}
 		case GS_OPENING:
-			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + HIDEOUT_DOOR_SPEED_COEFFICIENT * (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + HIDEOUT_DOOR_SPEED_COEFFICIENT * (m_bRotatedDoor ? Real(ROTATED_DOOR_OPEN_SPEED) : Real(DEFAULT_DOOR_OPEN_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == m_fDoorHeight) {
 				m_eGarageState = GS_OPENED;
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
@@ -1120,7 +1125,7 @@ void CGarage::Update()
 	case GARAGE_KEEPS_OPENING_FOR_SPECIFIC_CAR:
 		switch (m_eGarageState) {
 		case GS_OPENED:
-			if (((CVector2D)FindPlayerCoors() - CVector2D(GetGarageCenterX(), GetGarageCenterY())).MagnitudeSqr() > SQR(DISTANCE_TO_CLOSE_MISSION_GARAGE)) {
+			if (((CVector2D)FindPlayerCoors() - CVector2D(GetGarageCenterX(), GetGarageCenterY())).MagnitudeSqr() > SqrWide(DISTANCE_TO_CLOSE_MISSION_GARAGE)) {
 				if (m_pTarget && IsEntityEntirelyOutside(m_pTarget, 0.0f) && !IsAnyOtherCarTouchingGarage(nil)) {
 					m_eGarageState = GS_CLOSING;
 					m_bClosingWithoutTargetCar = true;
@@ -1128,7 +1133,7 @@ void CGarage::Update()
 			}
 			break;
 		case GS_CLOSING:
-			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? ROTATED_DOOR_CLOSE_SPEED : DEFAULT_DOOR_CLOSE_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Max(0.0f, m_fDoorPos - (m_bRotatedDoor ? Real(ROTATED_DOOR_CLOSE_SPEED) : Real(DEFAULT_DOOR_CLOSE_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == 0.0f) {
 				m_eGarageState = GS_FULLYCLOSED;
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_CLOSED, 1.0f);
@@ -1144,7 +1149,7 @@ void CGarage::Update()
 				m_eGarageState = GS_OPENING;
 			break;
 		case GS_OPENING:
-			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? ROTATED_DOOR_OPEN_SPEED : DEFAULT_DOOR_OPEN_SPEED) * CTimer::GetTimeStep());
+			m_fDoorPos = Min(m_fDoorHeight, m_fDoorPos + (m_bRotatedDoor ? Real(ROTATED_DOOR_OPEN_SPEED) : Real(DEFAULT_DOOR_OPEN_SPEED)) * CTimer::GetTimeStep());
 			if (m_fDoorPos == m_fDoorHeight) {
 				m_eGarageState = GS_OPENED;
 				DMAudio.PlayOneShot(hGarages, SOUND_GARAGE_DOOR_OPENED, 1.0f);
@@ -1183,7 +1188,7 @@ bool CGarage::IsStaticPlayerCarEntirelyInside()
 		Abs(pVehicle->GetSpeed().y) > 0.01f ||
 		Abs(pVehicle->GetSpeed().z) > 0.01f)
 		return false;
-	if (pVehicle->GetSpeed().MagnitudeSqr() > SQR(0.01f))
+	if (pVehicle->GetSpeed().MagnitudeSqr() > SqrWide(0.01f))
 		return false;
 	return IsEntityEntirelyInside3D(pVehicle, 0.0f);
 }
@@ -1196,7 +1201,7 @@ bool CGarage::IsEntityEntirelyInside(CEntity * pEntity)
 	CColModel* pColModel = pEntity->GetColModel();
 	for (int i = 0; i < pColModel->numSpheres; i++) {
 		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
-		float radius = pColModel->spheres[i].radius;
+		Real radius = pColModel->spheres[i].radius;
 		if (pos.x - radius < m_fX1 || pos.x + radius > m_fX2 ||
 			pos.y - radius < m_fY1 || pos.y + radius > m_fY2)
 			return false;
@@ -1204,7 +1209,7 @@ bool CGarage::IsEntityEntirelyInside(CEntity * pEntity)
 	return true;
 }
 
-bool CGarage::IsEntityEntirelyInside3D(CEntity * pEntity, float fMargin)
+bool CGarage::IsEntityEntirelyInside3D(CEntity * pEntity, Real fMargin)
 {
 	if (pEntity->GetPosition().x < m_fX1 - fMargin || pEntity->GetPosition().x > m_fX2 + fMargin ||
 		pEntity->GetPosition().y < m_fY1 - fMargin || pEntity->GetPosition().y > m_fY2 + fMargin ||
@@ -1213,7 +1218,7 @@ bool CGarage::IsEntityEntirelyInside3D(CEntity * pEntity, float fMargin)
 	CColModel* pColModel = pEntity->GetColModel();
 	for (int i = 0; i < pColModel->numSpheres; i++) {
 		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
-		float radius = pColModel->spheres[i].radius;
+		Real radius = pColModel->spheres[i].radius;
 		if (pos.x + radius < m_fX1 - fMargin || pos.x - radius > m_fX2 + fMargin ||
 			pos.y + radius < m_fY1 - fMargin || pos.y - radius > m_fY2 + fMargin ||
 			pos.z + radius < m_fZ1 - fMargin || pos.z - radius > m_fZ2 + fMargin)
@@ -1222,7 +1227,7 @@ bool CGarage::IsEntityEntirelyInside3D(CEntity * pEntity, float fMargin)
 	return true;
 }
 
-bool CGarage::IsEntityEntirelyOutside(CEntity * pEntity, float fMargin)
+bool CGarage::IsEntityEntirelyOutside(CEntity * pEntity, Real fMargin)
 {
 	if (pEntity->GetPosition().x > m_fX1 - fMargin && pEntity->GetPosition().x < m_fX2 + fMargin &&
 		pEntity->GetPosition().y > m_fY1 - fMargin && pEntity->GetPosition().y < m_fY2 + fMargin)
@@ -1230,7 +1235,7 @@ bool CGarage::IsEntityEntirelyOutside(CEntity * pEntity, float fMargin)
 	CColModel* pColModel = pEntity->GetColModel();
 	for (int i = 0; i < pColModel->numSpheres; i++) {
 		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
-		float radius = pColModel->spheres[i].radius;
+		Real radius = pColModel->spheres[i].radius;
 		if (pos.x + radius > m_fX1 - fMargin && pos.x - radius < m_fX2 + fMargin &&
 			pos.y + radius > m_fY1 - fMargin && pos.y - radius < m_fY2 + fMargin)
 			return false;
@@ -1254,7 +1259,7 @@ bool CGarage::IsPlayerOutsideGarage()
 
 bool CGarage::IsEntityTouching3D(CEntity * pEntity)
 {
-	float radius = pEntity->GetBoundRadius();
+	Real radius = pEntity->GetBoundRadius();
 	if (m_fX1 - radius > pEntity->GetPosition().x || m_fX2 + radius < pEntity->GetPosition().x ||
 		m_fY1 - radius > pEntity->GetPosition().y || m_fY2 + radius < pEntity->GetPosition().y ||
 		m_fZ1 - radius > pEntity->GetPosition().z || m_fZ2 + radius < pEntity->GetPosition().z)
@@ -1271,12 +1276,12 @@ bool CGarage::IsEntityTouching3D(CEntity * pEntity)
 	return false;
 }
 
-bool CGarage::EntityHasASphereWayOutsideGarage(CEntity * pEntity, float fMargin)
+bool CGarage::EntityHasASphereWayOutsideGarage(CEntity * pEntity, Real fMargin)
 {
 	CColModel* pColModel = pEntity->GetColModel();
 	for (int i = 0; i < pColModel->numSpheres; i++) {
 		CVector pos = pEntity->GetMatrix() * pColModel->spheres[i].center;
-		float radius = pColModel->spheres[i].radius;
+		Real radius = pColModel->spheres[i].radius;
 		if (pos.x + radius + fMargin < m_fX1 || pos.x - radius - fMargin > m_fX2 ||
 			pos.y + radius + fMargin < m_fY1 || pos.y - radius - fMargin > m_fY2 ||
 			pos.z + radius + fMargin < m_fZ1 || pos.z - radius - fMargin > m_fZ2)
@@ -1297,7 +1302,7 @@ bool CGarage::IsAnyOtherCarTouchingGarage(CVehicle * pException)
 		CColModel* pColModel = pVehicle->GetColModel();
 		for (int i = 0; i < pColModel->numSpheres; i++) {
 			CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
-			float radius = pColModel->spheres[i].radius;
+			Real radius = pColModel->spheres[i].radius;
 			if (pos.x + radius > m_fX1 && pos.x - radius < m_fX2 &&
 				pos.y + radius > m_fY1 && pos.y - radius < m_fY2 &&
 				pos.z + radius > m_fZ1 && pos.z - radius < m_fZ2)
@@ -1319,7 +1324,7 @@ bool CGarage::IsAnyOtherPedTouchingGarage(CPed * pException)
 		CColModel* pColModel = pException->GetColModel();
 		for (int i = 0; i < pColModel->numSpheres; i++) {
 			CVector pos = pPed->GetMatrix() * pColModel->spheres[i].center;
-			float radius = pColModel->spheres[i].radius;
+			Real radius = pColModel->spheres[i].radius;
 			if (pos.x + radius > m_fX1 && pos.x - radius < m_fX2 &&
 				pos.y + radius > m_fY1 && pos.y - radius < m_fY2 &&
 				pos.z + radius > m_fZ1 && pos.z - radius < m_fZ2)
@@ -1341,7 +1346,7 @@ bool CGarage::IsAnyCarBlockingDoor()
 		CColModel* pColModel = pVehicle->GetColModel();
 		for (int i = 0; i < pColModel->numSpheres; i++) {
 			CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
-			float radius = pColModel->spheres[i].radius;
+			Real radius = pColModel->spheres[i].radius;
 			if (pos.x + radius < m_fX1 || pos.x - radius > m_fX2 ||
 				pos.y + radius < m_fY1 || pos.y - radius > m_fY2 ||
 				pos.z + radius < m_fZ1 || pos.z - radius > m_fZ2)
@@ -1411,9 +1416,9 @@ void CGarages::PrintMessages()
 		CFont::SetColor(CRGBA(0, 0, 0, 255));
 
 #if defined(PS2_HUD) || defined (FIX_BUGS)
-		float y_offset = SCREEN_HEIGHT / 3; // THIS is PS2 calculation
+		Real y_offset = SCREEN_HEIGHT / 3; // THIS is PS2 calculation
 #else
-		float y_offset = SCREEN_HEIGHT / 2 - SCREEN_SCALE_Y(84.0f); // This is PC and results in text being written over some HUD elements
+		Real y_offset = SCREEN_HEIGHT / 2 - SCREEN_SCALE_Y(84.0f); // This is PC and results in text being written over some HUD elements
 #endif
 
 		if (MessageNumberInString2 >= 0) {
@@ -1496,9 +1501,9 @@ void CGarage::UpdateDoorsHeight()
 	}
 }
 
-void CGarage::BuildRotatedDoorMatrix(CEntity * pDoor, float fPosition)
+void CGarage::BuildRotatedDoorMatrix(CEntity * pDoor, Real fPosition)
 {
-	float fAngle = -fPosition * HALFPI;
+	Real fAngle = -fPosition * HALFPI;
 	CVector up(-Sin(fAngle) * pDoor->GetForward().y, Sin(fAngle) * pDoor->GetForward().x, Cos(fAngle));
 	pDoor->GetRight() = CrossProduct(up, pDoor->GetForward());
 	pDoor->GetUp() = up;
@@ -1512,7 +1517,7 @@ void CGarage::UpdateCrusherAngle()
 	m_pDoor2->UpdateRwFrame();
 }
 
-void CGarage::UpdateCrusherShake(float X, float Y)
+void CGarage::UpdateCrusherShake(Real X, Real Y)
 {
 	RefreshDoorPointers(false);
 	m_pDoor1->GetMatrix().GetPosition().x += X;
@@ -1715,9 +1720,9 @@ void CGarage::CloseThisGarage()
 		m_eGarageState = GS_CLOSING;
 }
 
-float CGarage::CalcDistToGarageRectangleSquared(float X, float Y)
+Wide CGarage::CalcDistToGarageRectangleSquared(Real X, Real Y)
 {
-	float distX, distY;
+	Real distX, distY;
 	if (X < m_fX1)
 		distX = m_fX1 - X;
 	else if (X > m_fX2)
@@ -1730,17 +1735,17 @@ float CGarage::CalcDistToGarageRectangleSquared(float X, float Y)
 		distY = Y - m_fY2;
 	else
 		distY = 0.0f;
-	return SQR(distX) + SQR(distY);
+	return SqrWide(distX) + SqrWide(distY);
 }
 
-float CGarage::CalcSmallestDistToGarageDoorSquared(float X, float Y)
+Wide CGarage::CalcSmallestDistToGarageDoorSquared(Real X, Real Y)
 {
-	float dist1 = 10000000.0f;
-	float dist2 = 10000000.0f;
+	Wide dist1 = SqrWide(REAL_HUGE);
+	Wide dist2 = SqrWide(REAL_HUGE);
 	if (m_pDoor1)
-		dist1 = SQR(m_fDoor1X - X) + SQR(m_fDoor1Y - Y);
+		dist1 = SqrWide(m_fDoor1X - X) + SqrWide(m_fDoor1Y - Y);
 	if (m_pDoor2)
-		dist2 = SQR(m_fDoor2X - X) + SQR(m_fDoor2Y - Y);
+		dist2 = SqrWide(m_fDoor2X - X) + SqrWide(m_fDoor2Y - Y);
 	return Min(dist1, dist2);
 }
 
@@ -2021,7 +2026,7 @@ void CGarages::GivePlayerDetonator()
 	FindPlayerPed()->GetWeapon(FindPlayerPed()->GetWeaponSlot(WEAPONTYPE_DETONATOR)).m_eWeaponState = WEAPONSTATE_READY;
 }
 
-float CGarages::FindDoorHeightForMI(int32 mi)
+Real CGarages::FindDoorHeightForMI(int32 mi)
 {
 	return CModelInfo::GetColModel(mi)->boundingBox.max.z - CModelInfo::GetColModel(mi)->boundingBox.min.z - 0.1f;
 }
@@ -2066,7 +2071,7 @@ void CGarage::TidyUpGarageClose()
 			CColModel* pColModel = pVehicle->GetColModel();
 			for (int i = 0; i < pColModel->numSpheres; i++) {
 				CVector pos = pVehicle->GetMatrix() * pColModel->spheres[i].center;
-				float radius = pColModel->spheres[i].radius;
+				Real radius = pColModel->spheres[i].radius;
 				if (pos.x + radius < m_fX1 || pos.x - radius > m_fX2 ||
 					pos.y + radius < m_fY1 || pos.y - radius > m_fY2 ||
 					pos.z + radius < m_fZ1 || pos.z - radius > m_fZ2) {
@@ -2151,12 +2156,12 @@ void CGarage::CenterCarInGarage(CVehicle* pVehicle)
 	if (IsAnyOtherPedTouchingGarage(FindPlayerPed()))
 		return;
 	CVector pos = pVehicle->GetPosition();
-	float garageX = GetGarageCenterX();
-	float garageY = GetGarageCenterY();
-	float offsetX = garageX - pos.x;
-	float offsetY = garageY - pos.y;
-	float offsetZ = pos.z - pos.z;
-	float distance = CVector(offsetX, offsetY, offsetZ).Magnitude();
+	Real garageX = GetGarageCenterX();
+	Real garageY = GetGarageCenterY();
+	Real offsetX = garageX - pos.x;
+	Real offsetY = garageY - pos.y;
+	Real offsetZ = pos.z - pos.z;
+	Real distance = CVector(offsetX, offsetY, offsetZ).Magnitude();
 	if (distance < RESPRAY_CENTERING_COEFFICIENT) {
 		pVehicle->GetMatrix().GetPosition().x = GetGarageCenterX();
 		pVehicle->GetMatrix().GetPosition().y = GetGarageCenterY();

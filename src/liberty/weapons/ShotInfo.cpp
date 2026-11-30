@@ -11,7 +11,7 @@
 #include "Fire.h"
 
 CShotInfo gaShotInfo[NUMSHOTINFOS];
-float CShotInfo::ms_afRandTable[20];
+Real CShotInfo::ms_afRandTable[20];
 
 #ifdef SQUEEZE_PERFORMANCE
 uint32 shotInfoInUse;
@@ -38,7 +38,7 @@ CShotInfo::Initialise()
 	}
 
 	// Not random for sure
-	float nextVal = -0.05f;
+	Real nextVal = -0.05f;
 	for (int i = 0; i < ARRAY_SIZE(ms_afRandTable); i++) {
 		ms_afRandTable[i] = nextVal;
 		nextVal += 0.005f;
@@ -82,7 +82,7 @@ CShotInfo::AddShot(CEntity *sourceEntity, eWeaponType weapon, CVector startPos, 
 		gaShotInfo[slot].m_areaAffected *= weaponInfo->m_fSpeed;
 
 	gaShotInfo[slot].m_sourceEntity = sourceEntity;
-	gaShotInfo[slot].m_timeout = CTimer::GetTimeInMilliseconds() + weaponInfo->m_fLifespan;
+	gaShotInfo[slot].m_timeout = CTimer::GetTimeInMilliseconds() + (uint32)(int32)weaponInfo->m_fLifespan;
 
 	return true;
 }
@@ -127,7 +127,7 @@ CShotInfo::Update()
 		if (shot.m_sourceEntity) {
 			assert(shot.m_sourceEntity->IsPed());
 			CPed *ped = (CPed*) shot.m_sourceEntity;
-			float radius = Max(1.0f, shot.m_radius);
+			Real radius = Max(Real(1.0f), shot.m_radius);
 
 			for (int i = 0; i < ped->m_numNearPeds; ++i) {
 				CPed *nearPed = ped->m_nearPeds[i];

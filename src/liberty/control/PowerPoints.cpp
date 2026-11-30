@@ -12,7 +12,7 @@ void CPowerPoints::Init()
 void CPowerPoints::Update()
 {}
 
-void CPowerPoints::GenerateNewOne(float, float, float, float, float, float, uint8)
+void CPowerPoints::GenerateNewOne(Real, Real, Real, Real, Real, Real, uint8)
 {}
 
 void CPowerPoints::Save(uint8**, uint32*)

@@ -49,7 +49,7 @@ void CRunningScript::UpdateCompareFlag(bool flag)
 void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
-	float X, Y, Z, dX, dY, dZ;
+	Real X, Y, Z, dX, dY, dZ;
 	switch (command) {
 	case COMMAND_LOCATE_PLAYER_ANY_MEANS_3D:
 	case COMMAND_LOCATE_PLAYER_ON_FOOT_3D:
@@ -80,17 +80,17 @@ void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
 	default:
 		break;
 	}
-	X = *(float*)&ScriptParams[1];
-	Y = *(float*)&ScriptParams[2];
+	X = *(Real*)&ScriptParams[1];
+	Y = *(Real*)&ScriptParams[2];
 	if (b3D) {
-		Z = *(float*)&ScriptParams[3];
-		dX = *(float*)&ScriptParams[4];
-		dY = *(float*)&ScriptParams[5];
-		dZ = *(float*)&ScriptParams[6];
+		Z = *(Real*)&ScriptParams[3];
+		dX = *(Real*)&ScriptParams[4];
+		dY = *(Real*)&ScriptParams[5];
+		dZ = *(Real*)&ScriptParams[6];
 		debug = ScriptParams[7];
 	} else {
-		dX = *(float*)&ScriptParams[3];
-		dY = *(float*)&ScriptParams[4];
+		dX = *(Real*)&ScriptParams[3];
+		dY = *(Real*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
 	if (!decided) {
@@ -150,7 +150,7 @@ void CRunningScript::LocatePlayerCommand(int32 command, uint32* pIp)
 void CRunningScript::LocatePlayerCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
-	float X, Y, Z, dX, dY, dZ;
+	Real X, Y, Z, dX, dY, dZ;
 	switch (command) {
 	case COMMAND_LOCATE_PLAYER_ANY_MEANS_CHAR_3D:
 	case COMMAND_LOCATE_PLAYER_ON_FOOT_CHAR_3D:
@@ -175,10 +175,10 @@ void CRunningScript::LocatePlayerCharCommand(int32 command, uint32* pIp)
 		Y = pTarget->GetPosition().y;
 		Z = pTarget->GetPosition().z;
 	}
-	dX = *(float*)&ScriptParams[2];
-	dY = *(float*)&ScriptParams[3];
+	dX = *(Real*)&ScriptParams[2];
+	dY = *(Real*)&ScriptParams[3];
 	if (b3D) {
-		dZ = *(float*)&ScriptParams[4];
+		dZ = *(Real*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
 	else {
@@ -237,7 +237,7 @@ void CRunningScript::LocatePlayerCharCommand(int32 command, uint32* pIp)
 void CRunningScript::LocatePlayerCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
-	float X, Y, Z, dX, dY, dZ;
+	Real X, Y, Z, dX, dY, dZ;
 	switch (command) {
 	case COMMAND_LOCATE_PLAYER_ANY_MEANS_CAR_3D:
 	case COMMAND_LOCATE_PLAYER_ON_FOOT_CAR_3D:
@@ -256,10 +256,10 @@ void CRunningScript::LocatePlayerCarCommand(int32 command, uint32* pIp)
 	X = pTarget->GetPosition().x;
 	Y = pTarget->GetPosition().y;
 	Z = pTarget->GetPosition().z;
-	dX = *(float*)&ScriptParams[2];
-	dY = *(float*)&ScriptParams[3];
+	dX = *(Real*)&ScriptParams[2];
+	dY = *(Real*)&ScriptParams[3];
 	if (b3D) {
-		dZ = *(float*)&ScriptParams[4];
+		dZ = *(Real*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
 	else {
@@ -314,7 +314,7 @@ void CRunningScript::LocatePlayerCarCommand(int32 command, uint32* pIp)
 void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
-	float X, Y, Z, dX, dY, dZ;
+	Real X, Y, Z, dX, dY, dZ;
 	switch (command) {
 	case COMMAND_LOCATE_CHAR_ANY_MEANS_3D:
 	case COMMAND_LOCATE_CHAR_ON_FOOT_3D:
@@ -347,18 +347,18 @@ void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 	default:
 		break;
 	}
-	X = *(float*)&ScriptParams[1];
-	Y = *(float*)&ScriptParams[2];
+	X = *(Real*)&ScriptParams[1];
+	Y = *(Real*)&ScriptParams[2];
 	if (b3D) {
-		Z = *(float*)&ScriptParams[3];
-		dX = *(float*)&ScriptParams[4];
-		dY = *(float*)&ScriptParams[5];
-		dZ = *(float*)&ScriptParams[6];
+		Z = *(Real*)&ScriptParams[3];
+		dX = *(Real*)&ScriptParams[4];
+		dY = *(Real*)&ScriptParams[5];
+		dZ = *(Real*)&ScriptParams[6];
 		debug = ScriptParams[7];
 	}
 	else {
-		dX = *(float*)&ScriptParams[3];
-		dY = *(float*)&ScriptParams[4];
+		dX = *(Real*)&ScriptParams[3];
+		dY = *(Real*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
 	if (!decided) {
@@ -418,7 +418,7 @@ void CRunningScript::LocateCharCommand(int32 command, uint32* pIp)
 void CRunningScript::LocateCharCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
-	float X, Y, Z, dX, dY, dZ;
+	Real X, Y, Z, dX, dY, dZ;
 	switch (command) {
 	case COMMAND_LOCATE_CHAR_ANY_MEANS_CHAR_3D:
 	case COMMAND_LOCATE_CHAR_ON_FOOT_CHAR_3D:
@@ -445,10 +445,10 @@ void CRunningScript::LocateCharCharCommand(int32 command, uint32* pIp)
 		Y = pTarget->GetPosition().y;
 		Z = pTarget->GetPosition().z;
 	}
-	dX = *(float*)&ScriptParams[2];
-	dY = *(float*)&ScriptParams[3];
+	dX = *(Real*)&ScriptParams[2];
+	dY = *(Real*)&ScriptParams[3];
 	if (b3D) {
-		dZ = *(float*)&ScriptParams[4];
+		dZ = *(Real*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
 	else {
@@ -507,7 +507,7 @@ void CRunningScript::LocateCharCharCommand(int32 command, uint32* pIp)
 void CRunningScript::LocateCharCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
-	float X, Y, Z, dX, dY, dZ;
+	Real X, Y, Z, dX, dY, dZ;
 	switch (command) {
 	case COMMAND_LOCATE_CHAR_ANY_MEANS_CAR_3D:
 	case COMMAND_LOCATE_CHAR_ON_FOOT_CAR_3D:
@@ -527,10 +527,10 @@ void CRunningScript::LocateCharCarCommand(int32 command, uint32* pIp)
 	X = pTarget->GetPosition().x;
 	Y = pTarget->GetPosition().y;
 	Z = pTarget->GetPosition().z;
-	dX = *(float*)&ScriptParams[2];
-	dY = *(float*)&ScriptParams[3];
+	dX = *(Real*)&ScriptParams[2];
+	dY = *(Real*)&ScriptParams[3];
 	if (b3D) {
-		dZ = *(float*)&ScriptParams[4];
+		dZ = *(Real*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
 	else {
@@ -586,7 +586,7 @@ void CRunningScript::LocateCharCarCommand(int32 command, uint32* pIp)
 void CRunningScript::LocateCharObjectCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
-	float X, Y, Z, dX, dY, dZ;
+	Real X, Y, Z, dX, dY, dZ;
 	switch (command) {
 	case COMMAND_LOCATE_CHAR_ANY_MEANS_OBJECT_3D:
 	case COMMAND_LOCATE_CHAR_ON_FOOT_OBJECT_3D:
@@ -606,10 +606,10 @@ void CRunningScript::LocateCharObjectCommand(int32 command, uint32* pIp)
 	X = pTarget->GetPosition().x;
 	Y = pTarget->GetPosition().y;
 	Z = pTarget->GetPosition().z;
-	dX = *(float*)&ScriptParams[2];
-	dY = *(float*)&ScriptParams[3];
+	dX = *(Real*)&ScriptParams[2];
+	dY = *(Real*)&ScriptParams[3];
 	if (b3D) {
-		dZ = *(float*)&ScriptParams[4];
+		dZ = *(Real*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
 	else {
@@ -665,7 +665,7 @@ void CRunningScript::LocateCharObjectCommand(int32 command, uint32* pIp)
 void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
-	float X, Y, Z, dX, dY, dZ;
+	Real X, Y, Z, dX, dY, dZ;
 	switch (command) {
 	case COMMAND_LOCATE_CAR_3D:
 	case COMMAND_LOCATE_STOPPED_CAR_3D:
@@ -690,18 +690,18 @@ void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
 	default:
 		break;
 	}
-	X = *(float*)&ScriptParams[1];
-	Y = *(float*)&ScriptParams[2];
+	X = *(Real*)&ScriptParams[1];
+	Y = *(Real*)&ScriptParams[2];
 	if (b3D) {
-		Z = *(float*)&ScriptParams[3];
-		dX = *(float*)&ScriptParams[4];
-		dY = *(float*)&ScriptParams[5];
-		dZ = *(float*)&ScriptParams[6];
+		Z = *(Real*)&ScriptParams[3];
+		dX = *(Real*)&ScriptParams[4];
+		dY = *(Real*)&ScriptParams[5];
+		dZ = *(Real*)&ScriptParams[6];
 		debug = ScriptParams[7];
 	}
 	else {
-		dX = *(float*)&ScriptParams[3];
-		dY = *(float*)&ScriptParams[4];
+		dX = *(Real*)&ScriptParams[3];
+		dY = *(Real*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
 	if (!decided) {
@@ -738,7 +738,7 @@ void CRunningScript::LocateCarCommand(int32 command, uint32* pIp)
 void CRunningScript::LocateSniperBulletCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
-	float X, Y, Z, dX, dY, dZ;
+	Real X, Y, Z, dX, dY, dZ;
 	switch (command) {
 	case COMMAND_LOCATE_SNIPER_BULLET_3D:
 		b3D = true;
@@ -748,18 +748,18 @@ void CRunningScript::LocateSniperBulletCommand(int32 command, uint32* pIp)
 		break;
 	}
 	CollectParameters(pIp, b3D ? 7 : 5);
-	X = *(float*)&ScriptParams[0];
-	Y = *(float*)&ScriptParams[1];
+	X = *(Real*)&ScriptParams[0];
+	Y = *(Real*)&ScriptParams[1];
 	if (b3D) {
-		Z = *(float*)&ScriptParams[2];
-		dX = *(float*)&ScriptParams[3];
-		dY = *(float*)&ScriptParams[4];
-		dZ = *(float*)&ScriptParams[5];
+		Z = *(Real*)&ScriptParams[2];
+		dX = *(Real*)&ScriptParams[3];
+		dY = *(Real*)&ScriptParams[4];
+		dZ = *(Real*)&ScriptParams[5];
 		debug = ScriptParams[6];
 	}
 	else {
-		dX = *(float*)&ScriptParams[2];
-		dY = *(float*)&ScriptParams[3];
+		dX = *(Real*)&ScriptParams[2];
+		dY = *(Real*)&ScriptParams[3];
 		debug = ScriptParams[4];
 	}
 	result = CBulletInfo::TestForSniperBullet(X - dX, X + dX, Y - dY, Y + dY, b3D ? Z - dZ : -1000.0f, b3D ? Z + dZ : 1000.0f);
@@ -778,7 +778,7 @@ void CRunningScript::LocateSniperBulletCommand(int32 command, uint32* pIp)
 void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
-	float infX, infY, infZ, supX, supY, supZ;
+	Real infX, infY, infZ, supX, supY, supZ;
 	switch (command) {
 	case COMMAND_IS_PLAYER_IN_AREA_3D:
 	case COMMAND_IS_PLAYER_IN_AREA_ON_FOOT_3D:
@@ -809,31 +809,31 @@ void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 	default:
 		break;
 	}
-	infX = *(float*)&ScriptParams[1];
-	infY = *(float*)&ScriptParams[2];
+	infX = *(Real*)&ScriptParams[1];
+	infY = *(Real*)&ScriptParams[2];
 	if (b3D) {
-		infZ = *(float*)&ScriptParams[3];
-		supX = *(float*)&ScriptParams[4];
-		supY = *(float*)&ScriptParams[5];
-		supZ = *(float*)&ScriptParams[6];
+		infZ = *(Real*)&ScriptParams[3];
+		supX = *(Real*)&ScriptParams[4];
+		supY = *(Real*)&ScriptParams[5];
+		supZ = *(Real*)&ScriptParams[6];
 		if (infZ > supZ) {
-			infZ = *(float*)&ScriptParams[6];
-			supZ = *(float*)&ScriptParams[3];
+			infZ = *(Real*)&ScriptParams[6];
+			supZ = *(Real*)&ScriptParams[3];
 		}
 		debug = ScriptParams[7];
 	}
 	else {
-		supX = *(float*)&ScriptParams[3];
-		supY = *(float*)&ScriptParams[4];
+		supX = *(Real*)&ScriptParams[3];
+		supY = *(Real*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
 	if (infX > supX) {
-		float tmp = infX;
+		Real tmp = infX;
 		infX = supX;
 		supX = tmp;
 	}
 	if (infY > supY) {
-		float tmp = infY;
+		Real tmp = infY;
 		infY = supY;
 		supY = tmp;
 	}
@@ -895,7 +895,7 @@ void CRunningScript::PlayerInAreaCheckCommand(int32 command, uint32* pIp)
 void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
-	float infX, infY, infZ, supX, supY, supZ, side2length;
+	Real infX, infY, infZ, supX, supY, supZ, side2length;
 	switch (command) {
 	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_3D:
 	case COMMAND_IS_PLAYER_IN_ANGLED_AREA_ON_FOOT_3D:
@@ -926,52 +926,52 @@ void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 	default:
 		break;
 	}
-	infX = *(float*)&ScriptParams[1];
-	infY = *(float*)&ScriptParams[2];
+	infX = *(Real*)&ScriptParams[1];
+	infY = *(Real*)&ScriptParams[2];
 	if (b3D) {
-		infZ = *(float*)&ScriptParams[3];
-		supX = *(float*)&ScriptParams[4];
-		supY = *(float*)&ScriptParams[5];
-		supZ = *(float*)&ScriptParams[6];
+		infZ = *(Real*)&ScriptParams[3];
+		supX = *(Real*)&ScriptParams[4];
+		supY = *(Real*)&ScriptParams[5];
+		supZ = *(Real*)&ScriptParams[6];
 		if (infZ > supZ) {
-			infZ = *(float*)&ScriptParams[6];
-			supZ = *(float*)&ScriptParams[3];
+			infZ = *(Real*)&ScriptParams[6];
+			supZ = *(Real*)&ScriptParams[3];
 		}
-		side2length = *(float*)&ScriptParams[7];
+		side2length = *(Real*)&ScriptParams[7];
 		debug = ScriptParams[8];
 	}
 	else {
-		supX = *(float*)&ScriptParams[3];
-		supY = *(float*)&ScriptParams[4];
-		side2length = *(float*)&ScriptParams[5];
+		supX = *(Real*)&ScriptParams[3];
+		supY = *(Real*)&ScriptParams[4];
+		side2length = *(Real*)&ScriptParams[5];
 		debug = ScriptParams[6];
 	}
-	float initAngle = CGeneral::GetRadianAngleBetweenPoints(infX, infY, supX, supY) + HALFPI;
+	Real initAngle = CGeneral::GetRadianAngleBetweenPoints(infX, infY, supX, supY) + HALFPI;
 	while (initAngle < 0.0f)
 		initAngle += TWOPI;
 	while (initAngle > TWOPI)
 		initAngle -= TWOPI;
 	// it looks like the idea is to use a rectangle using the diagonal of the rectangle as
 	// the side of new rectangle, with "length" being the length of second side
-	float rotatedSupX = supX + side2length * Sin(initAngle);
-	float rotatedSupY = supY - side2length * Cos(initAngle);
-	float rotatedInfX = infX + side2length * Sin(initAngle);
-	float rotatedInfY = infY - side2length * Cos(initAngle);
-	float side1X = supX - infX;
-	float side1Y = supY - infY;
-	float side1Length = CVector2D(side1X, side1Y).Magnitude();
-	float side2X = rotatedInfX - infX;
-	float side2Y = rotatedInfY - infY;
-	float side2Length = CVector2D(side2X, side2Y).Magnitude(); // == side2length?
+	Real rotatedSupX = supX + side2length * Sin(initAngle);
+	Real rotatedSupY = supY - side2length * Cos(initAngle);
+	Real rotatedInfX = infX + side2length * Sin(initAngle);
+	Real rotatedInfY = infY - side2length * Cos(initAngle);
+	Real side1X = supX - infX;
+	Real side1Y = supY - infY;
+	Real side1Length = CVector2D(side1X, side1Y).Magnitude();
+	Real side2X = rotatedInfX - infX;
+	Real side2Y = rotatedInfY - infY;
+	Real side2Length = CVector2D(side2X, side2Y).Magnitude(); // == side2length?
 	if (!decided) {
 		CVector pos = pPlayerInfo->GetPos();
 		result = false;
-		float X = pos.x - infX;
-		float Y = pos.y - infY;
-		float positionAlongSide1 = X * side1X / side1Length + Y * side1Y / side1Length;
+		Real X = pos.x - infX;
+		Real Y = pos.y - infY;
+		Real positionAlongSide1 = X * side1X / side1Length + Y * side1Y / side1Length;
 		bool in_area = false;
 		if (positionAlongSide1 >= 0.0f && positionAlongSide1 <= side1Length) {
-			float positionAlongSide2 = X * side2X / side2Length + Y * side2Y / side2Length;
+			Real positionAlongSide2 = X * side2X / side2Length + Y * side2Y / side2Length;
 			if (positionAlongSide2 >= 0.0f && positionAlongSide2 <= side2Length) {
 				in_area = !b3D || pos.z >= infZ && pos.z <= supZ;
 			}
@@ -1020,7 +1020,7 @@ void CRunningScript::PlayerInAngledAreaCheckCommand(int32 command, uint32* pIp)
 void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
-	float infX, infY, infZ, supX, supY, supZ;
+	Real infX, infY, infZ, supX, supY, supZ;
 	switch (command) {
 	case COMMAND_IS_CHAR_IN_AREA_3D:
 	case COMMAND_IS_CHAR_IN_AREA_ON_FOOT_3D:
@@ -1053,31 +1053,31 @@ void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
 	default:
 		break;
 	}
-	infX = *(float*)&ScriptParams[1];
-	infY = *(float*)&ScriptParams[2];
+	infX = *(Real*)&ScriptParams[1];
+	infY = *(Real*)&ScriptParams[2];
 	if (b3D) {
-		infZ = *(float*)&ScriptParams[3];
-		supX = *(float*)&ScriptParams[4];
-		supY = *(float*)&ScriptParams[5];
-		supZ = *(float*)&ScriptParams[6];
+		infZ = *(Real*)&ScriptParams[3];
+		supX = *(Real*)&ScriptParams[4];
+		supY = *(Real*)&ScriptParams[5];
+		supZ = *(Real*)&ScriptParams[6];
 		if (infZ > supZ) {
-			infZ = *(float*)&ScriptParams[6];
-			supZ = *(float*)&ScriptParams[3];
+			infZ = *(Real*)&ScriptParams[6];
+			supZ = *(Real*)&ScriptParams[3];
 		}
 		debug = ScriptParams[7];
 	}
 	else {
-		supX = *(float*)&ScriptParams[3];
-		supY = *(float*)&ScriptParams[4];
+		supX = *(Real*)&ScriptParams[3];
+		supY = *(Real*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
 	if (infX > supX) {
-		float tmp = infX;
+		Real tmp = infX;
 		infX = supX;
 		supX = tmp;
 	}
 	if (infY > supY) {
-		float tmp = infY;
+		Real tmp = infY;
 		infY = supY;
 		supY = tmp;
 	}
@@ -1138,7 +1138,7 @@ void CRunningScript::CharInAreaCheckCommand(int32 command, uint32* pIp)
 void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
-	float infX, infY, infZ, supX, supY, supZ;
+	Real infX, infY, infZ, supX, supY, supZ;
 	switch (command) {
 	case COMMAND_IS_CAR_IN_AREA_3D:
 	case COMMAND_IS_CAR_STOPPED_IN_AREA_3D:
@@ -1163,31 +1163,31 @@ void CRunningScript::CarInAreaCheckCommand(int32 command, uint32* pIp)
 	default:
 		break;
 	}
-	infX = *(float*)&ScriptParams[1];
-	infY = *(float*)&ScriptParams[2];
+	infX = *(Real*)&ScriptParams[1];
+	infY = *(Real*)&ScriptParams[2];
 	if (b3D) {
-		infZ = *(float*)&ScriptParams[3];
-		supX = *(float*)&ScriptParams[4];
-		supY = *(float*)&ScriptParams[5];
-		supZ = *(float*)&ScriptParams[6];
+		infZ = *(Real*)&ScriptParams[3];
+		supX = *(Real*)&ScriptParams[4];
+		supY = *(Real*)&ScriptParams[5];
+		supZ = *(Real*)&ScriptParams[6];
 		if (infZ > supZ) {
-			infZ = *(float*)&ScriptParams[6];
-			supZ = *(float*)&ScriptParams[3];
+			infZ = *(Real*)&ScriptParams[6];
+			supZ = *(Real*)&ScriptParams[3];
 		}
 		debug = ScriptParams[7];
 	}
 	else {
-		supX = *(float*)&ScriptParams[3];
-		supY = *(float*)&ScriptParams[4];
+		supX = *(Real*)&ScriptParams[3];
+		supY = *(Real*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
 	if (infX > supX) {
-		float tmp = infX;
+		Real tmp = infX;
 		infX = supX;
 		supX = tmp;
 	}
 	if (infY > supY) {
-		float tmp = infY;
+		Real tmp = infY;
 		infY = supY;
 		supY = tmp;
 	}
@@ -1313,7 +1313,7 @@ int16 CRunningScript::GetPadState(uint16 pad, uint16 button)
 void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
-	float X, Y, Z, dX, dY, dZ;
+	Real X, Y, Z, dX, dY, dZ;
 	switch (command) {
 	case COMMAND_LOCATE_COLL_ANY_MEANS_2D:
 	case COMMAND_LOCATE_COLL_ON_FOOT_2D:
@@ -1328,18 +1328,18 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 		break;
 	}
 	CollectParameters(pIp, b3D ? 8 : 6);
-	X = *(float*)&ScriptParams[1];
-	Y = *(float*)&ScriptParams[2];
+	X = *(Real*)&ScriptParams[1];
+	Y = *(Real*)&ScriptParams[2];
 	if (b3D) {
-		Z = *(float*)&ScriptParams[3];
-		dX = *(float*)&ScriptParams[4];
-		dY = *(float*)&ScriptParams[5];
-		dZ = *(float*)&ScriptParams[6];
+		Z = *(Real*)&ScriptParams[3];
+		dX = *(Real*)&ScriptParams[4];
+		dY = *(Real*)&ScriptParams[5];
+		dZ = *(Real*)&ScriptParams[6];
 		debug = ScriptParams[7];
 	}
 	else {
-		dX = *(float*)&ScriptParams[3];
-		dY = *(float*)&ScriptParams[4];
+		dX = *(Real*)&ScriptParams[3];
+		dY = *(Real*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
 	result = true;
@@ -1417,7 +1417,7 @@ void CRunningScript::LocateCollectiveCommand(int32 command, uint32* pIp)
 void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
-	float X, Y, Z, dX, dY, dZ;
+	Real X, Y, Z, dX, dY, dZ;
 	switch (command) {
 	case COMMAND_LOCATE_COLL_ANY_MEANS_CHAR_2D:
 	case COMMAND_LOCATE_COLL_ON_FOOT_CHAR_2D:
@@ -1441,10 +1441,10 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 		Y = pTarget->GetPosition().y;
 		Z = pTarget->GetPosition().z;
 	}
-	dX = *(float*)&ScriptParams[2];
-	dY = *(float*)&ScriptParams[3];
+	dX = *(Real*)&ScriptParams[2];
+	dY = *(Real*)&ScriptParams[3];
 	if (b3D) {
-		dZ = *(float*)&ScriptParams[4];
+		dZ = *(Real*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
 	else {
@@ -1508,7 +1508,7 @@ void CRunningScript::LocateCollectiveCharCommand(int32 command, uint32* pIp)
 void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
-	float X, Y, Z, dX, dY, dZ;
+	Real X, Y, Z, dX, dY, dZ;
 	switch (command) {
 	case COMMAND_LOCATE_COLL_ANY_MEANS_CAR_2D:
 	case COMMAND_LOCATE_COLL_ON_FOOT_CAR_2D:
@@ -1525,10 +1525,10 @@ void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
 	X = pTarget->GetPosition().x;
 	Y = pTarget->GetPosition().y;
 	Z = pTarget->GetPosition().z;
-	dX = *(float*)&ScriptParams[2];
-	dY = *(float*)&ScriptParams[3];
+	dX = *(Real*)&ScriptParams[2];
+	dY = *(Real*)&ScriptParams[3];
 	if (b3D) {
-		dZ = *(float*)&ScriptParams[4];
+		dZ = *(Real*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
 	else {
@@ -1592,7 +1592,7 @@ void CRunningScript::LocateCollectiveCarCommand(int32 command, uint32* pIp)
 void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug;
-	float X, Y, Z, dX, dY, dZ;
+	Real X, Y, Z, dX, dY, dZ;
 	switch (command) {
 	case COMMAND_LOCATE_COLL_ANY_MEANS_PLAYER_2D:
 	case COMMAND_LOCATE_COLL_ON_FOOT_PLAYER_2D:
@@ -1608,10 +1608,10 @@ void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 	X = pos.x;
 	Y = pos.y;
 	Z = pos.z;
-	dX = *(float*)&ScriptParams[2];
-	dY = *(float*)&ScriptParams[3];
+	dX = *(Real*)&ScriptParams[2];
+	dY = *(Real*)&ScriptParams[3];
 	if (b3D) {
-		dZ = *(float*)&ScriptParams[4];
+		dZ = *(Real*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
 	else {
@@ -1675,7 +1675,7 @@ void CRunningScript::LocateCollectivePlayerCommand(int32 command, uint32* pIp)
 void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 {
 	bool b3D, result, debug, decided = false;
-	float infX, infY, infZ, supX, supY, supZ;
+	Real infX, infY, infZ, supX, supY, supZ;
 	switch (command) {
 	case COMMAND_IS_COLL_IN_AREA_2D:
 	case COMMAND_IS_COLL_IN_AREA_ON_FOOT_2D:
@@ -1690,31 +1690,31 @@ void CRunningScript::CollectiveInAreaCheckCommand(int32 command, uint32* pIp)
 		break;
 	}
 	CollectParameters(pIp, b3D ? 8 : 6);
-	infX = *(float*)&ScriptParams[1];
-	infY = *(float*)&ScriptParams[2];
+	infX = *(Real*)&ScriptParams[1];
+	infY = *(Real*)&ScriptParams[2];
 	if (b3D) {
-		infZ = *(float*)&ScriptParams[3];
-		supX = *(float*)&ScriptParams[4];
-		supY = *(float*)&ScriptParams[5];
-		supZ = *(float*)&ScriptParams[6];
+		infZ = *(Real*)&ScriptParams[3];
+		supX = *(Real*)&ScriptParams[4];
+		supY = *(Real*)&ScriptParams[5];
+		supZ = *(Real*)&ScriptParams[6];
 		if (infZ > supZ) {
-			infZ = *(float*)&ScriptParams[6];
-			supZ = *(float*)&ScriptParams[3];
+			infZ = *(Real*)&ScriptParams[6];
+			supZ = *(Real*)&ScriptParams[3];
 		}
 		debug = ScriptParams[7];
 	}
 	else {
-		supX = *(float*)&ScriptParams[3];
-		supY = *(float*)&ScriptParams[4];
+		supX = *(Real*)&ScriptParams[3];
+		supY = *(Real*)&ScriptParams[4];
 		debug = ScriptParams[5];
 	}
 	if (infX > supX) {
-		float tmp = infX;
+		Real tmp = infX;
 		infX = supX;
 		supX = tmp;
 	}
 	if (infY > supY) {
-		float tmp = infY;
+		Real tmp = infY;
 		infY = supY;
 		supY = tmp;
 	}
@@ -1806,7 +1806,7 @@ void CTheScripts::PrintListSizes()
 
 uint32 DbgLineColour = 0x0000FFFF; // r = 0, g = 0, b = 255, a = 255
 
-void CTheScripts::DrawDebugSquare(float infX, float infY, float supX, float supY)
+void CTheScripts::DrawDebugSquare(Real infX, Real infY, Real supX, Real supY)
 {
 	CColPoint tmpCP;
 	CEntity* tmpEP;
@@ -1829,7 +1829,7 @@ void CTheScripts::DrawDebugSquare(float infX, float infY, float supX, float supY
 	CTheScripts::ScriptDebugLine3D(p4.x, p4.y, p4.z, p1.x, p1.y, p1.z, DbgLineColour, DbgLineColour);
 }
 
-void CTheScripts::DrawDebugAngledSquare(float infX, float infY, float supX, float supY, float rotSupX, float rotSupY, float rotInfX, float rotInfY)
+void CTheScripts::DrawDebugAngledSquare(Real infX, Real infY, Real supX, Real supY, Real rotSupX, Real rotSupY, Real rotInfX, Real rotInfY)
 {
 	CColPoint tmpCP;
 	CEntity* tmpEP;
@@ -1852,7 +1852,7 @@ void CTheScripts::DrawDebugAngledSquare(float infX, float infY, float supX, floa
 	CTheScripts::ScriptDebugLine3D(p4.x, p4.y, p4.z, p1.x, p1.y, p1.z, DbgLineColour, DbgLineColour);
 }
 
-void CTheScripts::DrawDebugCube(float infX, float infY, float infZ, float supX, float supY, float supZ)
+void CTheScripts::DrawDebugCube(Real infX, Real infY, Real infZ, Real supX, Real supY, Real supZ)
 {
 	CTheScripts::ScriptDebugLine3D(infX, infY, infZ, supX, infY, infZ, DbgLineColour, DbgLineColour);
 	CTheScripts::ScriptDebugLine3D(supX, infY, infZ, supX, supY, infZ, DbgLineColour, DbgLineColour);
@@ -1868,7 +1868,7 @@ void CTheScripts::DrawDebugCube(float infX, float infY, float infZ, float supX, 
 	CTheScripts::ScriptDebugLine3D(infX, supY, supZ, infX, supY, infZ, DbgLineColour, DbgLineColour);
 }
 
-void CTheScripts::DrawDebugAngledCube(float infX, float infY, float infZ, float supX, float supY, float supZ, float rotSupX, float rotSupY, float rotInfX, float rotInfY)
+void CTheScripts::DrawDebugAngledCube(Real infX, Real infY, Real infZ, Real supX, Real supY, Real supZ, Real rotSupX, Real rotSupY, Real rotInfX, Real rotInfY)
 {
 	CTheScripts::ScriptDebugLine3D(infX, infY, infZ, supX, infY, infZ, DbgLineColour, DbgLineColour);
 	CTheScripts::ScriptDebugLine3D(supX, infY, infZ, rotSupX, rotSupY, infZ, DbgLineColour, DbgLineColour);
@@ -1884,7 +1884,7 @@ void CTheScripts::DrawDebugAngledCube(float infX, float infY, float infZ, float 
 	CTheScripts::ScriptDebugLine3D(rotInfX, rotInfY, supZ, rotInfX, rotInfY, infZ, DbgLineColour, DbgLineColour);
 }
 
-void CTheScripts::ScriptDebugLine3D(float x1, float y1, float z1, float x2, float y2, float z2, uint32 col, uint32 col2)
+void CTheScripts::ScriptDebugLine3D(Real x1, Real y1, Real z1, Real x2, Real y2, Real z2, uint32 col, uint32 col2)
 {
 	if (NumScriptDebugLines >= MAX_NUM_STORED_LINES)
 		return;
@@ -2185,7 +2185,7 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector& pos, CEntity* pEntit
 			cols = CCollision::ProcessColModels(pEntity->GetMatrix(), *pEntity->GetColModel(),
 				pFound->GetMatrix(), *pFound->GetColModel(), aTempColPoints, nil, nil);
 		else {
-			float lines[4];
+			Real lines[4];
 			lines[0] = lines[1] = lines[2] = lines[3] = 1.0f;
 			CColPoint tmp[4];
 			cols = CCollision::ProcessColModels(pEntity->GetMatrix(), *pEntity->GetColModel(),
@@ -2230,9 +2230,9 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector& pos, CEntity* pEntit
 	}
 }
 
-void CTheScripts::HighlightImportantArea(uint32 id, float x1, float y1, float x2, float y2, float z)
+void CTheScripts::HighlightImportantArea(uint32 id, Real x1, Real y1, Real x2, Real y2, Real z)
 {
-	float infX, infY, supX, supY;
+	Real infX, infY, supX, supY;
 	if (x1 < x2) {
 		infX = x1;
 		supX = x2;
@@ -2255,9 +2255,9 @@ void CTheScripts::HighlightImportantArea(uint32 id, float x1, float y1, float x2
 	CShadows::RenderIndicatorShadow(id, 2, gpGoalTex, &center, supX - center.x, 0.0f, 0.0f, center.y - supY, 0);
 }
 
-void CTheScripts::HighlightImportantAngledArea(uint32 id, float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, float z)
+void CTheScripts::HighlightImportantAngledArea(uint32 id, Real x1, Real y1, Real x2, Real y2, Real x3, Real y3, Real x4, Real y4, Real z)
 {
-	float infX, infY, supX, supY, X, Y;
+	Real infX, infY, supX, supY, X, Y;
 	X = (x1 + x2) / 2;
 	Y = (y1 + y2) / 2;
 	supX = infX = X;
@@ -2315,7 +2315,7 @@ int CTheScripts::AddPedsInVehicleToCollective(int index)
 	return colIndex;
 }
 
-int CTheScripts::AddPedsInAreaToCollective(float x, float y, float z, float radius)
+int CTheScripts::AddPedsInAreaToCollective(Real x, Real y, Real z, Real radius)
 {
 	int16 numFound;
 	CEntity* pEntities[64];
@@ -2384,7 +2384,7 @@ void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective ob
 	}
 }
 
-void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective objective, CVector p1, float p2)
+void CTheScripts::SetObjectiveForAllPedsInCollective(int colIndex, eObjective objective, CVector p1, Real p2)
 {
 	for (int i = 0; i < MAX_NUM_COLLECTIVES; i++) {
 		if (CollectiveArray[i].colIndex == colIndex) {

@@ -71,10 +71,10 @@ IsSeeThrough(uint8 surfType)
 
 class CSurfaceTable
 {
-	static float ms_aAdhesiveLimitTable[NUMADHESIVEGROUPS][NUMADHESIVEGROUPS];
+	static Real ms_aAdhesiveLimitTable[NUMADHESIVEGROUPS][NUMADHESIVEGROUPS];
 public:
 	static void Initialise(Const char *filename);
 	static int GetAdhesionGroup(uint8 surfaceType);
-	static float GetWetMultiplier(uint8 surfaceType);
-	static float GetAdhesiveLimit(CColPoint &colpoint);
+	static Real GetWetMultiplier(uint8 surfaceType);
+	static Real GetAdhesiveLimit(CColPoint &colpoint);
 };

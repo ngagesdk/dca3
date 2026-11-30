@@ -18,14 +18,14 @@ public:
 	CVector   m_vecScreenPosition;
 	uint32     m_nTimeWhenWillBeDestroyed;
 	uint32     m_nTimeWhenColorWillBeChanged;
-	float     m_fZGround;
+	Real     m_fZGround;
 	CVector   m_vecParticleMovementOffset;
 	int16     m_nCurrentZRotation;
 	uint16     m_nZRotationTimer;
-	float     m_fCurrentZRadius;
+	Real     m_fCurrentZRadius;
 	uint16     m_nZRadiusTimer;
-	float     m_fSize;
-	float     m_fExpansionRate;
+	Real     m_fSize;
+	Real     m_fExpansionRate;
 	uint16     m_nFadeToBlackTimer;
 	uint16     m_nFadeAlphaTimer;
 	uint8     m_nColorIntensity;
@@ -47,21 +47,21 @@ public:
 		;
 	}
 
-	static float      ms_afRandTable[RAND_TABLE_SIZE];
+	static Real      ms_afRandTable[RAND_TABLE_SIZE];
 	static CParticle *m_pUnusedListHead;
 	
-	static float      m_SinTable[SIN_COS_TABLE_SIZE];
-	static float      m_CosTable[SIN_COS_TABLE_SIZE];
+	static Real      m_SinTable[SIN_COS_TABLE_SIZE];
+	static Real      m_CosTable[SIN_COS_TABLE_SIZE];
 	
-	static float Sin(int32 value) { return m_SinTable[value]; }
-	static float Cos(int32 value) { return m_CosTable[value]; }
+	static Real Sin(int32 value) { return m_SinTable[value]; }
+	static Real Cos(int32 value) { return m_CosTable[value]; }
 	
 	static void ReloadConfig();
 	static void Initialise();
 	static void Shutdown();
 	
-	static CParticle *AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity = nil, float fSize = 0.0f, int32 nRotationSpeed = 0, int32 nRotation = 0, int32 nCurFrame = 0, int32 nLifeSpan = 0);
-	static CParticle *AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, float fSize, RwRGBA const &color, int32 nRotationSpeed = 0, int32 nRotation = 0, int32 nCurFrame = 0, int32 nLifeSpan = 0);
+	static CParticle *AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity = nil, Real fSize = 0.0f, int32 nRotationSpeed = 0, int32 nRotation = 0, int32 nCurFrame = 0, int32 nLifeSpan = 0);
+	static CParticle *AddParticle(tParticleType type, CVector const &vecPos, CVector const &vecDir, CEntity *pEntity, Real fSize, RwRGBA const &color, int32 nRotationSpeed = 0, int32 nRotation = 0, int32 nCurFrame = 0, int32 nLifeSpan = 0);
 
 	static void Update();
 	static void Render();
@@ -87,7 +87,7 @@ public:
 		}
 	}
 
-	static void AddJetExplosion(CVector const &vecPos, float fPower, float fSize);
+	static void AddJetExplosion(CVector const &vecPos, Real fPower, Real fSize);
 	static void AddYardieDoorSmoke(CVector const &vecPos, CMatrix const &matMatrix);
 };
 

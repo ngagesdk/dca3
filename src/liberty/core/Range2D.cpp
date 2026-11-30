@@ -11,18 +11,18 @@ CRange2D::IsInRange(CVector2D vec)
 }
 
 void
-CRange2D::DebugShowRange(float, int)
+CRange2D::DebugShowRange(Real, int)
 {
 }
 
 CVector2D
 CRange2D::GetRandomPointInRange()
 {
-	int distX = Abs(max.x - min.x);
-	int distY = Abs(max.y - min.y);
+	int distX = (int)Abs(max.x - min.x);
+	int distY = (int)Abs(max.y - min.y);
 
-	float outX = CGeneral::GetRandomNumber() % distX + min.x;
-	float outY = CGeneral::GetRandomNumber() % distY + min.y;
+	Real outX = CGeneral::GetRandomNumber() % distX + min.x;
+	Real outY = CGeneral::GetRandomNumber() % distY + min.y;
 
 	return CVector2D(outX, outY);
 }

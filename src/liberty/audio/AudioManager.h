@@ -20,7 +20,7 @@ public:
 	uint32 m_nPriority;			// The multiplier for the sound priority (see m_nFinalPriority below). Lesser value means higher priority
 	uint32 m_nFrequency;		// Sound frequency, plain and simple
 	uint8 m_nVolume;			// Sound volume (0..127), only used as an actual volume without EXTERNAL_3D_SOUND (see m_nEmittingVolume)
-	float m_fDistance;			// Distance to camera (useless if m_bIs2D == TRUE)
+	Real m_fDistance;			// Distance to camera (useless if m_bIs2D == TRUE)
 	uint32 m_nLoopCount;		// 0 - always loop, 1 - don't loop, other values never seen
 #ifndef GTA_PS2
 	// Loop offsets
@@ -30,9 +30,9 @@ public:
 #ifdef EXTERNAL_3D_SOUND
 	uint8 m_nEmittingVolume;	// The volume in 3D space, provided to 3D audio engine
 #endif
-	float m_fSpeedMultiplier;	// Used for doppler effect. 0.0f - unaffected by doppler
+	Real m_fSpeedMultiplier;	// Used for doppler effect. 0.0f - unaffected by doppler
 #if GTA_VERSION >= GTA3_PC_10
-	float m_MaxDistance;		// The maximum distance at which sound could be heard. Minimum distance = MaxDistance / 5 or MaxDistance / 4 in case of emitting volume (useless if m_bIs2D == TRUE)
+	Real m_MaxDistance;		// The maximum distance at which sound could be heard. Minimum distance = MaxDistance / 5 or MaxDistance / 4 in case of emitting volume (useless if m_bIs2D == TRUE)
 #else
 	uint32 m_MaxDistance;
 #endif
@@ -51,7 +51,7 @@ public:
 	uint32 m_nFramesToPlay;		// Number of frames the sound would be played (if it stops being queued).
 								// This one is being set by queued sample for looping sounds, otherwise calculated inside AudioManager
 #else
-	float m_nFramesToPlay;		// Made into float for high fps fix
+	Real m_nFramesToPlay;		// Made into Real for high fps fix
 #endif
 
 	// all fields below are internal to AudioManager calculations and aren't set by queued sample
@@ -82,7 +82,7 @@ public:
 	bool8 m_bIsUsed;
 	bool8 m_bStatus;
 	int16 m_awAudioEvent[NUM_AUDIOENTITY_EVENTS];
-	float m_afVolume[NUM_AUDIOENTITY_EVENTS];
+	Real m_afVolume[NUM_AUDIOENTITY_EVENTS];
 	uint8 m_AudioEvents;
 };
 
@@ -94,7 +94,7 @@ public:
 	uint32 m_nSampleIndex;
 	int32 m_nEntityIndex;
 	CVector m_vecPos;
-	float m_fDistance;
+	Real m_fDistance;
 	uint8 m_nVolume;
 	int8 m_nLoadingTimeout; // how many iterations we gonna wait until dropping the sample if it's still not loaded (only useful on PS2)
 #if defined(EXTERNAL_3D_SOUND) && defined(FIX_BUGS)
@@ -152,7 +152,7 @@ class cPedParams
 {
 public:
 	bool8 m_bDistanceCalculated;
-	float m_fDistance;
+	Real m_fDistance;
 	CPed *m_pPed;
 
 	cPedParams()
@@ -167,11 +167,11 @@ class cVehicleParams
 {
 public:
 	bool8 m_bDistanceCalculated;
-	float m_fDistance;
+	Real m_fDistance;
 	CVehicle *m_pVehicle;
 	cTransmission *m_pTransmission;
 	uint32 m_nIndex;
-	float m_fVelocityChange;
+	Real m_fVelocityChange;
 
 	cVehicleParams()
 	{
@@ -217,7 +217,7 @@ public:
 #if GTA_VERSION >= GTA3_PC_10
 	bool8 m_bDynamicAcousticModelingStatus;
 #endif
-	float m_fSpeedOfSound;
+	Real m_fSpeedOfSound;
 	bool8 m_bTimerJustReset;
 	uint32 m_nTimer;
 	tSound m_sQueueSample;
@@ -231,7 +231,7 @@ public:
 	uint32 m_nAudioEntitiesCount;
 #ifdef AUDIO_REFLECTIONS
 	CVector m_avecReflectionsPos[MAX_REFLECTIONS];
-	float m_afReflectionsDistances[MAX_REFLECTIONS];
+	Real m_afReflectionsDistances[MAX_REFLECTIONS];
 #endif
 	cAudioScriptObjectManager m_sAudioScriptObjectManager;
 	cPedComments m_sPedComments;
@@ -273,7 +273,7 @@ public:
 	bool8 GetEntityStatus(int32 id);
 	void SetEntityStatus(int32 id, bool8 status);
 	void *GetEntityPointer(int32 id);
-	void PlayOneShot(int32 index, uint16 sound, float vol);
+	void PlayOneShot(int32 index, uint16 sound, Real vol);
 	void SetEffectsMasterVolume(uint8 volume);
 	void SetMusicMasterVolume(uint8 volume);
 	void SetEffectsFadeVol(uint8 volume);
@@ -300,11 +300,11 @@ public:
 #endif
 
 	void ServiceSoundEffects();
-	uint32 FL(float f); // not used
-	uint8 ComputeVolume(uint8 emittingVolume, float maxDistance, float distance);
+	uint32 FL(Real f); // not used
+	uint8 ComputeVolume(uint8 emittingVolume, Real maxDistance, Real distance);
 	void TranslateEntity(Const CVector *v1, CVector *v2);
-	int32 ComputePan(float, CVector *);
-	uint32 ComputeDopplerEffectedFrequency(uint32 oldFreq, float position1, float position2, float speedMultiplier); // inlined on PS2
+	int32 ComputePan(Real, CVector *);
+	uint32 ComputeDopplerEffectedFrequency(uint32 oldFreq, Real position1, Real position2, Real speedMultiplier); // inlined on PS2
 	int32 RandomDisplacement(uint32 seed);
 	void InterrogateAudioEntities(); // inlined on PS2
 	void AddSampleToRequestedQueue();
@@ -324,7 +324,7 @@ public:
 
 #ifdef EXTERNAL_3D_SOUND // actually must have been && AUDIO_MSS as well
 	void AdjustSamplesVolume();
-	uint8 ComputeEmittingVolume(uint8 emittingVolume, float maxDistance, float distance);
+	uint8 ComputeEmittingVolume(uint8 emittingVolume, Real maxDistance, Real distance);
 #endif
 
 	// audio logic
@@ -334,8 +334,8 @@ public:
 	void PostTerminateGameSpecificShutdown();
 	void ResetAudioLogicTimers(uint32 timer);
 	void ProcessReverb();
-	float GetDistanceSquared(const CVector &v);
-	void CalculateDistance(bool8 &condition, float dist);
+	Real GetDistanceSquared(const CVector &v);
+	void CalculateDistance(bool8 &condition, Real dist);
 	void ProcessSpecial();
 	void ProcessEntity(int32 id);
 	void ProcessPhysical(int32 id);
@@ -355,8 +355,8 @@ public:
 	void ProcessCesna(cVehicleParams &params);
 	void ProcessPlayersVehicleEngine(cVehicleParams &params, CAutomobile *automobile);
 	bool8 ProcessVehicleSkidding(cVehicleParams &params);
-	float GetVehicleDriveWheelSkidValue(uint8 wheel, CAutomobile *automobile, cTransmission *transmission, float velocityChange);
-	float GetVehicleNonDriveWheelSkidValue(uint8 wheel, CAutomobile *automobile, cTransmission *transmission, float velocityChange); // inlined on PS2
+	Real GetVehicleDriveWheelSkidValue(uint8 wheel, CAutomobile *automobile, cTransmission *transmission, Real velocityChange);
+	Real GetVehicleNonDriveWheelSkidValue(uint8 wheel, CAutomobile *automobile, cTransmission *transmission, Real velocityChange); // inlined on PS2
 	bool8 ProcessVehicleHorn(cVehicleParams &params);
 	bool8 UsesSiren(uint32 model); // inlined on PS2
 	bool8 UsesSirenSwitching(uint32 model); // inlined on PS2
@@ -512,7 +512,7 @@ public:
 	bool8 MissionScriptAudioUsesPoliceChannel(uint32 soundMission);
 	void PreloadMissionAudio(Const char *name);
 	uint8 GetMissionAudioLoadingStatus();
-	void SetMissionAudioLocation(float x, float y, float z);
+	void SetMissionAudioLocation(Real x, Real y, Real z);
 	void PlayLoadedMissionAudio();
 	bool8 IsMissionAudioSampleFinished();
 	bool8 IsMissionAudioSamplePlaying() { return m_nMissionAudioPlayStatus == PLAY_STATUS_PLAYING; }
@@ -532,18 +532,18 @@ public:
 	bool8 SetupCrimeReport();
 	void SetupSuspectLastSeenReport();
 	void ReportCrime(eCrimeType crime, const CVector &pos);
-	void PlaySuspectLastSeen(float x, float y, float z);
+	void PlaySuspectLastSeen(Real x, Real y, Real z);
 	void AgeCrimes(); // inlined on PS2
 		
 	// collision stuff
-	void ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface1, uint8 surface2, float collisionPower, float intensity2);
+	void ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface1, uint8 surface2, Real collisionPower, Real intensity2);
 	void ServiceCollisions();
 	void SetUpOneShotCollisionSound(const cAudioCollision &col);
 	void SetUpLoopingCollisionSound(const cAudioCollision &col, uint8 counter);
 	uint32 SetLoopingCollisionRequestedSfxFreqAndGetVol(const cAudioCollision &audioCollision);
-	float GetCollisionOneShotRatio(uint32 a, float b);
-	float GetCollisionLoopingRatio(uint32 a, uint32 b, float c); // not used
-	float GetCollisionRatio(float a, float b, float c, float d); // inlined on PS2
+	Real GetCollisionOneShotRatio(uint32 a, Real b);
+	Real GetCollisionLoopingRatio(uint32 a, uint32 b, Real c); // not used
+	Real GetCollisionRatio(Real a, Real b, Real c, Real d); // inlined on PS2
 };
 
 /*

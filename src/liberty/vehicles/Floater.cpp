@@ -9,10 +9,10 @@
 
 cBuoyancy mod_Buoyancy;
 
-float fVolMultiplier = 1.0f;
+Real fVolMultiplier = 1.0f;
 // amount of boat volume in bounding box
 // 1.0-volume is the empty space in the bbox
-float fBoatVolumeDistribution[9] = {
+Real fBoatVolumeDistribution[9] = {
 	// rear
 	0.75f, 0.9f, 0.75f,
 	0.95f, 1.0f, 0.95f,
@@ -21,7 +21,7 @@ float fBoatVolumeDistribution[9] = {
 };
 
 bool
-cBuoyancy::ProcessBuoyancy(CPhysical *phys, float buoyancy, CVector *point, CVector *impulse)
+cBuoyancy::ProcessBuoyancy(CPhysical *phys, Real buoyancy, CVector *point, CVector *impulse)
 {
 	m_numSteps = 2.0f;
 
@@ -31,14 +31,14 @@ cBuoyancy::ProcessBuoyancy(CPhysical *phys, float buoyancy, CVector *point, CVec
 
 	PreCalcSetup(phys, buoyancy);
 	SimpleCalcBuoyancy();
-	float f = CalcBuoyancyForce(phys, point, impulse);
+	Real f = CalcBuoyancyForce(phys, point, impulse);
 	if(m_isBoat)
 		return true;
 	return f != 0.0f;
 }
 
 void
-cBuoyancy::PreCalcSetup(CPhysical *phys, float buoyancy)
+cBuoyancy::PreCalcSetup(CPhysical *phys, Real buoyancy)
 {
 	CColModel *colModel;
 
@@ -91,7 +91,7 @@ cBuoyancy::PreCalcSetup(CPhysical *phys, float buoyancy)
 void
 cBuoyancy::SimpleCalcBuoyancy(void)
 {
-	float x, y;
+	Real x, y;
 	int ix, i;
 	tWaterLevel waterPosition;
 
@@ -113,15 +113,15 @@ cBuoyancy::SimpleCalcBuoyancy(void)
 	m_volumeUnderWater /= (m_dimMax.z - m_dimMin.z)*sq(m_numSteps+1.0f);
 }
 
-float
+Real
 cBuoyancy::SimpleSumBuoyancyData(CVector &waterLevel, tWaterLevel waterPosition)
 {
-	static float fThisVolume;
+	static Real fThisVolume;
 	static CVector AverageOfWaterLevel;
-	static float fFraction;
-	static float fRemainingSlice;
+	static Real fFraction;
+	static Real fRemainingSlice;
 
-	float submerged = Abs(waterLevel.z - m_dimMin.z);
+	Real submerged = Abs(waterLevel.z - m_dimMin.z);
 	// subtract empty space from submerged volume
 	fThisVolume = submerged - (1.0f - fVolMultiplier);
 	if(fThisVolume < 0.0f)

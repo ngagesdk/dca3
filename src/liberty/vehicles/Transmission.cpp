@@ -10,7 +10,7 @@ cTransmission::InitGearRatios(void)
 	static tGear *pGearRatio0 = nil;
 	static tGear *pGearRatio1 = nil;
 	int i;
-	float velocityDiff;
+	Real velocityDiff;
 
 	memset(Gears, 0, sizeof(Gears));
 
@@ -18,7 +18,7 @@ cTransmission::InitGearRatios(void)
 		pGearRatio0 = &Gears[i-1];
 		pGearRatio1 = &Gears[i];
 
-		pGearRatio1->fMaxVelocity = (float)i / nNumberOfGears * fMaxVelocity;
+		pGearRatio1->fMaxVelocity = (Real)i / nNumberOfGears * fMaxVelocity;
 
 		velocityDiff = pGearRatio1->fMaxVelocity - pGearRatio0->fMaxVelocity;
 
@@ -39,7 +39,7 @@ cTransmission::InitGearRatios(void)
 }
 
 void
-cTransmission::CalculateGearForSimpleCar(float speed, uint8 &gear)
+cTransmission::CalculateGearForSimpleCar(Real speed, uint8 &gear)
 {
 	static tGear *pGearRatio;
 
@@ -55,12 +55,12 @@ cTransmission::CalculateGearForSimpleCar(float speed, uint8 &gear)
 	}
 }
 
-float
-cTransmission::CalculateDriveAcceleration(const float &gasPedal, uint8 &gear, float &time, const float &velocity, bool cheat)
+Real
+cTransmission::CalculateDriveAcceleration(const Real &gasPedal, uint8 &gear, Real &time, const Real &velocity, bool cheat)
 {
-	static float fAcceleration = 0.0f;
-	static float fVelocity;
-	static float fCheat;
+	static Real fAcceleration = 0.0f;
+	static Real fVelocity;
+	static Real fCheat;
 	static tGear *pGearRatio;
 
 	fVelocity = velocity;
@@ -96,23 +96,23 @@ cTransmission::CalculateDriveAcceleration(const float &gasPedal, uint8 &gear, fl
 		fAcceleration = 0.0f;
 		time -= CTimer::GetTimeStepInSeconds();
 	}else{
-		float speedMul, accelMul;
+		Real speedMul, accelMul;
 
 		if(gear < 1){
 			// going reverse
-			accelMul = (Flags & HANDLING_2G_BOOST) ? 2.0f : 1.0f;
+			accelMul = (Flags & HANDLING_2G_BOOST) ? Real(2.0f) : Real(1.0f);
 			speedMul = -1.0f;
 		}else if(nNumberOfGears == 1){
 			accelMul = 1.0f;
 			speedMul = 1.0f;
 		}else{
 			// BUG or not? this is 1.0 normally but 0.0 in the highest gear
-			float f = 1.0f - (gear-1)/(nNumberOfGears-1);
+			Real f = 1.0f - Real((gear-1)/(nNumberOfGears-1));
 			speedMul = 3.0f*sq(f) + 1.0f;
 			// This is pretty ugly, could be written more clearly
 			if(Flags & HANDLING_2G_BOOST){
 				if(gear == 1)
-					accelMul = (Flags & HANDLING_1G_BOOST) ? 3.0f : 2.0f;
+					accelMul = (Flags & HANDLING_1G_BOOST) ? Real(3.0f) : Real(2.0f);
 				else if(gear == 2)
 					accelMul = 1.3f;
 				else
@@ -127,10 +127,12 @@ cTransmission::CalculateDriveAcceleration(const float &gasPedal, uint8 &gear, fl
 			fCheat = 1.2f;
 		else
 			fCheat = 1.0f;
-		float targetVelocity = Gears[gear].fMaxVelocity*speedMul*fCheat;
-		float accel = (targetVelocity - fVelocity) * (fEngineAcceleration*accelMul) / Abs(targetVelocity);
+		Real targetVelocity = Gears[gear].fMaxVelocity*speedMul*fCheat;
+		// ratio first: the engine acceleration per frame^2 is only ~60 steps
+		// of Q16.16, so multiply it in once, last, together with the time step
+		Real accel = (targetVelocity - fVelocity) / Abs(targetVelocity) * (fEngineAcceleration*accelMul);
 		if(Abs(fVelocity) < Abs(Gears[gear].fMaxVelocity*fCheat))
-			fAcceleration = gasPedal * accel * CTimer::GetTimeStep();
+			fAcceleration = gasPedal * accel * CTimer::GetTimeStep() / ENGINE_ACCEL_SCALE;
 		else
 			fAcceleration = 0.0f;
 	}

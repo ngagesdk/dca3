@@ -73,9 +73,9 @@ struct CPathNode
 
 	CVector &GetPosition(void) { return pos; }
 	void SetPosition(const CVector &p) { pos = p; }
-	float GetX(void) { return pos.x; }
-	float GetY(void) { return pos.y; }
-	float GetZ(void) { return pos.z; }
+	Real GetX(void) { return pos.x; }
+	Real GetY(void) { return pos.y; }
+	Real GetZ(void) { return pos.z; }
 
 	CPathNode *GetPrev(void) { return prev; }
 	CPathNode *GetNext(void) { return next; }
@@ -106,17 +106,17 @@ struct CCarPathLink
 
 	CVector2D &GetPosition(void) { return pos; }
 	CVector2D &GetDirection(void) { return dir; }
-	float GetX(void) { return pos.x; }
-	float GetY(void) { return pos.y; }
-	float GetDirX(void) { return dir.x; }
-	float GetDirY(void) { return dir.y; }
+	Real GetX(void) { return pos.x; }
+	Real GetY(void) { return pos.y; }
+	Real GetDirX(void) { return dir.x; }
+	Real GetDirY(void) { return dir.y; }
 
-	float OneWayLaneOffset()
+	Real OneWayLaneOffset()
 	{
 		if (numLeftLanes == 0)
-			return 0.5f - 0.5f * numRightLanes;
+			return 0.5f - Real(numRightLanes) * 0.5f;
 		if (numRightLanes == 0)
-			return 0.5f - 0.5f * numLeftLanes;
+			return 0.5f - Real(numLeftLanes) * 0.5f;
 		return 0.5f;
 	}
 };
@@ -139,8 +139,8 @@ extern CPathInfoForObject *InfoForTilePeds;
 struct CTempNode
 {
 	CVector pos;
-	float dirX;
-	float dirY;
+	Real dirX;
+	Real dirY;
 	int16 link1;
 	int16 link2;
 	int8 numLeftLanes;
@@ -185,33 +185,33 @@ public:
 	void PreparePathData(void);
 	void CountFloodFillGroups(uint8 type);
 	void PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
-		float maxdist, CTempDetachedNode *detachednodes, int32 numDetached);
+		Real maxdist, CTempDetachedNode *detachednodes, int32 numDetached);
 
 	bool IsPathObject(int id) { return id < PATHNODESIZE && (InfoForTileCars[id*12].type != 0 || InfoForTilePeds[id*12].type != 0); }
 
-	float CalcRoadDensity(float x, float y);
+	Real CalcRoadDensity(Real x, Real y);
 	bool TestForPedTrafficLight(CPathNode *n1, CPathNode *n2);
 	bool TestCrossesRoad(CPathNode *n1, CPathNode *n2);
 	void AddNodeToList(CPathNode *node, int32 listId);
 	void RemoveNodeFromList(CPathNode *node);
 	void RemoveBadStartNode(CVector pos, CPathNode **nodes, int16 *n);
-	void SetLinksBridgeLights(float, float, float, float, bool);
+	void SetLinksBridgeLights(Real, Real, Real, Real, bool);
 	void SwitchOffNodeAndNeighbours(int32 nodeId, bool disable);
-	void SwitchRoadsOffInArea(float x1, float x2, float y1, float y2, float z1, float z2, bool disable);
-	void SwitchPedRoadsOffInArea(float x1, float x2, float y1, float y2, float z1, float z2, bool disable);
-	void SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float y2, float z2, float length, uint8 type, uint8 enable);
+	void SwitchRoadsOffInArea(Real x1, Real x2, Real y1, Real y2, Real z1, Real z2, bool disable);
+	void SwitchPedRoadsOffInArea(Real x1, Real x2, Real y1, Real y2, Real z1, Real z2, bool disable);
+	void SwitchRoadsInAngledArea(Real x1, Real y1, Real z1, Real x2, Real y2, Real z2, Real length, uint8 type, uint8 enable);
 	void MarkRoadsBetweenLevelsNodeAndNeighbours(int32 nodeId);
-	void MarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y2, float z1, float z2);
-	void PedMarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y2, float z1, float z2);
-	int32 FindNodeClosestToCoors(CVector coors, uint8 type, float distLimit, bool ignoreDisabled = false, bool ignoreBetweenLevels = false);
-	int32 FindNodeClosestToCoorsFavourDirection(CVector coors, uint8 type, float dirX, float dirY);
-	float FindNodeOrientationForCarPlacement(int32 nodeId);
-	float FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, float x, float y, bool towards);
-	bool NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY, float spawnDist, float angleLimit, bool forward, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, bool ignoreDisabled = false);
-	bool GeneratePedCreationCoors(float x, float y, float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, CMatrix *camMatrix);
+	void MarkRoadsBetweenLevelsInArea(Real x1, Real x2, Real y1, Real y2, Real z1, Real z2);
+	void PedMarkRoadsBetweenLevelsInArea(Real x1, Real x2, Real y1, Real y2, Real z1, Real z2);
+	int32 FindNodeClosestToCoors(CVector coors, uint8 type, Real distLimit, bool ignoreDisabled = false, bool ignoreBetweenLevels = false);
+	int32 FindNodeClosestToCoorsFavourDirection(CVector coors, uint8 type, Real dirX, Real dirY);
+	Real FindNodeOrientationForCarPlacement(int32 nodeId);
+	Real FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, Real x, Real y, bool towards);
+	bool NewGenerateCarCreationCoors(Real x, Real y, Real dirX, Real dirY, Real spawnDist, Real angleLimit, bool forward, CVector *pPosition, int32 *pNode1, int32 *pNode2, Real *pPositionBetweenNodes, bool ignoreDisabled = false);
+	bool GeneratePedCreationCoors(Real x, Real y, Real minDist, Real maxDist, Real minDistOffScreen, Real maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, Real *pPositionBetweenNodes, CMatrix *camMatrix);
 	CTreadable *FindRoadObjectClosestToCoors(CVector coors, uint8 type);
 	void FindNextNodeWandering(uint8, CVector, CPathNode**, CPathNode**, uint8, uint8*);
-	void DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *numNodes, int16 maxNumNodes, CVehicle *vehicle, float *dist, float distLimit, int32 forcedTargetNode);
+	void DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *numNodes, int16 maxNumNodes, CVehicle *vehicle, Real *dist, Real distLimit, int32 forcedTargetNode);
 	bool TestCoorsCloseness(CVector target, uint8 type, CVector start);
 	void Save(uint8 *buf, uint32 *size);
 	void Load(uint8 *buf, uint32 size);

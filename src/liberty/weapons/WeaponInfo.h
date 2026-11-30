@@ -21,22 +21,22 @@ enum
 class CWeaponInfo {
 public:
 	eWeaponFire m_eWeaponFire;
-	float m_fRange;
+	Real m_fRange;
 	uint32 m_nFiringRate;
 	uint32 m_nReload;
 	int32 m_nAmountofAmmunition;
 	uint32 m_nDamage;
-	float m_fSpeed;
-	float m_fRadius;
-	float m_fLifespan;
-	float m_fSpread;
+	Real m_fSpeed;
+	Real m_fRadius;
+	Real m_fLifespan;
+	Real m_fSpread;
 	CVector m_vecFireOffset;
 	AnimationId m_AnimToPlay;
 	AnimationId m_Anim2ToPlay;
-	float m_fAnimLoopStart;
-	float m_fAnimLoopEnd;
-	float m_fAnimFrameFire;
-	float m_fAnim2FrameFire;
+	Real m_fAnimLoopStart;
+	Real m_fAnimLoopEnd;
+	Real m_fAnimFrameFire;
+	Real m_fAnim2FrameFire;
 	int32 m_nModelId;
 	uint32 m_Flags;
 

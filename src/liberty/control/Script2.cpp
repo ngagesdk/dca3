@@ -57,10 +57,10 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	}
 	case COMMAND_SHAKE_CAM_WITH_POINT:
 		CollectParameters(&m_nIp, 4);
-		TheCamera.CamShake(ScriptParams[0] / 1000.0f,
-			*(float*)&ScriptParams[1],
-			*(float*)&ScriptParams[2],
-			*(float*)&ScriptParams[3]);
+		TheCamera.CamShake(RealFromRatio(ScriptParams[0], 1000),
+			*(Real*)&ScriptParams[1],
+			*(Real*)&ScriptParams[2],
+			*(Real*)&ScriptParams[3]);
 		return 0;
 	case COMMAND_IS_CAR_MODEL:
 	{
@@ -80,10 +80,10 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		CollectParameters(&m_nIp, 6);
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 		script_assert(pVehicle);
-		float x1 = *(float*)&ScriptParams[1];
-		float y1 = *(float*)&ScriptParams[2];
-		float x2 = *(float*)&ScriptParams[3];
-		float y2 = *(float*)&ScriptParams[4];
+		Real x1 = *(Real*)&ScriptParams[1];
+		Real y1 = *(Real*)&ScriptParams[2];
+		Real x2 = *(Real*)&ScriptParams[3];
+		Real y2 = *(Real*)&ScriptParams[4];
 		UpdateCompareFlag(pVehicle->GetStatus() == STATUS_WRECKED &&
 			pVehicle->IsWithinArea(x1, y1, x2, y2));
 		if (ScriptParams[5])
@@ -97,12 +97,12 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		CollectParameters(&m_nIp, 8);
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 		script_assert(pVehicle);
-		float x1 = *(float*)&ScriptParams[1];
-		float y1 = *(float*)&ScriptParams[2];
-		float z1 = *(float*)&ScriptParams[3];
-		float x2 = *(float*)&ScriptParams[4];
-		float y2 = *(float*)&ScriptParams[5];
-		float z2 = *(float*)&ScriptParams[6];
+		Real x1 = *(Real*)&ScriptParams[1];
+		Real y1 = *(Real*)&ScriptParams[2];
+		Real z1 = *(Real*)&ScriptParams[3];
+		Real x2 = *(Real*)&ScriptParams[4];
+		Real y2 = *(Real*)&ScriptParams[5];
+		Real z2 = *(Real*)&ScriptParams[6];
 		UpdateCompareFlag(pVehicle->GetStatus() == STATUS_WRECKED &&
 			pVehicle->IsWithinArea(x1, y1, z1, x2, y2, z2));
 		if (ScriptParams[7])
@@ -135,7 +135,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	case COMMAND_CREATE_CAR_GENERATOR:
 		CollectParameters(&m_nIp, 12);
 		ScriptParams[0] = CTheCarGenerators::CreateCarGenerator(
-			*(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2], *(float*)&ScriptParams[3],
+			*(Real*)&ScriptParams[0], *(Real*)&ScriptParams[1], *(Real*)&ScriptParams[2], *(Real*)&ScriptParams[3],
 			ScriptParams[4], ScriptParams[5], ScriptParams[6], ScriptParams[7],
 			ScriptParams[8], ScriptParams[9], ScriptParams[10], ScriptParams[11]);
 		StoreParameters(&m_nIp, 1);
@@ -299,7 +299,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	}
 	case COMMAND_SET_TIME_SCALE:
 		CollectParameters(&m_nIp, 1);
-		CTimer::SetTimeScale(*(float*)&ScriptParams[0]);
+		CTimer::SetTimeScale(*(Real*)&ScriptParams[0]);
 		return 0;
 	case COMMAND_IS_CAR_IN_AIR:
 	{
@@ -314,8 +314,8 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	{
 		CollectParameters(&m_nIp, 6);
 		TheCamera.SetCamPositionForFixedMode(
-			CVector(*(float*)&ScriptParams[0], *(float*)&ScriptParams[1], *(float*)&ScriptParams[2]),
-			CVector(*(float*)&ScriptParams[3], *(float*)&ScriptParams[4], *(float*)&ScriptParams[5]));
+			CVector(*(Real*)&ScriptParams[0], *(Real*)&ScriptParams[1], *(Real*)&ScriptParams[2]),
+			CVector(*(Real*)&ScriptParams[3], *(Real*)&ScriptParams[4], *(Real*)&ScriptParams[5]));
 		return 0;
 	}
 	case COMMAND_POINT_CAMERA_AT_POINT:
@@ -394,7 +394,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		return 0;
 	case COMMAND_DO_FADE:
 		CollectParameters(&m_nIp, 2);
-		TheCamera.Fade(ScriptParams[0] / 1000.0f, ScriptParams[1]);
+		TheCamera.Fade(RealFromRatio(ScriptParams[0], 1000), ScriptParams[1]);
 		return 0;
 	case COMMAND_GET_FADING_STATUS:
 		UpdateCompareFlag(TheCamera.GetFading());
@@ -403,7 +403,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	{
 		CollectParameters(&m_nIp, 4);
 		CVector pos = *(CVector*)&ScriptParams[0];
-		float angle = *(float*)&ScriptParams[3];
+		Real angle = *(Real*)&ScriptParams[3];
 		if (pos.z <= MAP_Z_LOW_LIMIT)
 			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 		CRestart::AddHospitalRestartPoint(pos, angle);
@@ -413,7 +413,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	{
 		CollectParameters(&m_nIp, 4);
 		CVector pos = *(CVector*)&ScriptParams[0];
-		float angle = *(float*)&ScriptParams[3];
+		Real angle = *(Real*)&ScriptParams[3];
 		if (pos.z <= MAP_Z_LOW_LIMIT)
 			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 		CRestart::AddPoliceRestartPoint(pos, angle);
@@ -423,7 +423,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	{
 		CollectParameters(&m_nIp, 4);
 		CVector pos = *(CVector*)&ScriptParams[0];
-		float angle = *(float*)&ScriptParams[3];
+		Real angle = *(Real*)&ScriptParams[3];
 		if (pos.z <= MAP_Z_LOW_LIMIT)
 			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
 		CRestart::OverrideNextRestart(pos, angle);
@@ -433,9 +433,9 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	{
 		CollectParameters(&m_nIp, 10);
 		CVector pos = *(CVector*)&ScriptParams[1];
-		float angle = *(float*)&ScriptParams[4];
-		float length = *(float*)&ScriptParams[5];
-		float x, y;
+		Real angle = *(Real*)&ScriptParams[4];
+		Real length = *(Real*)&ScriptParams[5];
+		Real x, y;
 		if (angle != 0.0f){
 			y = Cos(angle) * length;
 			x = Sin(angle) * length;
@@ -443,10 +443,10 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 			y = length;
 			x = 0.0f;
 		}
-		float frontX = -x;
-		float frontY = y;
-		float sideX = y;
-		float sideY = x;
+		Real frontX = -x;
+		Real frontY = y;
+		Real sideX = y;
+		Real sideY = x;
 		/* Not very nicely named intermediate variables. */
 		CShadows::StoreShadowToBeRendered(ScriptParams[0], &pos, frontX, frontY, sideX, sideY,
 			ScriptParams[6], ScriptParams[7], ScriptParams[8], ScriptParams[9]);
@@ -456,8 +456,8 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 	{
 		CollectParameters(&m_nIp, 1);
 		CPed* pPed = CWorld::Players[ScriptParams[0]].m_pPed;
-		float angle = pPed->bInVehicle ? pPed->m_pMyVehicle->GetForward().Heading() : pPed->GetForward().Heading();
-		*(float*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
+		Real angle = pPed->bInVehicle ? pPed->m_pMyVehicle->GetForward().Heading() : pPed->GetForward().Heading();
+		*(Real*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
 		StoreParameters(&m_nIp, 1);
 		return 0;
 	}
@@ -469,8 +469,8 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 			// Is script_assertion required?
 			return 0;
 		}
-		pPed->m_fRotationDest = pPed->m_fRotationCur = DEGTORAD(*(float*)&ScriptParams[1]);
-		pPed->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
+		pPed->m_fRotationDest = pPed->m_fRotationCur = DEGTORAD(*(Real*)&ScriptParams[1]);
+		pPed->SetHeading(DEGTORAD(*(Real*)&ScriptParams[1]));
 		return 0;
 	}
 	case COMMAND_GET_CHAR_HEADING:
@@ -478,8 +478,8 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		CollectParameters(&m_nIp, 1);
 		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		script_assert(pPed);
-		float angle = pPed->bInVehicle ? pPed->m_pMyVehicle->GetForward().Heading() : pPed->GetForward().Heading();
-		*(float*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
+		Real angle = pPed->bInVehicle ? pPed->m_pMyVehicle->GetForward().Heading() : pPed->GetForward().Heading();
+		*(Real*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
 		StoreParameters(&m_nIp, 1);
 		return 0;
 	}
@@ -492,8 +492,8 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 			// Is script_assertion required?
 			return 0;
 		}
-		pPed->m_fRotationDest = pPed->m_fRotationCur = DEGTORAD(*(float*)&ScriptParams[1]);
-		pPed->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
+		pPed->m_fRotationDest = pPed->m_fRotationCur = DEGTORAD(*(Real*)&ScriptParams[1]);
+		pPed->SetHeading(DEGTORAD(*(Real*)&ScriptParams[1]));
 		return 0;
 	}
 	case COMMAND_GET_CAR_HEADING:
@@ -501,8 +501,8 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		CollectParameters(&m_nIp, 1);
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 		script_assert(pVehicle);
-		float angle = pVehicle->GetForward().Heading();
-		*(float*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
+		Real angle = pVehicle->GetForward().Heading();
+		*(Real*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
 		StoreParameters(&m_nIp, 1);
 		return 0;
 	}
@@ -511,7 +511,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		CollectParameters(&m_nIp, 2);
 		CVehicle* pVehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 		script_assert(pVehicle);
-		pVehicle->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
+		pVehicle->SetHeading(DEGTORAD(*(Real*)&ScriptParams[1]));
 		return 0;
 	}
 	case COMMAND_GET_OBJECT_HEADING:
@@ -519,8 +519,8 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		CollectParameters(&m_nIp, 1);
 		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
 		script_assert(pObject);
-		float angle = pObject->GetForward().Heading();
-		*(float*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
+		Real angle = pObject->GetForward().Heading();
+		*(Real*)&ScriptParams[0] = CGeneral::LimitAngle(RADTODEG(angle));
 		StoreParameters(&m_nIp, 1);
 		return 0;
 	}
@@ -530,7 +530,7 @@ int8 CRunningScript::ProcessCommands300To399(int32 command)
 		CObject* pObject = CPools::GetObjectPool()->GetAt(ScriptParams[0]);
 		script_assert(pObject);
 		CWorld::Remove(pObject);
-		pObject->SetHeading(DEGTORAD(*(float*)&ScriptParams[1]));
+		pObject->SetHeading(DEGTORAD(*(Real*)&ScriptParams[1]));
 		pObject->GetMatrix().UpdateRW();
 		pObject->UpdateRwFrame();
 		CWorld::Add(pObject);
@@ -812,23 +812,23 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		CollectParameters(&m_nIp, 5);
 		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		script_assert(pPed);
-		float infX = *(float*)&ScriptParams[1];
-		float infY = *(float*)&ScriptParams[2];
-		float supX = *(float*)&ScriptParams[3];
-		float supY = *(float*)&ScriptParams[4];
+		Real infX = *(Real*)&ScriptParams[1];
+		Real infY = *(Real*)&ScriptParams[2];
+		Real supX = *(Real*)&ScriptParams[3];
+		Real supY = *(Real*)&ScriptParams[4];
 		if (infX > supX){
-			infX = *(float*)&ScriptParams[3];
-			supX = *(float*)&ScriptParams[1];
+			infX = *(Real*)&ScriptParams[3];
+			supX = *(Real*)&ScriptParams[1];
 		}
 		if (infY > supY) {
-			infY = *(float*)&ScriptParams[4];
-			supY = *(float*)&ScriptParams[2];
+			infY = *(Real*)&ScriptParams[4];
+			supY = *(Real*)&ScriptParams[2];
 		}
 		CVector pos;
 		pos.x = (infX + supX) / 2;
 		pos.y = (infY + supY) / 2;
 		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-		float radius = Max(pos.x - infX, pos.y - infY);
+		Real radius = Max(pos.x - infX, pos.y - infY);
 		pPed->bScriptObjectiveCompleted = false;
 		pPed->SetObjective(OBJECTIVE_GUARD_SPOT, pos, radius);
 		return 0;
@@ -991,7 +991,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 			pos = pVehicle->GetPosition();
 		else
 			pos = pPed->GetPosition();
-		float heading = CGeneral::GetATanOfXY(pos.x - *(float*)&ScriptParams[1], pos.y - *(float*)&ScriptParams[2]);
+		Real heading = CGeneral::GetATanOfXY(pos.x - *(Real*)&ScriptParams[1], pos.y - *(Real*)&ScriptParams[2]);
 		heading += HALFPI;
 		if (heading > TWOPI)
 			heading -= TWOPI;
@@ -1017,7 +1017,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 			pos = pVehicle->GetPosition();
 		else
 			pos = pPed->GetPosition();
-		float heading = CGeneral::GetATanOfXY(pos.x - *(float*)&ScriptParams[1], pos.y - *(float*)&ScriptParams[2]);
+		Real heading = CGeneral::GetATanOfXY(pos.x - *(Real*)&ScriptParams[1], pos.y - *(Real*)&ScriptParams[2]);
 		heading += HALFPI;
 		if (heading > TWOPI)
 			heading -= TWOPI;
@@ -1318,23 +1318,23 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 		CollectParameters(&m_nIp, 5);
 		CPed* pPed = CPools::GetPedPool()->GetAt(ScriptParams[0]);
 		script_assert(pPed);
-		float infX = *(float*)&ScriptParams[1];
-		float infY = *(float*)&ScriptParams[2];
-		float supX = *(float*)&ScriptParams[3];
-		float supY = *(float*)&ScriptParams[4];
+		Real infX = *(Real*)&ScriptParams[1];
+		Real infY = *(Real*)&ScriptParams[2];
+		Real supX = *(Real*)&ScriptParams[3];
+		Real supY = *(Real*)&ScriptParams[4];
 		if (infX > supX) {
-			infX = *(float*)&ScriptParams[3];
-			supX = *(float*)&ScriptParams[1];
+			infX = *(Real*)&ScriptParams[3];
+			supX = *(Real*)&ScriptParams[1];
 		}
 		if (infY > supY) {
-			infY = *(float*)&ScriptParams[4];
-			supY = *(float*)&ScriptParams[2];
+			infY = *(Real*)&ScriptParams[4];
+			supY = *(Real*)&ScriptParams[2];
 		}
 		CVector pos;
 		pos.x = (infX + supX) / 2;
 		pos.y = (infY + supY) / 2;
 		pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-		float radius = Max(pos.x - infX, pos.y - infY);
+		Real radius = Max(pos.x - infX, pos.y - infY);
 		pPed->bScriptObjectiveCompleted = false;
 		pPed->SetObjective(OBJECTIVE_GOTO_AREA_ON_FOOT, pos, radius);
 		return 0;
@@ -1412,23 +1412,23 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	case COMMAND_SWITCH_ROADS_ON:
 	{
 		CollectParameters(&m_nIp, 6);
-		float infX = *(float*)&ScriptParams[0];
-		float infY = *(float*)&ScriptParams[1];
-		float infZ = *(float*)&ScriptParams[2];
-		float supX = *(float*)&ScriptParams[3];
-		float supY = *(float*)&ScriptParams[4];
-		float supZ = *(float*)&ScriptParams[5];
+		Real infX = *(Real*)&ScriptParams[0];
+		Real infY = *(Real*)&ScriptParams[1];
+		Real infZ = *(Real*)&ScriptParams[2];
+		Real supX = *(Real*)&ScriptParams[3];
+		Real supY = *(Real*)&ScriptParams[4];
+		Real supZ = *(Real*)&ScriptParams[5];
 		if (infX > supX){
-			infX = *(float*)&ScriptParams[3];
-			supX = *(float*)&ScriptParams[0];
+			infX = *(Real*)&ScriptParams[3];
+			supX = *(Real*)&ScriptParams[0];
 		}
 		if (infY > supY){
-			infY = *(float*)&ScriptParams[4];
-			supY = *(float*)&ScriptParams[1];
+			infY = *(Real*)&ScriptParams[4];
+			supY = *(Real*)&ScriptParams[1];
 		}
 		if (infZ > supZ){
-			infZ = *(float*)&ScriptParams[5];
-			supZ = *(float*)&ScriptParams[2];
+			infZ = *(Real*)&ScriptParams[5];
+			supZ = *(Real*)&ScriptParams[2];
 		}
 		ThePaths.SwitchRoadsOffInArea(infX, supX, infY, supY, infZ, supZ, false);
 		return 0;
@@ -1436,23 +1436,23 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	case COMMAND_SWITCH_ROADS_OFF:
 	{
 		CollectParameters(&m_nIp, 6);
-		float infX = *(float*)&ScriptParams[0];
-		float infY = *(float*)&ScriptParams[1];
-		float infZ = *(float*)&ScriptParams[2];
-		float supX = *(float*)&ScriptParams[3];
-		float supY = *(float*)&ScriptParams[4];
-		float supZ = *(float*)&ScriptParams[5];
+		Real infX = *(Real*)&ScriptParams[0];
+		Real infY = *(Real*)&ScriptParams[1];
+		Real infZ = *(Real*)&ScriptParams[2];
+		Real supX = *(Real*)&ScriptParams[3];
+		Real supY = *(Real*)&ScriptParams[4];
+		Real supZ = *(Real*)&ScriptParams[5];
 		if (infX > supX) {
-			infX = *(float*)&ScriptParams[3];
-			supX = *(float*)&ScriptParams[0];
+			infX = *(Real*)&ScriptParams[3];
+			supX = *(Real*)&ScriptParams[0];
 		}
 		if (infY > supY) {
-			infY = *(float*)&ScriptParams[4];
-			supY = *(float*)&ScriptParams[1];
+			infY = *(Real*)&ScriptParams[4];
+			supY = *(Real*)&ScriptParams[1];
 		}
 		if (infZ > supZ) {
-			infZ = *(float*)&ScriptParams[5];
-			supZ = *(float*)&ScriptParams[2];
+			infZ = *(Real*)&ScriptParams[5];
+			supZ = *(Real*)&ScriptParams[2];
 		}
 		ThePaths.SwitchRoadsOffInArea(infX, supX, infY, supY, infZ, supZ, true);
 		return 0;
@@ -1478,7 +1478,7 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	case COMMAND_SET_CAR_DENSITY_MULTIPLIER:
 	{
 		CollectParameters(&m_nIp, 1);
-		CCarCtrl::CarDensityMultiplier = *(float*)&ScriptParams[0];
+		CCarCtrl::CarDensityMultiplier = *(Real*)&ScriptParams[0];
 		return 0;
 	}
 	case COMMAND_SET_CAR_HEAVY:
@@ -1500,28 +1500,28 @@ int8 CRunningScript::ProcessCommands400To499(int32 command)
 	case COMMAND_ACTIVATE_CRANE:
 	{
 		CollectParameters(&m_nIp, 10);
-		float infX = *(float*)&ScriptParams[2];
-		float infY = *(float*)&ScriptParams[3];
-		float supX = *(float*)&ScriptParams[4];
-		float supY = *(float*)&ScriptParams[5];
+		Real infX = *(Real*)&ScriptParams[2];
+		Real infY = *(Real*)&ScriptParams[3];
+		Real supX = *(Real*)&ScriptParams[4];
+		Real supY = *(Real*)&ScriptParams[5];
 		if (infX > supX) {
-			infX = *(float*)&ScriptParams[4];
-			supX = *(float*)&ScriptParams[2];
+			infX = *(Real*)&ScriptParams[4];
+			supX = *(Real*)&ScriptParams[2];
 		}
 		if (infY > supY) {
-			infY = *(float*)&ScriptParams[5];
-			supY = *(float*)&ScriptParams[3];
+			infY = *(Real*)&ScriptParams[5];
+			supY = *(Real*)&ScriptParams[3];
 		}
 		CCranes::ActivateCrane(infX, supX, infY, supY,
-			*(float*)&ScriptParams[6], *(float*)&ScriptParams[7], *(float*)&ScriptParams[8],
-			DEGTORAD(*(float*)&ScriptParams[9]), false, false,
-			*(float*)&ScriptParams[0], *(float*)&ScriptParams[1]);
+			*(Real*)&ScriptParams[6], *(Real*)&ScriptParams[7], *(Real*)&ScriptParams[8],
+			DEGTORAD(*(Real*)&ScriptParams[9]), false, false,
+			*(Real*)&ScriptParams[0], *(Real*)&ScriptParams[1]);
 		return 0;
 	}
 	case COMMAND_DEACTIVATE_CRANE:
 	{
 		CollectParameters(&m_nIp, 2);
-		CCranes::DeActivateCrane(*(float*)&ScriptParams[0], *(float*)&ScriptParams[1]);
+		CCranes::DeActivateCrane(*(Real*)&ScriptParams[0], *(Real*)&ScriptParams[1]);
 		return 0;
 	}
 	case COMMAND_SET_MAX_WANTED_LEVEL:

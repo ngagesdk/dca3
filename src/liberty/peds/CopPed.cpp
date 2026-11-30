@@ -180,7 +180,7 @@ CCopPed::ClearPursuit(void)
 	ClearObjective();
 	if (IsPedInControl()) {
 		if (!m_pMyVehicle || wanted->GetWantedLevel() != 0)  {
-			if (m_pMyVehicle && (m_pMyVehicle->GetPosition() - GetPosition()).MagnitudeSqr() < sq(5.0f)) {
+			if (m_pMyVehicle && (m_pMyVehicle->GetPosition() - GetPosition()).MagnitudeSqr() < SqrWide(5.0f)) {
 				m_nLastPedState = PED_IDLE;
 				SetSeek((CEntity*)m_pMyVehicle, 2.5f);
 			} else {
@@ -266,7 +266,7 @@ CCopPed::ScanForCrimes(void)
 	// Look for car alarms
 	if (playerVeh && playerVeh->IsCar()) {
 		if (playerVeh->IsAlarmOn()) {
-			if ((playerVeh->GetPosition() - GetPosition()).MagnitudeSqr() < sq(20.0f))
+			if ((playerVeh->GetPosition() - GetPosition()).MagnitudeSqr() < SqrWide(20.0f))
 				FindPlayerPed()->SetWantedLevelNoDrop(1);
 		}
 	}
@@ -337,7 +337,7 @@ CCopPed::CopAI(void)
 		if (!m_bIsDisabledCop) {
 			if (!m_bIsInPursuit || wanted->m_CurrentCops > wanted->m_MaxCops) {
 				CCopPed *copFarthestToTarget = nil;
-				float copFarthestToTargetDist = m_fDistanceToTarget;
+				Real copFarthestToTargetDist = m_fDistanceToTarget;
 
 				int oldCopNum = wanted->m_CurrentCops;
 				int maxCops = wanted->m_MaxCops;
@@ -392,7 +392,7 @@ CCopPed::CopAI(void)
 			}
 			return;
 		}
-		float weaponRange = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->m_fRange;
+		Real weaponRange = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->m_fRange;
 		SetLookFlag(playerOrHisVeh, true);
 		TurnBody();
 		SetCurrentWeapon(WEAPONTYPE_COLT45);
@@ -415,7 +415,7 @@ CCopPed::CopAI(void)
 							SetObjective(OBJECTIVE_KILL_CHAR_ANY_MEANS, FindPlayerPed());
 						}
 					} else if (m_fDistanceToTarget < 5.0f
-							&& (!FindPlayerVehicle() || FindPlayerVehicle()->m_vecMoveSpeed.MagnitudeSqr() < sq(1.f/200.f))) {
+							&& (!FindPlayerVehicle() || FindPlayerVehicle()->m_vecMoveSpeed.MagnitudeSqr() < SqrWide(1.f/200.f))) {
 						m_bIsDisabledCop = false;
 						bKindaStayInSamePlace = false;
 						bNotAllowedToDuck = false;
@@ -423,7 +423,7 @@ CCopPed::CopAI(void)
 					} else {
 						// VC checks for != nil compared to buggy behaviour of III. I check for != -1 here.
 #ifdef VC_PED_PORTS
-						float dotProd;
+						Real dotProd;
 						if (m_nRoadblockNode != -1) {
 							CTreadable *roadBlockRoad = ThePaths.m_mapObjects[CRoadBlocks::RoadBlockObjects[m_nRoadblockNode]];
 							dotProd = DotProduct2D(playerOrHisVeh->GetPosition() - roadBlockRoad->GetPosition(), GetPosition() - roadBlockRoad->GetPosition());
@@ -434,9 +434,9 @@ CCopPed::CopAI(void)
 #else
 						
 #ifndef FIX_BUGS
-						float copRoadDotProd, targetRoadDotProd;
+						Real copRoadDotProd, targetRoadDotProd;
 #else
-						float copRoadDotProd = 1.0f, targetRoadDotProd = 1.0f;
+						Real copRoadDotProd = 1.0f, targetRoadDotProd = 1.0f;
 						if (m_nRoadblockNode != -1)
 #endif
 						{

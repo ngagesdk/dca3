@@ -52,15 +52,15 @@ uint16 gReloadSampleTime[WEAPONTYPE_LAST_WEAPONTYPE] =
 
 #ifdef FREE_CAM
 static bool
-Find3rdPersonCamTargetVectorFromCachedVectors(float dist, CVector pos, CVector& source, CVector& target, CVector camSource, CVector camFront, CVector camUp)
+Find3rdPersonCamTargetVectorFromCachedVectors(Real dist, CVector pos, CVector& source, CVector& target, CVector camSource, CVector camFront, CVector camUp)
 {
 	if (CPad::GetPad(0)->GetLookBehindForPed()) {
 		source = pos;
 		target = dist * FindPlayerPed()->GetForward() + source;
 		return false;
 	} else {
-		float angleX = DEGTORAD((TheCamera.m_f3rdPersonCHairMultX - 0.5f) * 1.8f * 0.5f * TheCamera.Cams[TheCamera.ActiveCam].FOV * CDraw::GetAspectRatio());
-		float angleY = DEGTORAD((0.5f - TheCamera.m_f3rdPersonCHairMultY) * 1.8f * 0.5f * TheCamera.Cams[TheCamera.ActiveCam].FOV);
+		Real angleX = DEGTORAD((TheCamera.m_f3rdPersonCHairMultX - 0.5f) * 1.8f * 0.5f * TheCamera.Cams[TheCamera.ActiveCam].FOV * CDraw::GetAspectRatio());
+		Real angleY = DEGTORAD((0.5f - TheCamera.m_f3rdPersonCHairMultY) * 1.8f * 0.5f * TheCamera.Cams[TheCamera.ActiveCam].FOV);
 		source = camSource;
 		target = camFront;
 		target += camUp * Tan(angleY);
@@ -146,8 +146,8 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 	}
 	if ( m_bAddRotOffset )
 	{
-		float heading = RADTODEG(shooter->GetForward().Heading());
-		float angle   = DEGTORAD(heading);
+		Real heading = RADTODEG(shooter->GetForward().Heading());
+		Real angle   = DEGTORAD(heading);
 		(*source).x += -Sin(angle) * 0.15f;
 		(*source).y +=  Cos(angle) * 0.15f;
 	}
@@ -201,7 +201,7 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 			{
 				if ( shooter->IsPed() && ((CPed*)shooter)->m_pSeekTarget != nil )
 				{
-					float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
+					Real distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
 
 					if ( distToTarget > 8.0f || ((CPed*)shooter)->IsPlayer() )
 						fired = FireProjectile(shooter, source, 0.0f);
@@ -225,8 +225,8 @@ CWeapon::Fire(CEntity *shooter, CVector *fireSource)
 				}
 				else if ( shooter->IsPed() && ((CPed*)shooter)->m_pSeekTarget != nil )
 				{
-					float distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
-					float power = Clamp((distToTarget-10.0f)*0.02f, 0.2f, 1.0f);
+					Real distToTarget = (shooter->GetPosition() - ((CPed*)shooter)->m_pSeekTarget->GetPosition()).Magnitude();
+					Real power = Clamp((distToTarget-10.0f)*0.02f, 0.2f, 1.0f);
 
 					fired = FireProjectile(shooter, source, power);
 				}
@@ -405,7 +405,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 				victimPedCol = &CTempColModels::ms_colModelPedGroundHit;
 
 
-			float victimPedRadius = victimPed->GetBoundRadius() + info->m_fRadius;
+			Real victimPedRadius = victimPed->GetBoundRadius() + info->m_fRadius;
 			if ( victimPed->bUsesCollision || victimPed->Dead() || victimPed->Driving() )
 			{
 				CVector victimPedPos = victimPed->GetPosition();
@@ -431,7 +431,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 					{
 						if ( collided )
 						{
-							float victimPedHealth = victimPed->m_fHealth;
+							Real victimPedHealth = victimPed->m_fHealth;
 							CVector bloodPos = fireSource + (collisionDist*0.7f);
 
 							CVector2D posOffset(shooterPed->GetPosition().x-victimPedPos.x, shooterPed->GetPosition().y-victimPedPos.y);
@@ -454,11 +454,11 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 								if ( shooterPed->IsPlayer() && isBat && anim2Playing )
 									victimPed->InflictDamage(shooterPed, m_eWeaponType, 100.0f, PEDPIECE_TORSO, localDir);
 								else if ( shooterPed->IsPlayer() && ((CPlayerPed*)shooterPed)->m_bAdrenalineActive )
-									victimPed->InflictDamage(shooterPed, m_eWeaponType, 3.5f*info->m_nDamage, PEDPIECE_TORSO, localDir);
+									victimPed->InflictDamage(shooterPed, m_eWeaponType, 3.5f*Real(info->m_nDamage), PEDPIECE_TORSO, localDir);
 								else
 								{
 									if ( victimPed->IsPlayer() && isBat ) // wtf, it's not fair
-										victimPed->InflictDamage(shooterPed, m_eWeaponType, 2.0f*info->m_nDamage, PEDPIECE_TORSO, localDir);
+										victimPed->InflictDamage(shooterPed, m_eWeaponType, 2.0f*Real(info->m_nDamage), PEDPIECE_TORSO, localDir);
 									else
 										victimPed->InflictDamage(shooterPed, m_eWeaponType,      info->m_nDamage, PEDPIECE_TORSO, localDir);
 								}
@@ -494,7 +494,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 								{
 									posOffset.Normalise();
 									victimPed->bIsStanding = false;
-									victimPed->ApplyMoveForce(posOffset.x*-5.0f, posOffset.y*-5.0f, 3.0f);
+									victimPed->ApplyMoveForce(posOffset.x*KG(-5.0f), posOffset.y*KG(-5.0f), KG(3.0f));
 
 									if ( isBat && victimPed->IsPlayer() )
 										victimPed->SetFall(3000, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
@@ -509,7 +509,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 							{
 								posOffset.Normalise();
 								victimPed->bIsStanding = false;
-								victimPed->ApplyMoveForce(posOffset.x*-5.0f, posOffset.y*-5.0f, 3.0f);
+								victimPed->ApplyMoveForce(posOffset.x*KG(-5.0f), posOffset.y*KG(-5.0f), KG(3.0f));
 							}
 
 							m_eWeaponState = WEAPONSTATE_MELEE_MADECONTACT;
@@ -540,8 +540,8 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 	CColPoint point;
 	CEntity *victim = nil;
 
-	float heading = RADTODEG(shooter->GetForward().Heading());
-	float angle   = DEGTORAD(heading);
+	Real heading = RADTODEG(shooter->GetForward().Heading());
+	Real angle   = DEGTORAD(heading);
 
 	CVector2D ahead(-Sin(angle), Cos(angle));
 	ahead.Normalise();
@@ -553,7 +553,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 
 	if ( shooter == FindPlayerPed() )
 	{
-		static float prev_heading = 0.0f;
+		static Real prev_heading = 0.0f;
 		prev_heading = ((CPed*)shooter)->m_fRotationCur;
 	}
 
@@ -657,8 +657,8 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 	}
 	else
 	{
-		float shooterHeading = RADTODEG(shooter->GetForward().Heading());
-		float shooterAngle   = DEGTORAD(shooterHeading);
+		Real shooterHeading = RADTODEG(shooter->GetForward().Heading());
+		Real shooterAngle   = DEGTORAD(shooterHeading);
 
 		CVector2D rotOffset(-Sin(shooterAngle), Cos(shooterAngle));
 		rotOffset.Normalise();
@@ -719,7 +719,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 				CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.04f);
 
 				CVector gunsmokePos = *fireSource;
-				float rnd = CGeneral::GetRandomNumberInRange(0.05f, 0.25f);
+				Real rnd = CGeneral::GetRandomNumberInRange(0.05f, 0.25f);
 				CParticle::AddParticle(PARTICLE_GUNSMOKE2, gunsmokePos, CVector(ahead.x*rnd, ahead.y*rnd, 0.0f));
 
 				CVector gunshellPos = *fireSource;
@@ -789,7 +789,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 				CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.02f);
 
 				CVector gunsmokePos = *fireSource;
-				float rnd = CGeneral::GetRandomNumberInRange(0.05f, 0.25f);
+				Real rnd = CGeneral::GetRandomNumberInRange(0.05f, 0.25f);
 				CParticle::AddParticle(PARTICLE_GUNSMOKE2, gunsmokePos, CVector(ahead.x*rnd, ahead.y*rnd, 0.0f));
 
 				CVector gunshellPos = *fireSource;
@@ -828,7 +828,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 			CParticle::AddParticle(PARTICLE_GUNFLASH_NOANIM, gunflashPos, CVector(0.0f, 0.0f, 0.0f), nil, 0.01f);
 
 			CVector gunsmokePos = *fireSource;
-			float rnd = CGeneral::GetRandomNumberInRange(0.05f, 0.25f);
+			Real rnd = CGeneral::GetRandomNumberInRange(0.05f, 0.25f);
 			CParticle::AddParticle(PARTICLE_GUNSMOKE2, gunsmokePos, CVector(ahead.x*rnd, ahead.y*rnd, 0.0f));
 
 			CVector gunshellPos = *fireSource;
@@ -879,7 +879,7 @@ CWeapon::FireInstantHit(CEntity *shooter, CVector *fireSource)
 }
 
 void
-CWeapon::AddGunshell(CEntity *shooter, CVector const &source, CVector2D const &direction, float size)
+CWeapon::AddGunshell(CEntity *shooter, CVector const &source, CVector2D const &direction, Real size)
 {
 	ASSERT(shooter!=nil);
 
@@ -898,12 +898,12 @@ CWeapon::AddGunshell(CEntity *shooter, CVector const &source, CVector2D const &d
 		prevEntityPosition = entityPosition;
 
 		CParticle::AddParticle(PARTICLE_GUNSHELL_FIRST,
-			source, dir, nil, size, CGeneral::GetRandomNumberInRange(-20.0f, 20.0f));
+			source, dir, nil, size, CGeneral::GetRandomNumberInRange(-20, 20));
 	}
 	else
 	{
 		CParticle::AddParticle(PARTICLE_GUNSHELL,
-			source, dir, nil, size, CGeneral::GetRandomNumberInRange(-20.0f, 20.0f));
+			source, dir, nil, size, CGeneral::GetRandomNumberInRange(-20, 20));
 	}
 }
 
@@ -959,7 +959,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 							posOffset.Normalise();
 							victimPed->bIsStanding = false;
 
-							victimPed->ApplyMoveForce(posOffset.x*-5.0f, posOffset.y*-5.0f, 5.0f);
+							victimPed->ApplyMoveForce(posOffset.x*KG(-5.0f), posOffset.y*KG(-5.0f), KG(5.0f));
 							victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
 
 							victimPed->InflictDamage(shooter, m_eWeaponType, info->m_nDamage, (ePedPieceTypes)point->pieceB, localDir);
@@ -1128,7 +1128,7 @@ CWeapon::DoBulletImpact(CEntity *shooter, CEntity *victim,
 
 						if ( !victimObject->GetIsStatic())
 						{
-							CVector moveForce = point->normal*-4.0f;
+							CVector moveForce = point->normal*KG(-4.0f);
 							victimObject->ApplyMoveForce(moveForce.x, moveForce.y, moveForce.z);
 						}
 					}
@@ -1187,8 +1187,8 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 
 	CWeaponInfo *info = GetInfo();
 
-	float heading = RADTODEG(shooter->GetForward().Heading());
-	float angle   = DEGTORAD(heading);
+	Real heading = RADTODEG(shooter->GetForward().Heading());
+	Real angle   = DEGTORAD(heading);
 
 	CVector2D rotOffset(-Sin(angle), Cos(angle));
 	rotOffset.Normalise();
@@ -1213,7 +1213,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 	CPointLights::AddLight(CPointLights::LIGHT_POINT, *fireSource, CVector(0.0, 0.0, 0.0), 5.0f,
 							1.0f, 0.8f, 0.0f, CPointLights::FOG_NONE, false);
 
-	float shooterAngle;
+	Real shooterAngle;
 
 	if ( shooter->IsPed() && ((CPed*)shooter)->m_pPointGunAt != nil )
 	{
@@ -1227,7 +1227,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 
 	for ( int32 i = 0; i < 5; i++ ) // five shoots at once
 	{
-		float shootAngle = DEGTORAD(7.5f*i + shooterAngle - 15.0f);
+		Real shootAngle = DEGTORAD(7.5f*Real(i) + shooterAngle - 15.0f);
 		CVector2D shootRot(-Sin(shootAngle), Cos(shootAngle));
 		shootRot.Normalise();
 
@@ -1251,7 +1251,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 				Left = CrossProduct(TheCamera.Cams[TheCamera.ActiveCam].Front, TheCamera.Cams[TheCamera.ActiveCam].Up);
 			}
 
-			float f = float(i - 2) * (DEGTORAD(7.5f) / 2);
+			Real f = Real(i - 2) * (DEGTORAD(7.5f) / 2);
 			target  = f * Left + target - source;
 			target *= info->m_fRange;
 			target += source;
@@ -1272,7 +1272,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 					DoDoomAiming(shooter, fireSource, &target);
 				else
 				{
-					float distToTarget = (shooterPed->m_pPointGunAt->GetPosition() - (*fireSource)).Magnitude2D();
+					Real distToTarget = (shooterPed->m_pPointGunAt->GetPosition() - (*fireSource)).Magnitude2D();
 					target.z += info->m_fRange / distToTarget * (shooterPed->m_pPointGunAt->GetPosition().z - target.z);
 				}
 			}
@@ -1309,10 +1309,10 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 					{
 						victimPed->bIsStanding = false;
 
-						victimPed->ApplyMoveForce(posOffset.x*-6.0f, posOffset.y*-6.0f, 5.0f);
+						victimPed->ApplyMoveForce(posOffset.x*KG(-6.0f), posOffset.y*KG(-6.0f), KG(5.0f));
 					}
 					else
-						victimPed->ApplyMoveForce(posOffset.x*-2.0f, posOffset.y*-2.0f, 0.0f);
+						victimPed->ApplyMoveForce(posOffset.x*KG(-2.0f), posOffset.y*KG(-2.0f), 0.0f);
 
 					if ( cantStandup )
 						victimPed->SetFall(1500, AnimationId(ANIM_STD_HIGHIMPACT_FRONT + localDir), false);
@@ -1399,7 +1399,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 
 								if ( !victimObject->GetIsStatic())
 								{
-									CVector moveForce = point.normal*-5.0f;
+									CVector moveForce = point.normal*KG(-5.0f);
 									victimObject->ApplyMoveForce(moveForce.x, moveForce.y, moveForce.z);
 								}
 							}
@@ -1457,7 +1457,7 @@ CWeapon::FireShotgun(CEntity *shooter, CVector *fireSource)
 }
 
 bool
-CWeapon::FireProjectile(CEntity *shooter, CVector *fireSource, float power)
+CWeapon::FireProjectile(CEntity *shooter, CVector *fireSource, Real power)
 {
 	ASSERT(shooter!=nil);
 	ASSERT(fireSource!=nil);
@@ -1490,7 +1490,7 @@ CWeapon::FireProjectile(CEntity *shooter, CVector *fireSource, float power)
 	}
 	else
 	{
-		float dot = DotProduct(*fireSource-shooter->GetPosition(), shooter->GetForward());
+		Real dot = DotProduct(*fireSource-shooter->GetPosition(), shooter->GetForward());
 
 		if ( dot < 0.3f )
 			*fireSource += (0.3f-dot) * shooter->GetForward();
@@ -1556,7 +1556,7 @@ CWeapon::FireAreaEffect(CEntity *shooter, CVector *fireSource)
 
 	CWeaponInfo *info = GetInfo();
 
-	float heading = RADTODEG(shooter->GetForward().Heading());
+	Real heading = RADTODEG(shooter->GetForward().Heading());
 
 	CVector source;
 	CVector target;
@@ -1574,12 +1574,12 @@ CWeapon::FireAreaEffect(CEntity *shooter, CVector *fireSource)
 		{
 			TheCamera.Find3rdPersonCamTargetVector(info->m_fRange, *fireSource, source, target);
 		}
-		float norm = (1.0f / info->m_fRange);
+		Real norm = (1.0f / info->m_fRange);
 		dir = (target - source) * norm;
 	}
 	else
 	{
-		float angle = DEGTORAD(heading);
+		Real angle = DEGTORAD(heading);
 		dir         = CVector(-Sin(angle)*0.5f, Cos(angle)*0.5f, 0.0f);
 		target      = *fireSource + dir;
 	}
@@ -1699,13 +1699,13 @@ CWeapon::FireM16_1stPerson(CEntity *shooter)
 
 		if ( m_eWeaponType == WEAPONTYPE_M16 )
 		{
-			TheCamera.Cams[TheCamera.ActiveCam].Beta  += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0003f;
-			TheCamera.Cams[TheCamera.ActiveCam].Alpha += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0003f;
+			TheCamera.Cams[TheCamera.ActiveCam].Beta  += Real((CGeneral::GetRandomNumber() & 127) - 64) * 0.0003f;
+			TheCamera.Cams[TheCamera.ActiveCam].Alpha += Real((CGeneral::GetRandomNumber() & 127) - 64) * 0.0003f;
 		}
 		else if ( m_eWeaponType == WEAPONTYPE_HELICANNON )
 		{
-			TheCamera.Cams[TheCamera.ActiveCam].Beta  += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0001f;
-			TheCamera.Cams[TheCamera.ActiveCam].Alpha += float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0001f;
+			TheCamera.Cams[TheCamera.ActiveCam].Beta  += Real((CGeneral::GetRandomNumber() & 127) - 64) * 0.0001f;
+			TheCamera.Cams[TheCamera.ActiveCam].Alpha += Real((CGeneral::GetRandomNumber() & 127) - 64) * 0.0001f;
 		}
 	}
 
@@ -1723,7 +1723,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 	if ( left )
 	{
 		source = shooter->GetMatrix() * CVector(-shooter->GetColModel()->boundingBox.max.x + -0.2f,
-												float(CGeneral::GetRandomNumber() & 255) * 0.001f + modelInfo->GetFrontSeatPosn().y,
+												Real(CGeneral::GetRandomNumber() & 255) * 0.001f + modelInfo->GetFrontSeatPosn().y,
 												modelInfo->GetFrontSeatPosn().z + 0.5f);
 		source += CTimer::GetTimeStep() * shooter->m_vecMoveSpeed;
 
@@ -1735,7 +1735,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 	else
 	{
 		source = shooter->GetMatrix() * CVector(shooter->GetColModel()->boundingBox.max.x + 0.2f,
-												float(CGeneral::GetRandomNumber() & 255) * 0.001f + modelInfo->GetFrontSeatPosn().y,
+												Real(CGeneral::GetRandomNumber() & 255) * 0.001f + modelInfo->GetFrontSeatPosn().y,
 												modelInfo->GetFrontSeatPosn().z + 0.5f);
 		source += CTimer::GetTimeStep() * shooter->m_vecMoveSpeed;
 
@@ -1751,9 +1751,9 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 		target -= 0.3f * shooter->GetForward();
 	}
 
-	target += CVector(float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f,
-						float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f,
-						float(CGeneral::GetRandomNumber()&255)*0.01f-1.28f);
+	target += CVector(Real(CGeneral::GetRandomNumber()&255)*0.01f-1.28f,
+						Real(CGeneral::GetRandomNumber()&255)*0.01f-1.28f,
+						Real(CGeneral::GetRandomNumber()&255)*0.01f-1.28f);
 
 	DoDriveByAutoAiming(FindPlayerPed(), &source, &target);
 
@@ -1864,7 +1864,7 @@ CWeapon::FireInstantHitFromCar(CAutomobile *shooter, bool left)
 	}
 	else
 	{
-		float norm = 30.0f/info->m_fRange;
+		Real norm = 30.0f/info->m_fRange;
 		CVector traceTarget = (target-source)*norm + source;
 		CBulletTraces::AddTrace(&source, &traceTarget);
 	}
@@ -1894,7 +1894,7 @@ CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 	CEntity *entities[16];
 	CWorld::FindObjectsInRange(*source, (*target-*source).Magnitude(), true, &lastEntity, 15, entities, false, true, true, false, false);
 
-	float closestEntityDist = 10000.0f;
+	Real closestEntityDist = 10000.0f;
 	int16 closestEntity;
 
 	for ( int32 i = 0; i < lastEntity; i++ )
@@ -1909,12 +1909,12 @@ CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 				|| victim->GetStatus() == STATUS_HELI
 				|| victim->GetStatus() == STATUS_PLANE) )
 			{
-				float distToVictim   = (shooterPed->GetPosition()-victim->GetPosition()).Magnitude2D();
-				float distToVictimZ  = Abs(shooterPed->GetPosition().z-victim->GetPosition().z);
+				Real distToVictim   = (shooterPed->GetPosition()-victim->GetPosition()).Magnitude2D();
+				Real distToVictimZ  = Abs(shooterPed->GetPosition().z-victim->GetPosition().z);
 
 				if ( 1.5f*distToVictimZ < distToVictim )
 				{
-					float entityDist = Sqrt(SQR(distToVictim) + SQR(distToVictimZ));
+					Real entityDist = Sqrt(SqrWide(distToVictim) + SqrWide(distToVictimZ));
 
 					if ( entityDist < closestEntityDist )
 					{
@@ -1931,10 +1931,10 @@ CWeapon::DoDoomAiming(CEntity *shooter, CVector *source, CVector *target)
 		CEntity *victim = entities[closestEntity];
 		ASSERT(victim !=nil);
 
-		float distToTarget = (*target - *source).Magnitude2D();
-		float distToSource = (victim->GetPosition() - *source).Magnitude2D();
+		Real distToTarget = (*target - *source).Magnitude2D();
+		Real distToSource = (victim->GetPosition() - *source).Magnitude2D();
 
-		float victimZ = victim->GetPosition().z + 0.3f;
+		Real victimZ = victim->GetPosition().z + 0.3f;
 		if ( victim->IsPed() )
 		{
 			if ( ((CPed*)victim)->bIsDucking )
@@ -1961,10 +1961,10 @@ CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CV
 	CEntity *entities[16];
 	CWorld::FindObjectsInRange(*source, (*target-*source).Magnitude(), true, &lastEntity, 15, entities, false, true, false, false, false);
 
-	float closestEntityDist = 10000.0f;
+	Real closestEntityDist = 10000.0f;
 	int16 closestEntity;
 
-	float normZ = (target->z - source->z) / (*target-*source).Magnitude();
+	Real normZ = (target->z - source->z) / (*target-*source).Magnitude();
 
 	for ( int32 i = 0; i < lastEntity; i++ )
 	{
@@ -1981,8 +1981,8 @@ CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CV
 			{
 				if ( !(victim->IsVehicle() && victim->bRenderScorched) )
 				{
-					float distToVictim  = (shooter->GetPosition()-victim->GetPosition()).Magnitude2D();
-					float distToVictimZ = Abs(shooter->GetPosition().z - (distToVictim*normZ + victim->GetPosition().z));
+					Real distToVictim  = (shooter->GetPosition()-victim->GetPosition()).Magnitude2D();
+					Real distToVictimZ = Abs(shooter->GetPosition().z - (distToVictim*normZ + victim->GetPosition().z));
 
 					if ( 3.0f*distToVictimZ < distToVictim )
 					{
@@ -1990,7 +1990,7 @@ CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CV
 						if ( CCollision::DistToLine(source, target,
 								&tmp) < victim->GetBoundRadius()*3.0f )
 						{
-							float vehicleDist = Sqrt(SQR(distToVictim) + SQR(distToVictimZ));
+							Real vehicleDist = Sqrt(SqrWide(distToVictim) + SqrWide(distToVictimZ));
 							if ( vehicleDist < closestEntityDist )
 							{
 								closestEntityDist = vehicleDist;
@@ -2008,8 +2008,8 @@ CWeapon::DoTankDoomAiming(CEntity *shooter, CEntity *driver, CVector *source, CV
 		CEntity *victim = entities[closestEntity];
 		ASSERT(victim!=nil);
 
-		float distToTarget = (*target - *source).Magnitude2D();
-		float distToSource = (victim->GetPosition() - *source).Magnitude2D();
+		Real distToTarget = (*target - *source).Magnitude2D();
+		Real distToSource = (victim->GetPosition() - *source).Magnitude2D();
 
 		(*target).z = (distToTarget / distToSource) * (0.3f + victim->GetPosition().z - (*source).z) + (*source).z;
 	}
@@ -2034,7 +2034,7 @@ CWeapon::DoDriveByAutoAiming(CEntity *shooter, CVector *source, CVector *target)
 	CEntity *entities[16];
 	CWorld::FindObjectsInRange(*source, (*target-*source).Magnitude(), true, &lastEntity, 15, entities, false, false, true, false, false);
 
-	float closestEntityDist = 10000.0f;
+	Real closestEntityDist = 10000.0f;
 	int16 closestEntity;
 
 	for ( int32 i = 0; i < lastEntity; i++ )
@@ -2044,9 +2044,9 @@ CWeapon::DoDriveByAutoAiming(CEntity *shooter, CVector *source, CVector *target)
 
 		if ( shooter != victim )
 		{
-			float lineDist = CCollision::DistToLine(source, target, &victim->GetPosition());
-			float distToVictim  = (victim->GetPosition() - shooter->GetPosition()).Magnitude();
-			float pedDist = 0.15f*distToVictim + lineDist;
+			Real lineDist = CCollision::DistToLine(source, target, &victim->GetPosition());
+			Real distToVictim  = (victim->GetPosition() - shooter->GetPosition()).Magnitude();
+			Real pedDist = 0.15f*distToVictim + lineDist;
 
 			if ( DotProduct((*target-*source), victim->GetPosition()-*source) > 0.0f && pedDist < closestEntityDist)
 			{
@@ -2061,8 +2061,8 @@ CWeapon::DoDriveByAutoAiming(CEntity *shooter, CVector *source, CVector *target)
 		CEntity *victim = entities[closestEntity];
 		ASSERT(victim!=nil);
 
-		float distToTarget = (*source - *target).Magnitude();
-		float distToSource      = (*source - victim->GetPosition()).Magnitude();
+		Real distToTarget = (*source - *target).Magnitude();
+		Real distToSource      = (*source - victim->GetPosition()).Magnitude();
 		*target = (distToTarget / distToSource) * (victim->GetPosition() - *source) + *source;
 	}
 }
@@ -2229,7 +2229,7 @@ FireOneInstantHitRound(CVector *source, CVector *target, int32 damage)
 	}
 	else
 	{
-		float waterLevel;
+		Real waterLevel;
 		if ( CWaterLevel::GetWaterLevel((*target).x, (*target).y, (*target).z + 10.0f, &waterLevel, false) )
 		{
 			CParticle::AddParticle(PARTICLE_BOAT_SPLASH, CVector((*target).x, (*target).y, waterLevel), CVector(0.0f, 0.0f, 0.01f));
@@ -2257,12 +2257,12 @@ CWeapon::MakePedsJumpAtShot(CPhysical *shooter, CVector *source, CVector *target
 	ASSERT(source!=nil);
 	ASSERT(target!=nil);
 
-	float minx = Min(source->x, target->x) - 2.0f;
-	float maxx = Max(source->x, target->x) + 2.0f;
-	float miny = Min(source->y, target->y) - 2.0f;
-	float maxy = Max(source->y, target->y) + 2.0f;
-	float minz = Min(source->z, target->z) - 2.0f;
-	float maxz = Max(source->z, target->z) + 2.0f;
+	Real minx = Min(source->x, target->x) - 2.0f;
+	Real maxx = Max(source->x, target->x) + 2.0f;
+	Real miny = Min(source->y, target->y) - 2.0f;
+	Real maxy = Max(source->y, target->y) + 2.0f;
+	Real minz = Min(source->z, target->z) - 2.0f;
+	Real maxz = Max(source->z, target->z) + 2.0f;
 
 	for ( int32 i = CPools::GetPedPool()->GetSize() - 1; i >= 0; i--)
 	{
@@ -2313,7 +2313,7 @@ CWeapon::HitsGround(CEntity *holder, CVector *fireSource, CEntity *aimingTo)
 	CWorld::ProcessLineOfSight(source, target, foundCol, foundEnt, true, false, false, false, false, false, false);
 	if (foundEnt && foundEnt->IsBuilding()) {
 		// That was supposed to be Magnitude, according to leftover code in assembly
-		float diff = (foundCol.point.z - source.z);
+		Real diff = (foundCol.point.z - source.z);
 		if (diff < 0.0f && diff > -3.0f)
 			return true;
 	}
@@ -2343,8 +2343,8 @@ CWeapon::BlowUpExplosiveThings(CEntity *thing)
 			else
 				object->m_vecMoveSpeed.z += 0.45f;
 
-			object->m_vecMoveSpeed.x += float((CGeneral::GetRandomNumber()&255) - 128) * 0.0002f;
-			object->m_vecMoveSpeed.y += float((CGeneral::GetRandomNumber()&255) - 128) * 0.0002f;
+			object->m_vecMoveSpeed.x += Real((CGeneral::GetRandomNumber()&255) - 128) * 0.0002f;
+			object->m_vecMoveSpeed.y += Real((CGeneral::GetRandomNumber()&255) - 128) * 0.0002f;
 
 			if ( object->GetIsStatic())
 			{

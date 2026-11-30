@@ -24,7 +24,7 @@ public:
 	void DestroyEntity(int32 audioEntity);
 	bool8 GetEntityStatus(int32 audioEntity);
 	void SetEntityStatus(int32 audioEntity, bool8 status);
-	void PlayOneShot(int32 audioEntity, uint16 oneShot, float volume);
+	void PlayOneShot(int32 audioEntity, uint16 oneShot, Real volume);
 	void DestroyAllGameCreatedEntities(void);
 	
 	void SetMonoMode(bool8 mono);
@@ -60,9 +60,9 @@ public:
 	void DestroyLoopingScriptObject(int32 audioEntity);
 	void CreateOneShotScriptObject(cAudioScriptObject *scriptObject);
 	
-	void PlaySuspectLastSeen(float x, float y, float z);
+	void PlaySuspectLastSeen(Real x, Real y, Real z);
 	
-	void ReportCollision(CEntity *entityA, CEntity *entityB, uint8 surfaceTypeA, uint8 surfaceTypeB, float collisionPower, float velocity);
+	void ReportCollision(CEntity *entityA, CEntity *entityB, uint8 surfaceTypeA, uint8 surfaceTypeB, Real collisionPower, Real velocity);
 	
 	void PlayFrontEndSound(uint16 frontend, uint32 volume);
 	void PlayRadioAnnouncement(uint8 announcement);
@@ -79,7 +79,7 @@ public:
 	
 	void PreloadMissionAudio(Const char *missionAudio);
 	uint8 GetMissionAudioLoadingStatus(void);
-	void SetMissionAudioLocation(float x, float y, float z);
+	void SetMissionAudioLocation(Real x, Real y, Real z);
 	void PlayLoadedMissionAudio(void);
 	bool8 IsMissionAudioSampleFinished(void);
 	void ClearMissionAudio(void);

@@ -13,10 +13,10 @@ CTimeModelInfo::FindOtherTimeModel(void)
 
 	strcpy(name, GetModelName());
 	// change _nt to _dy
-	if(p = strstr(name, "_nt"))
+	if((p = strstr(name, "_nt")))
 		strncpy(p, "_dy", 4);
 	// change _dy to _nt
-	else if(p = strstr(name, "_dy"))
+	else if((p = strstr(name, "_dy")))
 		strncpy(p, "_nt", 4);
 	else
 		return nil;

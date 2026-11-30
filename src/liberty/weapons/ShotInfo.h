@@ -10,12 +10,12 @@ public:
 	eWeaponType m_weapon;
 	CVector m_startPos;
 	CVector m_areaAffected;
-	float m_radius;
+	Real m_radius;
 	CEntity *m_sourceEntity;
-	float m_timeout;
+	MsTimeF m_timeout;
 	bool m_inUse;
 
-	static float ms_afRandTable[20];
+	static Real ms_afRandTable[20];
 
 	static void Initialise(void);
 	static bool AddShot(CEntity*, eWeaponType, CVector, CVector);

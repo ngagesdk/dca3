@@ -1,0 +1,3 @@
+// <cstdio> for the N-Gage build: the SDK's C stdio (ESTLIB).
+#pragma once
+#include <stdio.h>

@@ -17,7 +17,7 @@ public:
 	int32 field_20;
 	uint32 m_nNextTimeToAddFlames;
 	uint32 m_nFiremenPuttingOut;
-	float m_fStrength;
+	Real m_fStrength;
 
 	CFire();
 	~CFire();
@@ -34,15 +34,15 @@ class CFireManager
 public:
 	uint32 m_nTotalFires;
 	CFire m_aFires[NUM_FIRES];
-	void StartFire(CVector pos, float size, bool propagation);
-	CFire *StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength, bool propagation);
+	void StartFire(CVector pos, Real size, bool propagation);
+	CFire *StartFire(CEntity *entityOnFire, CEntity *fleeFrom, Real strength, bool propagation);
 	void Update(void);
-	CFire *FindFurthestFire_NeverMindFireMen(CVector coords, float minRange, float maxRange);
-	CFire *FindNearestFire(CVector vecPos, float *pDistance);
+	CFire *FindFurthestFire_NeverMindFireMen(CVector coords, Real minRange, Real maxRange);
+	CFire *FindNearestFire(CVector vecPos, Real *pDistance);
 	CFire *GetNextFreeFire(void);
 	uint32 GetTotalActiveFires() const;
-	void ExtinguishPoint(CVector point, float range);
-	int32 StartScriptFire(const CVector &pos, CEntity *target, float strength, bool propagation);
+	void ExtinguishPoint(CVector point, Real range);
+	int32 StartScriptFire(const CVector &pos, CEntity *target, Real strength, bool propagation);
 	bool IsScriptFireExtinguish(int16 index);
 	void RemoveAllScriptFires(void);
 	void RemoveScriptFire(int16 index);

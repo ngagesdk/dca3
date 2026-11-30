@@ -8,9 +8,9 @@ class CTimer
 	static uint32 m_snTimeInMillisecondsNonClipped;
 	static uint32 m_snPreviousTimeInMilliseconds;
 	static uint32 m_FrameCounter;
-	static float ms_fTimeScale;
-	static float ms_fTimeStep;
-	static float ms_fTimeStepNonClipped;
+	static Real ms_fTimeScale;
+	static Real ms_fTimeStep;
+	static Real ms_fTimeStepNonClipped;
 #ifdef FIX_BUGS
 	static uint32 m_LogicalFrameCounter;
 	static uint32 m_LogicalFramesPassed;
@@ -19,14 +19,23 @@ public:
 	static bool  m_UserPause;
 	static bool  m_CodePause;
 
-	static const float &GetTimeStep(void) { return ms_fTimeStep; }
-	static void SetTimeStep(float ts) { ms_fTimeStep = ts; }
-	static float GetTimeStepInSeconds() { return ms_fTimeStep / 50.0f; }
-	static uint32 GetTimeStepInMilliseconds() { return ms_fTimeStep / 50.0f * 1000.0f; }
-	static const float &GetTimeStepNonClipped(void) { return ms_fTimeStepNonClipped; }
-	static float GetTimeStepNonClippedInSeconds(void) { return ms_fTimeStepNonClipped / 50.0f; }
-	static float GetTimeStepNonClippedInMilliseconds(void) { return ms_fTimeStepNonClipped / 50.0f * 1000.0f; }
-	static void SetTimeStepNonClipped(float ts) { ms_fTimeStepNonClipped = ts; }
+	static const Real &GetTimeStep(void) { return ms_fTimeStep; }
+	static void SetTimeStep(Real ts) { ms_fTimeStep = ts; }
+	static Real GetTimeStepInSeconds() { return ms_fTimeStep / 50.0f; }
+#ifdef GTA_NGAGE
+	// step / 50 * 1000 = step * 20, exact in fixed point (dividing first rounds)
+	static uint32 GetTimeStepInMilliseconds() { return (uint32)(int32)(ms_fTimeStep * 20); }
+#else
+	static uint32 GetTimeStepInMilliseconds() { return (uint32)(int32)(ms_fTimeStep / 50.0f * 1000.0f); }
+#endif
+	static const Real &GetTimeStepNonClipped(void) { return ms_fTimeStepNonClipped; }
+	static Real GetTimeStepNonClippedInSeconds(void) { return ms_fTimeStepNonClipped / 50.0f; }
+#ifdef GTA_NGAGE
+	static Real GetTimeStepNonClippedInMilliseconds(void) { return ms_fTimeStepNonClipped * 20; }
+#else
+	static Real GetTimeStepNonClippedInMilliseconds(void) { return ms_fTimeStepNonClipped / 50.0f * 1000.0f; }
+#endif
+	static void SetTimeStepNonClipped(Real ts) { ms_fTimeStepNonClipped = ts; }
 	static const uint32 &GetFrameCounter(void) { return m_FrameCounter; }
 	static void SetFrameCounter(uint32 fc) { m_FrameCounter = fc; }
 	static const uint32 &GetTimeInMilliseconds(void) { return m_snTimeInMilliseconds; }
@@ -37,8 +46,8 @@ public:
 	static void SetTimeInMillisecondsPauseMode(uint32 t) { m_snTimeInMillisecondsPauseMode = t; }
 	static uint32 GetPreviousTimeInMilliseconds(void) { return m_snPreviousTimeInMilliseconds; }
 	static void SetPreviousTimeInMilliseconds(uint32 t) { m_snPreviousTimeInMilliseconds = t; }
-	static const float &GetTimeScale(void) { return ms_fTimeScale; }
-	static void SetTimeScale(float ts) { ms_fTimeScale = ts; }
+	static const Real &GetTimeScale(void) { return ms_fTimeScale; }
+	static void SetTimeScale(Real ts) { ms_fTimeScale = ts; }
 	static uint32 GetCyclesPerFrame();
 
 	static bool GetIsPaused() { return m_UserPause || m_CodePause; }
@@ -63,8 +72,8 @@ public:
 	friend class CMemoryCard;
 
 #ifdef FIX_BUGS
-	static float GetDefaultTimeStep(void) { return 50.0f / 30.0f; }
-	static float GetTimeStepFix(void) { return GetTimeStep() / GetDefaultTimeStep(); }
+	static Real GetDefaultTimeStep(void) { return 50.0f / 30.0f; }
+	static Real GetTimeStepFix(void) { return GetTimeStep() / GetDefaultTimeStep(); }
 	static uint32 GetLogicalFrameCounter(void) { return m_LogicalFrameCounter; }
 	static uint32 GetLogicalFramesPassed(void) { return m_LogicalFramesPassed; }
 #endif

@@ -1,10 +1,20 @@
 #pragma once
 
+// On the N-Gage fEngineAcceleration is stored x64: as units/frame^2 it is
+// only 50-270 steps of Q16.16 (0.2-1% quantisation, and the top speed
+// derived from it moves by more). Divide by ENGINE_ACCEL_SCALE wherever it
+// is used as an acceleration.
+#ifdef GTA_NGAGE
+#define ENGINE_ACCEL_SCALE 64
+#else
+#define ENGINE_ACCEL_SCALE 1
+#endif
+
 struct tGear
 {
-	float fMaxVelocity;
-	float fShiftUpVelocity;
-	float fShiftDownVelocity;
+	Real fMaxVelocity;
+	Real fShiftUpVelocity;
+	Real fShiftDownVelocity;
 };
 
 class cTransmission
@@ -16,13 +26,13 @@ public:
 	char nEngineType;
 	int8 nNumberOfGears;
 	uint8 Flags;
-	float fEngineAcceleration;
-	float fMaxVelocity;
-	float fMaxCruiseVelocity;
-	float fMaxReverseVelocity;
-	float fCurVelocity;
+	Real fEngineAcceleration;
+	Real fMaxVelocity;
+	Real fMaxCruiseVelocity;
+	Real fMaxReverseVelocity;
+	Real fCurVelocity;
 
 	void InitGearRatios(void);
-	void CalculateGearForSimpleCar(float speed, uint8 &gear);
-	float CalculateDriveAcceleration(const float &gasPedal, uint8 &gear, float &time, const float &velocity, bool cheat);
+	void CalculateGearForSimpleCar(Real speed, uint8 &gear);
+	Real CalculateDriveAcceleration(const Real &gasPedal, uint8 &gear, Real &time, const Real &velocity, bool cheat);
 };

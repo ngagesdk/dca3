@@ -31,7 +31,7 @@ CZone CTheZones::MapZoneArray[NUMMAPZONES];
 uint16 CTheZones::TotalNumberOfZoneInfos;
 CZoneInfo CTheZones::ZoneInfoArray[2*NUMZONES];
 
-#define SWAPF(a, b) { float t; t = a; a = b; b = t; }
+#define SWAPF(a, b) { Real t; t = a; a = b; b = t; }
 
 inline bool IsNormalZone(int type) { return type == ZONE_DEFAULT || type == ZONE_NAVIG || type == ZONE_INFO; }
 
@@ -144,8 +144,8 @@ CTheZones::Update(void)
 
 void
 CTheZones::CreateZone(char *name, eZoneType type,
-	              float minx, float miny, float minz,
-	              float maxx, float maxy, float maxz,
+	              Real minx, Real miny, Real minz,
+	              Real maxx, Real maxy, Real maxz,
 	              eLevelName level)
 {
 	char *p;
@@ -179,8 +179,8 @@ CTheZones::CreateZone(char *name, eZoneType type,
 
 void
 CTheZones::CreateMapZone(char *name, eZoneType type,
-	                 float minx, float miny, float minz,
-	                 float maxx, float maxy, float maxz,
+	                 Real minx, Real miny, Real minz,
+	                 Real maxx, Real maxy, Real maxz,
 	                 eLevelName level)
 {
 	CZone *zone;
@@ -396,7 +396,7 @@ void
 CTheZones::GetZoneInfoForTimeOfDay(const CVector *pos, CZoneInfo *info)
 {
 	CZoneInfo *day, *night;
-	float d, n;
+	Real d, n;
 
 	day = GetZoneInfo(pos, 1);
 	night = GetZoneInfo(pos, 0);
@@ -407,43 +407,43 @@ CTheZones::GetZoneInfoForTimeOfDay(const CVector *pos, CZoneInfo *info)
 		*info = *night;
 	else{
 		if(CClock::GetIsTimeInRange(19, 22)){
-			n = (CClock::GetHours() - 19) / 3.0f;
+			n = Real(CClock::GetHours() - 19) / 3;
 			assert(n >= 0.0f && n <= 1.0f);
 			d = 1.0f - n;
 		}else{
-			d = (CClock::GetHours() - 5) / 3.0f;
+			d = Real(CClock::GetHours() - 5) / 3;
 			assert(d >= 0.0f && d <= 1.0f);
 			n = 1.0f - d;
 		}
-		info->carDensity = day->carDensity * d + night->carDensity * n;
-		info->carThreshold[0] = day->carThreshold[0] * d + night->carThreshold[0] * n;
-		info->carThreshold[1] = day->carThreshold[1] * d + night->carThreshold[1] * n;
-		info->carThreshold[2] = day->carThreshold[2] * d + night->carThreshold[2] * n;
-		info->carThreshold[3] = day->carThreshold[3] * d + night->carThreshold[3] * n;
-		info->carThreshold[4] = day->carThreshold[4] * d + night->carThreshold[4] * n;
-		info->carThreshold[5] = day->carThreshold[5] * d + night->carThreshold[5] * n;
-		info->copThreshold = day->copThreshold * d + night->copThreshold * n;
-		info->gangThreshold[0] = day->gangThreshold[0] * d + night->gangThreshold[0] * n;
-		info->gangThreshold[1] = day->gangThreshold[1] * d + night->gangThreshold[1] * n;
-		info->gangThreshold[2] = day->gangThreshold[2] * d + night->gangThreshold[2] * n;
-		info->gangThreshold[3] = day->gangThreshold[3] * d + night->gangThreshold[3] * n;
-		info->gangThreshold[4] = day->gangThreshold[4] * d + night->gangThreshold[4] * n;
-		info->gangThreshold[5] = day->gangThreshold[5] * d + night->gangThreshold[5] * n;
-		info->gangThreshold[6] = day->gangThreshold[6] * d + night->gangThreshold[6] * n;
-		info->gangThreshold[7] = day->gangThreshold[7] * d + night->gangThreshold[7] * n;
-		info->gangThreshold[8] = day->gangThreshold[8] * d + night->gangThreshold[8] * n;
+		info->carDensity = (int16)(day->carDensity * d + night->carDensity * n);
+		info->carThreshold[0] = (int16)(day->carThreshold[0] * d + night->carThreshold[0] * n);
+		info->carThreshold[1] = (int16)(day->carThreshold[1] * d + night->carThreshold[1] * n);
+		info->carThreshold[2] = (int16)(day->carThreshold[2] * d + night->carThreshold[2] * n);
+		info->carThreshold[3] = (int16)(day->carThreshold[3] * d + night->carThreshold[3] * n);
+		info->carThreshold[4] = (int16)(day->carThreshold[4] * d + night->carThreshold[4] * n);
+		info->carThreshold[5] = (int16)(day->carThreshold[5] * d + night->carThreshold[5] * n);
+		info->copThreshold = (int16)(day->copThreshold * d + night->copThreshold * n);
+		info->gangThreshold[0] = (int16)(day->gangThreshold[0] * d + night->gangThreshold[0] * n);
+		info->gangThreshold[1] = (int16)(day->gangThreshold[1] * d + night->gangThreshold[1] * n);
+		info->gangThreshold[2] = (int16)(day->gangThreshold[2] * d + night->gangThreshold[2] * n);
+		info->gangThreshold[3] = (int16)(day->gangThreshold[3] * d + night->gangThreshold[3] * n);
+		info->gangThreshold[4] = (int16)(day->gangThreshold[4] * d + night->gangThreshold[4] * n);
+		info->gangThreshold[5] = (int16)(day->gangThreshold[5] * d + night->gangThreshold[5] * n);
+		info->gangThreshold[6] = (int16)(day->gangThreshold[6] * d + night->gangThreshold[6] * n);
+		info->gangThreshold[7] = (int16)(day->gangThreshold[7] * d + night->gangThreshold[7] * n);
+		info->gangThreshold[8] = (int16)(day->gangThreshold[8] * d + night->gangThreshold[8] * n);
 
-		info->pedDensity = day->pedDensity * d + night->pedDensity * n;
-		info->copDensity = day->copDensity * d + night->copDensity * n;
-		info->gangDensity[0] = day->gangDensity[0] * d + night->gangDensity[0] * n;
-		info->gangDensity[1] = day->gangDensity[1] * d + night->gangDensity[1] * n;
-		info->gangDensity[2] = day->gangDensity[2] * d + night->gangDensity[2] * n;
-		info->gangDensity[3] = day->gangDensity[3] * d + night->gangDensity[3] * n;
-		info->gangDensity[4] = day->gangDensity[4] * d + night->gangDensity[4] * n;
-		info->gangDensity[5] = day->gangDensity[5] * d + night->gangDensity[5] * n;
-		info->gangDensity[6] = day->gangDensity[6] * d + night->gangDensity[6] * n;
-		info->gangDensity[7] = day->gangDensity[7] * d + night->gangDensity[7] * n;
-		info->gangDensity[8] = day->gangDensity[8] * d + night->gangDensity[8] * n;
+		info->pedDensity = (int16)(day->pedDensity * d + night->pedDensity * n);
+		info->copDensity = (int16)(day->copDensity * d + night->copDensity * n);
+		info->gangDensity[0] = (int16)(day->gangDensity[0] * d + night->gangDensity[0] * n);
+		info->gangDensity[1] = (int16)(day->gangDensity[1] * d + night->gangDensity[1] * n);
+		info->gangDensity[2] = (int16)(day->gangDensity[2] * d + night->gangDensity[2] * n);
+		info->gangDensity[3] = (int16)(day->gangDensity[3] * d + night->gangDensity[3] * n);
+		info->gangDensity[4] = (int16)(day->gangDensity[4] * d + night->gangDensity[4] * n);
+		info->gangDensity[5] = (int16)(day->gangDensity[5] * d + night->gangDensity[5] * n);
+		info->gangDensity[6] = (int16)(day->gangDensity[6] * d + night->gangDensity[6] * n);
+		info->gangDensity[7] = (int16)(day->gangDensity[7] * d + night->gangDensity[7] * n);
+		info->gangDensity[8] = (int16)(day->gangDensity[8] * d + night->gangDensity[8] * n);
 	}
 	if(CClock::GetIsTimeInRange(5, 19))
 		info->pedGroup = day->pedGroup;

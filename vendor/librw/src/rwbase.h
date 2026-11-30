@@ -44,11 +44,20 @@
 #define RWDEVICE dc
 #endif
 
+#ifdef RW_NGAGE
+#define RWDEVICE ngage
+#endif
+
 #ifdef RW_WDGL
 #define RW_OPENGL
 #endif
 
+#ifdef GTA_NGAGE
+#include "fx_real.h"
+#include "fx_libm.h"
+#else
 #include "float16.h"
+#endif
 
 namespace rw {
 
@@ -75,7 +84,14 @@ namespace rw {
 	typedef uintptr_t uintptr;
 #endif
 
+#ifdef GTA_NGAGE
+// N-Gage: no FPU. Every librw "float" is Q16.16 fixed point (fx_real.h).
+// Raw IEEE floats only exist in file formats and are converted at load time
+// (or by the host-side asset baker).
+typedef fx::Real float32;
+#else
 typedef float float32;
+#endif
 typedef int32 bool32;
 typedef uint8 byte;
 typedef uint32 uint;
@@ -201,15 +217,15 @@ inline void convColor(RGBA *i, const RGBAf *f){
 }
 
 inline void convColor(RGBAf *f, const RGBA *i){
-	f->red   = i->red/255.0f;
-	f->green = i->green/255.0f;
-	f->blue  = i->blue/255.0f;
-	f->alpha = i->alpha/255.0f;
+	f->red   = float32(i->red)/255.0f;
+	f->green = float32(i->green)/255.0f;
+	f->blue  = float32(i->blue)/255.0f;
+	f->alpha = float32(i->alpha)/255.0f;
 }
 
 struct TexCoords
 {
-	#if !defined(DC_TEXCONV)
+	#if !defined(DC_TEXCONV) && !defined(GTA_NGAGE)
 	float16 v, u;
 	#else
 	float32 u, v;
@@ -357,7 +373,7 @@ struct Matrix
 	void destroy(void);
 	void setIdentity(void);
 	void optimize(Tolerance *tolerance = nil);
-	void update(void) { flags &= ~(IDENTITY|TYPEMASK); }
+	void update(void) { flags &= ~((int32)IDENTITY|(int32)TYPEMASK); }
 	static Matrix *mult(Matrix *dst, const Matrix *src1, const Matrix *src2);
 	static Matrix *invert(Matrix *dst, const Matrix *src);
 	static Matrix *transpose(Matrix *dst, const Matrix *src);

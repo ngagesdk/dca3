@@ -182,9 +182,9 @@ int CRecordDataForChase::PositionChanges;
 uint8 CRecordDataForChase::CurrentCar;
 CAutomobile* CRecordDataForChase::pChaseCars[NUM_CHASE_CARS];
 uint32 CRecordDataForChase::AnimStartTime;
-float CRecordDataForChase::AnimTime;
+Real CRecordDataForChase::AnimTime;
 CCarStateEachFrame* CRecordDataForChase::pBaseMemForCar[NUM_CHASE_CARS];
-float CRecordDataForChase::TimeMultiplier;
+Real CRecordDataForChase::TimeMultiplier;
 int CRecordDataForChase::FId2;
 
 #define CHASE_SCENE_LENGTH_IN_SECONDS (80)
@@ -253,7 +253,7 @@ void CRecordDataForChase::SaveOrRetrieveDataForThisFrame(void)
 
 struct tCoors {
 	CVector pos;
-	float angle;
+	Real angle;
 };
 
 // I guess developer was filling this with actual data before running the game
@@ -297,17 +297,17 @@ void CRecordDataForChase::SaveOrRetrieveCarPositions(void)
 	case STATE_PLAYBACK:
 	{
 		TimeMultiplier += CTimer::GetTimeStepNonClippedInSeconds();
-		float EndOfFrameTime = CHASE_SCENE_FRAMES_PER_SECOND * Min(CHASE_SCENE_LENGTH_IN_SECONDS, TimeMultiplier);
+		Real EndOfFrameTime = CHASE_SCENE_FRAMES_PER_SECOND * Min(CHASE_SCENE_LENGTH_IN_SECONDS, TimeMultiplier);
 		for (int i = 0; i < NUM_CHASE_CARS; i++) {
 			if (!pBaseMemForCar[i])
 				continue;
 			if (!pChaseCars[i])
 				continue;
 			if (EndOfFrameTime < CHASE_SCENE_FRAMES_IN_RECORDING - 1) {
-				int FlooredEOFTime = EndOfFrameTime;
+				int FlooredEOFTime = (int)EndOfFrameTime;
 				RestoreInfoForCar(pChaseCars[i], &pBaseMemForCar[i][FlooredEOFTime], false);
 				CMatrix tmp;
-				float dp = EndOfFrameTime - FlooredEOFTime;
+				Real dp = EndOfFrameTime - FlooredEOFTime;
 				RestoreInfoForMatrix(tmp, &pBaseMemForCar[i][FlooredEOFTime + 1]);
 				pChaseCars[i]->GetRight() += (tmp.GetRight() - pChaseCars[i]->GetRight()) * dp;
 				pChaseCars[i]->GetForward() += (tmp.GetForward() - pChaseCars[i]->GetForward()) * dp;
@@ -330,26 +330,26 @@ void CRecordDataForChase::SaveOrRetrieveCarPositions(void)
 
 void CRecordDataForChase::StoreInfoForCar(CAutomobile* pCar, CCarStateEachFrame* pState)
 {
-	pState->rightX = INT8_MAX * pCar->GetRight().x;
-	pState->rightY = INT8_MAX * pCar->GetRight().y;
-	pState->rightZ = INT8_MAX * pCar->GetRight().z;
-	pState->forwardX = INT8_MAX * pCar->GetForward().x;
-	pState->forwardY = INT8_MAX * pCar->GetForward().y;
-	pState->forwardZ = INT8_MAX * pCar->GetForward().z;
+	pState->rightX = (int8)(INT8_MAX * pCar->GetRight().x);
+	pState->rightY = (int8)(INT8_MAX * pCar->GetRight().y);
+	pState->rightZ = (int8)(INT8_MAX * pCar->GetRight().z);
+	pState->forwardX = (int8)(INT8_MAX * pCar->GetForward().x);
+	pState->forwardY = (int8)(INT8_MAX * pCar->GetForward().y);
+	pState->forwardZ = (int8)(INT8_MAX * pCar->GetForward().z);
 	pState->pos = pCar->GetPosition();
-	pState->velX = 0.5f * INT16_MAX * pCar->GetMoveSpeed().x;
-	pState->velY = 0.5f * INT16_MAX * pCar->GetMoveSpeed().y;
-	pState->velZ = 0.5f * INT16_MAX * pCar->GetMoveSpeed().z;
-	pState->wheel = 20 * pCar->m_fSteerAngle;
-	pState->gas = 100 * pCar->m_fGasPedal;
-	pState->brake = 100 * pCar->m_fBrakePedal;
+	pState->velX = (int16)(0.5f * INT16_MAX * pCar->GetMoveSpeed().x);
+	pState->velY = (int16)(0.5f * INT16_MAX * pCar->GetMoveSpeed().y);
+	pState->velZ = (int16)(0.5f * INT16_MAX * pCar->GetMoveSpeed().z);
+	pState->wheel = (int8)(20 * pCar->m_fSteerAngle);
+	pState->gas = (int8)(100 * pCar->m_fGasPedal);
+	pState->brake = (int8)(100 * pCar->m_fBrakePedal);
 	pState->handbrake = pCar->bIsHandbrakeOn;
 }
 
 void CRecordDataForChase::RestoreInfoForMatrix(CMatrix& matrix, CCarStateEachFrame* pState)
 {
-	matrix.GetRight() = CVector(pState->rightX, pState->rightY, pState->rightZ) / INT8_MAX;
-	matrix.GetForward() = CVector(pState->forwardX, pState->forwardY, pState->forwardZ) / INT8_MAX;
+	matrix.GetRight() = CVector(Real(pState->rightX), Real(pState->rightY), Real(pState->rightZ)) / INT8_MAX;
+	matrix.GetForward() = CVector(Real(pState->forwardX), Real(pState->forwardY), Real(pState->forwardZ)) / INT8_MAX;
 	matrix.GetUp() = CrossProduct(matrix.GetRight(), matrix.GetForward());
 	matrix.GetPosition() = pState->pos;
 }
@@ -358,11 +358,11 @@ void CRecordDataForChase::RestoreInfoForCar(CAutomobile* pCar, CCarStateEachFram
 {
 	CVector oldPos = pCar->GetPosition();
 	RestoreInfoForMatrix(pCar->GetMatrix(), pState);
-	pCar->SetMoveSpeed(CVector(pState->velX, pState->velY, pState->velZ) / INT16_MAX / 0.5f);
+	pCar->SetMoveSpeed(CVector(Real(pState->velX), Real(pState->velY), Real(pState->velZ)) / INT16_MAX * 2);
 	pCar->SetTurnSpeed(0.0f, 0.0f, 0.0f);
-	pCar->m_fSteerAngle = pState->wheel / 20.0f;
-	pCar->m_fGasPedal = pState->gas / 100.0f;
-	pCar->m_fBrakePedal = pState->brake / 100.0f;
+	pCar->m_fSteerAngle = Real(pState->wheel) / 20;
+	pCar->m_fGasPedal = Real(pState->gas) / 100;
+	pCar->m_fBrakePedal = Real(pState->brake) / 100;
 	pCar->bIsHandbrakeOn = pState->handbrake;
 	if ((oldPos - pCar->GetPosition()).Magnitude() > 15.0f) {
 		if (pCar == pChaseCars[14]) {
@@ -403,7 +403,7 @@ bool CRecordDataForChase::ShouldThisPadBeLeftAlone(uint8 pad)
 	return false;
 }
 
-void CRecordDataForChase::GiveUsACar(int32 mi, CVector pos, float angle, CAutomobile** ppCar, uint8 colour1, uint8 colour2)
+void CRecordDataForChase::GiveUsACar(int32 mi, CVector pos, Real angle, CAutomobile** ppCar, uint8 colour1, uint8 colour2)
 {
 	CStreaming::RequestModel(mi, STREAMFLAGS_DEPENDENCY);
 	CStreaming::LoadAllRequestedModels(false);
@@ -435,7 +435,7 @@ void RemoveUnusedCollision(void)
 		CModelInfo::GetModelInfo(dontDeleteArray[i], nil)->GetColModel()->level = LEVEL_COMMERCIAL;
 }
 
-void CRecordDataForChase::StartChaseScene(float startTime)
+void CRecordDataForChase::StartChaseScene(Real startTime)
 {
 	char filename[28];
 	SetUpCarsForChaseScene();

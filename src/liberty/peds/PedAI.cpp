@@ -323,7 +323,7 @@ CPed::SetObjective(eObjective newObj, void *entity)
 }
 
 void
-CPed::SetObjective(eObjective newObj, CVector dest, float safeDist)
+CPed::SetObjective(eObjective newObj, CVector dest, Real safeDist)
 {
 	if (DyingOrDead())
 		return;
@@ -786,7 +786,7 @@ CPed::ProcessObjective(void)
 					m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
 					TurnBody();
 				}
-				float distWithTargetSc = distWithTarget.Magnitude();
+				Real distWithTargetSc = distWithTarget.Magnitude();
 				if (2.0f * m_distanceToCountSeekDoneEx >= distWithTargetSc) {
 					if (m_pedInObjective) {
 						if (distWithTargetSc <= m_distanceToCountSeekDoneEx)
@@ -826,16 +826,16 @@ CPed::ProcessObjective(void)
 					}
 					if (InVehicle()) {
 						if (distWithTarget.Magnitude() >= 20.0f
-							|| m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr() >= sq(0.02f)) {
+							|| m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr() >= SqrWide(0.02f)) {
 							if (m_pMyVehicle->pDriver == this
 								&& !m_pMyVehicle->m_nGettingInFlags) {
 								m_pMyVehicle->SetStatus(STATUS_PHYSICS);
 								m_pMyVehicle->AutoPilot.m_nPrevRouteNode = 0;
 								if (m_nPedType == PEDTYPE_COP) {
-									m_pMyVehicle->AutoPilot.m_nCruiseSpeed = (FindPlayerPed()->m_pWanted->GetWantedLevel() * 0.1f + 0.6f) * (GAME_SPEED_TO_CARAI_SPEED * m_pMyVehicle->pHandling->Transmission.fMaxCruiseVelocity);
+									m_pMyVehicle->AutoPilot.m_nCruiseSpeed = (uint8)(int32)((Real(FindPlayerPed()->m_pWanted->GetWantedLevel()) * 0.1f + 0.6f) * (GAME_SPEED_TO_CARAI_SPEED * m_pMyVehicle->pHandling->Transmission.fMaxCruiseVelocity));
 									m_pMyVehicle->AutoPilot.m_nCarMission = CCarAI::FindPoliceCarMissionForWantedLevel();
 								} else {
-									m_pMyVehicle->AutoPilot.m_nCruiseSpeed = GAME_SPEED_TO_CARAI_SPEED * m_pMyVehicle->pHandling->Transmission.fMaxCruiseVelocity * 0.8f;
+									m_pMyVehicle->AutoPilot.m_nCruiseSpeed = (uint8)(int32)(GAME_SPEED_TO_CARAI_SPEED * m_pMyVehicle->pHandling->Transmission.fMaxCruiseVelocity * 0.8f);
 									m_pMyVehicle->AutoPilot.m_nCarMission = MISSION_RAMPLAYER_FARAWAY;
 								}
 								m_pMyVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
@@ -856,7 +856,7 @@ CPed::ProcessObjective(void)
 							m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
 							SetObjective(OBJECTIVE_ENTER_CAR_AS_DRIVER, m_pMyVehicle);
 						} else {
-							float closestVehDist = 60.0f;
+							Real closestVehDist = 60.0f;
 							int16 lastVehicle;
 							CEntity* vehicles[8];
 							CWorld::FindObjectsInRange(GetPosition(), 25.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
@@ -969,8 +969,8 @@ CPed::ProcessObjective(void)
 					}
 				}
 				CWeaponInfo *wepInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
-				float wepRange = wepInfo->m_fRange;
-				float maxDistToKeep;
+				Real wepRange = wepInfo->m_fRange;
+				Real maxDistToKeep;
 				if (GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED) {
 					maxDistToKeep = wepRange / 3.0f;
 				} else {
@@ -996,7 +996,7 @@ CPed::ProcessObjective(void)
 					SetMoveAnim();
 					break;
 				}
-				float distWithTargetSc = distWithTarget.Magnitude();
+				Real distWithTargetSc = distWithTarget.Magnitude();
 				if (m_pedInObjective->bInVehicle && m_pedInObjective->m_nPedState != PED_DRAG_FROM_CAR) {
 					CVehicle *vehOfTarget = m_pedInObjective->m_pMyVehicle;
 					if (vehOfTarget->bIsInWater || vehOfTarget->GetStatus() == STATUS_PLAYER_DISABLED
@@ -1133,8 +1133,8 @@ CPed::ProcessObjective(void)
 						m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(
 							m_pedInObjective->GetPosition().x, m_pedInObjective->GetPosition().y,
 							GetPosition().x, GetPosition().y);
-						SetShootTimer(CGeneral::GetRandomNumberInRange(0.0f, 500.0f));
-						SetAttackTimer(CGeneral::GetRandomNumberInRange(0.0f, 1500.0f));
+						SetShootTimer(CGeneral::GetRandomNumberInRange(0, 500));
+						SetAttackTimer(CGeneral::GetRandomNumberInRange(0, 1500));
 						bObstacleShowedUpDuringKillObjective = false;
 
 					} else {
@@ -1158,13 +1158,13 @@ CPed::ProcessObjective(void)
 						if (foundEnt == m_pedInObjective) {
 							SetAttack(m_pedInObjective);
 							SetWeaponLockOnTarget(m_pedInObjective);
-							SetShootTimer(CGeneral::GetRandomNumberInRange(500.0f, 2000.0f));
+							SetShootTimer(CGeneral::GetRandomNumberInRange(500, 2000));
 
 							int time;
 							if (distWithTargetSc <= maxDistToKeep)
-								time = CGeneral::GetRandomNumberInRange(100.0f, 500.0f);
+								time = CGeneral::GetRandomNumberInRange(100, 500);
 							else
-								time = CGeneral::GetRandomNumberInRange(1500.0f, 3000.0f);
+								time = CGeneral::GetRandomNumberInRange(1500, 3000);
 
 							SetAttackTimer(time);
 							bObstacleShowedUpDuringKillObjective = false;
@@ -1172,17 +1172,17 @@ CPed::ProcessObjective(void)
 						} else {
 							if (foundEnt) {
 								if (foundEnt->IsPed()) {
-									SetAttackTimer(CGeneral::GetRandomNumberInRange(500.0f, 1000.0f));
+									SetAttackTimer(CGeneral::GetRandomNumberInRange(500, 1000));
 									bObstacleShowedUpDuringKillObjective = false;
 								} else {
 									if (foundEnt->IsObject()) {
-										SetAttackTimer(CGeneral::GetRandomNumberInRange(200.0f, 400.0f));
+										SetAttackTimer(CGeneral::GetRandomNumberInRange(200, 400));
 										bObstacleShowedUpDuringKillObjective = true;
 									} else if (foundEnt->IsVehicle()) {
-										SetAttackTimer(CGeneral::GetRandomNumberInRange(400.0f, 600.0f));
+										SetAttackTimer(CGeneral::GetRandomNumberInRange(400, 600));
 										bObstacleShowedUpDuringKillObjective = true;
 									} else {
-										SetAttackTimer(CGeneral::GetRandomNumberInRange(700.0f, 1200.0f));
+										SetAttackTimer(CGeneral::GetRandomNumberInRange(700, 1200));
 										bObstacleShowedUpDuringKillObjective = true;
 									}
 								}
@@ -1254,7 +1254,7 @@ CPed::ProcessObjective(void)
 
 					SetAttack(m_pedInObjective);
 					if (m_attackTimer < CTimer::GetTimeInMilliseconds()) {
-						int time = CGeneral::GetRandomNumberInRange(500.0f, 1000.0f);
+						int time = CGeneral::GetRandomNumberInRange(500, 1000);
 						SetAttackTimer(time);
 						SetShootTimer(time - 500);
 					}
@@ -1286,11 +1286,11 @@ CPed::ProcessObjective(void)
 			case OBJECTIVE_GOTO_CHAR_ON_FOOT:
 			{
 				if (m_pedInObjective) {
-					float safeDistance = 2.0f;
+					Real safeDistance = 2.0f;
 					if (m_pedInObjective->bInVehicle)
 						safeDistance = 3.0f;
 
-					float distWithTargetSc = distWithTarget.Magnitude();
+					Real distWithTargetSc = distWithTarget.Magnitude();
 					if (m_nPedStateTimer < CTimer::GetTimeInMilliseconds()) {
 						if (distWithTargetSc <= safeDistance) {
 							bScriptObjectiveCompleted = true;
@@ -1474,7 +1474,7 @@ CPed::ProcessObjective(void)
 						if (m_carInObjective && m_carInObjective->m_fHealth > 0.0f) {
 							distWithTarget = m_carInObjective->GetPosition() - GetPosition();
 							if (!bInVehicle) {
-								if (nEnterCarRangeMultiplier * ENTER_CAR_MAX_DIST < distWithTarget.Magnitude()) {
+								if (Real(nEnterCarRangeMultiplier) * ENTER_CAR_MAX_DIST < distWithTarget.Magnitude()) {
 									if (!m_carInObjective->pDriver && !m_carInObjective->GetIsOnScreen() && !GetIsOnScreen())
 										WarpPedToNearEntityOffScreen(m_carInObjective);
 
@@ -1510,9 +1510,9 @@ CPed::ProcessObjective(void)
 					bObjectiveCompleted = true;
 					break;
 				}
-				float distWithTargetSc = distWithTarget.Magnitude();
+				Real distWithTargetSc = distWithTarget.Magnitude();
 				CWeaponInfo *wepInfo = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
-				float wepRange = wepInfo->m_fRange;
+				Real wepRange = wepInfo->m_fRange;
 				m_pLookTarget = m_carInObjective;
 				m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
 
@@ -1554,7 +1554,7 @@ CPed::ProcessObjective(void)
 					}
 				} else if (m_nPedState != PED_ATTACK && !bKindaStayInSamePlace) {
 
-					float safeDistance;
+					Real safeDistance;
 					if (wepRange <= 5.0f)
 						safeDistance = 3.0f;
 					else
@@ -1574,7 +1574,7 @@ CPed::ProcessObjective(void)
 				if (InVehicle()) {
 					CCarAI::GetCarToGoToCoors(m_pMyVehicle, &m_nextRoutePointPos);
 					CCarCtrl::RegisterVehicleOfInterest(m_pMyVehicle);
-					if (distWithTarget.MagnitudeSqr() < sq(20.0f)) {
+					if (distWithTarget.MagnitudeSqr() < SqrWide(20.0f)) {
 						m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
 						ForceStoredObjective(OBJECTIVE_GOTO_AREA_ANY_MEANS);
 						SetObjective(OBJECTIVE_LEAVE_CAR, m_pMyVehicle);
@@ -1585,7 +1585,7 @@ CPed::ProcessObjective(void)
 					if (m_pMyVehicle) {
 						m_pMyVehicle->AutoPilot.m_nCruiseSpeed = 0;
 					} else {
-						float closestVehDist = SQR(60.0f);
+						Wide closestVehDist = SqrWide(60.0f);
 						int16 lastVehicle;
 						CEntity* vehicles[8];
 						CWorld::FindObjectsInRange(GetPosition(), 25.0f, true, &lastVehicle, 6, vehicles, false, true, false, false, false);
@@ -1654,7 +1654,7 @@ CPed::ProcessObjective(void)
 					m_pLookTarget->RegisterReference((CEntity **) &m_pLookTarget);
 					m_lookTimer = m_attackTimer;
 					TurnBody();
-					float distWithTargetSc = distWithTarget.Magnitude();
+					Real distWithTargetSc = distWithTarget.Magnitude();
 					if (distWithTargetSc >= 20.0f) {
 						RestorePreviousObjective();
 					} else if (m_attackTimer < CTimer::GetTimeInMilliseconds()) {
@@ -1662,7 +1662,7 @@ CPed::ProcessObjective(void)
 							SetSeek(m_pedInObjective, 1.0f);
 						} else {
 							SetAttack(m_pedInObjective);
-							SetShootTimer(CGeneral::GetRandomNumberInRange(500.0f, 1500.0f));
+							SetShootTimer(CGeneral::GetRandomNumberInRange(500, 1500));
 						}
 						SetAttackTimer(1000);
 					}
@@ -1713,7 +1713,7 @@ CPed::ProcessObjective(void)
 					SetObjective(OBJECTIVE_ENTER_CAR_AS_PASSENGER, m_carInObjective);
 				} else {
 					CVehicle* trainToEnter = nil;
-					float closestCarDist = CHECK_NEARBY_THINGS_MAX_DIST;
+					Real closestCarDist = CHECK_NEARBY_THINGS_MAX_DIST;
 					CVector pos = GetPosition();
 					int16 lastVehicle;
 					CEntity* vehicles[8];
@@ -1723,7 +1723,7 @@ CPed::ProcessObjective(void)
 						CVehicle* nearVeh = (CVehicle*)vehicles[i];
 						if (nearVeh->IsTrain()) {
 							CVector vehDistVec = GetPosition() - nearVeh->GetPosition();
-							float vehDist = vehDistVec.Magnitude();
+							Real vehDist = vehDistVec.Magnitude();
 							if (vehDist < closestCarDist && m_pedInObjective->m_pMyVehicle != nearVeh)
 							{
 								trainToEnter = nearVeh;
@@ -1756,7 +1756,7 @@ CPed::ProcessObjective(void)
 					RestorePreviousObjective();
 				} else if (m_carJackTimer < CTimer::GetTimeInMilliseconds()) {
 					CVehicle *carToSteal = nil;
-					float closestCarDist = ENTER_CAR_MAX_DIST;
+					Real closestCarDist = ENTER_CAR_MAX_DIST;
 					CVector pos = GetPosition();
 					int16 lastVehicle;
 					CEntity *vehicles[8];
@@ -1769,7 +1769,7 @@ CPed::ProcessObjective(void)
 							if (nearVeh->m_vecMoveSpeed.Magnitude() <= 0.1f) {
 								if (nearVeh->CanPedOpenLocks(this)) {
 									CVector vehDistVec = GetPosition() - nearVeh->GetPosition();
-									float vehDist = vehDistVec.Magnitude();
+									Real vehDist = vehDistVec.Magnitude();
 									if (vehDist < closestCarDist) {
 										carToSteal = nearVeh;
 										closestCarDist = vehDist;
@@ -1810,7 +1810,7 @@ CPed::ProcessObjective(void)
 						SetFindPathAndFlee(m_pedInObjective, 15000, true);
 						return;
 					}
-					float distWithTargetScSqr = distWithTarget.MagnitudeSqr();
+					Wide distWithTargetScSqr = distWithTarget.MagnitudeSqr();
 					if (distWithTargetScSqr <= sq(10.0f)) {
 						if (distWithTargetScSqr <= sq(1.4f)) {
 							CAnimBlendAssociation *reloadAssoc = RpAnimBlendClumpGetAssociation(GetClump(), ANIM_STD_AK_RELOAD);
@@ -1893,7 +1893,7 @@ CPed::ProcessObjective(void)
 #ifdef VC_PED_PORTS
 								|| m_pMyVehicle->IsBoat()
 #endif
-								|| m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr2D() < sq(0.005f))) {
+								|| m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr2D() < SqrWide(0.005f))) {
 							if (m_pMyVehicle->IsTrain())
 								SetExitTrain(m_pMyVehicle);
 #ifdef VC_PED_PORTS
@@ -1996,7 +1996,7 @@ CPed::GetNextPointOnRoute(void)
 }
 
 bool
-CPed::HaveReachedNextPointOnRoute(float distToCountReached)
+CPed::HaveReachedNextPointOnRoute(Real distToCountReached)
 {
 	if ((m_nextRoutePointPos - GetPosition()).Magnitude2D() >= distToCountReached)
 		return false;
@@ -2006,9 +2006,9 @@ CPed::HaveReachedNextPointOnRoute(float distToCountReached)
 }
 
 bool
-CPed::CanSeeEntity(CEntity *entity, float threshold)
+CPed::CanSeeEntity(CEntity *entity, Real threshold)
 {
-	float neededAngle = CGeneral::GetRadianAngleBetweenPoints(
+	Real neededAngle = CGeneral::GetRadianAngleBetweenPoints(
 		entity->GetPosition().x,
 		entity->GetPosition().y,
 		GetPosition().x,
@@ -2019,13 +2019,13 @@ CPed::CanSeeEntity(CEntity *entity, float threshold)
 	else if (neededAngle > TWOPI)
 		neededAngle -= TWOPI;
 
-	float ourAngle = m_fRotationCur;
+	Real ourAngle = m_fRotationCur;
 	if (ourAngle < 0.0f)
 		ourAngle += TWOPI;
 	else if (ourAngle > TWOPI)
 		ourAngle -= TWOPI;
 
-	float neededTurn = Abs(neededAngle - ourAngle);
+	Real neededTurn = Abs(neededAngle - ourAngle);
 
 	return neededTurn < threshold || TWOPI - threshold < neededTurn;
 }
@@ -2118,10 +2118,10 @@ CPed::ReactToPointGun(CEntity *entWithGun)
 				int moneyPerPickup = money / pickupCount;
 
 				for (int i = 0; i < pickupCount; i++) {
-					float pickupX = 1.5f * Sin((CGeneral::GetRandomNumber() % 256)/256.0f * TWOPI) + GetPosition().x;
-					float pickupY = 1.5f * Cos((CGeneral::GetRandomNumber() % 256)/256.0f * TWOPI) + GetPosition().y;
+					Real pickupX = 1.5f * Sin(Real(CGeneral::GetRandomNumber() % 256) / 256 * TWOPI) + GetPosition().x;
+					Real pickupY = 1.5f * Cos(Real(CGeneral::GetRandomNumber() % 256) / 256 * TWOPI) + GetPosition().y;
 					bool found = false;
-					float groundZ = CWorld::FindGroundZFor3DCoord(pickupX, pickupY, GetPosition().z, &found) + 0.5f;
+					Real groundZ = CWorld::FindGroundZFor3DCoord(pickupX, pickupY, GetPosition().z, &found) + 0.5f;
 					if (found) {
 						CPickups::GenerateNewOne(CVector(pickupX, pickupY, groundZ), MI_MONEY, PICKUP_MONEY, moneyPerPickup + (CGeneral::GetRandomNumber() & 7));
 					}
@@ -2152,7 +2152,7 @@ CPed::ReactToAttack(CEntity *attacker)
 
 			CCarCtrl::SwitchVehicleToRealPhysics(m_pMyVehicle);
 			m_pMyVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-			m_pMyVehicle->AutoPilot.m_nCruiseSpeed = GAME_SPEED_TO_CARAI_SPEED * m_pMyVehicle->pHandling->Transmission.fMaxCruiseVelocity;
+			m_pMyVehicle->AutoPilot.m_nCruiseSpeed = (uint8)(int32)(GAME_SPEED_TO_CARAI_SPEED * m_pMyVehicle->pHandling->Transmission.fMaxCruiseVelocity);
 			m_pMyVehicle->SetStatus(STATUS_PHYSICS);
 		}
 	} else
@@ -3018,9 +3018,9 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 	bool vehIsUpsideDown = false;
 	bool stillGettingInOut = false;
 	int vehAnim;
-	float seatPosMult = 0.0f;
-	float currentZ;
-	float adjustedTimeStep;
+	Real seatPosMult = 0.0f;
+	Real currentZ;
+	Real adjustedTimeStep;
 
 	if (CReplay::IsPlayingBack())
 		return;
@@ -3087,7 +3087,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 #ifdef VC_PED_PORTS
 	bool multExtractedFromAnim = false;
 	bool multExtractedFromAnimBus = false;
-	float zBlend;
+	Real zBlend;
 #endif
 	if (m_pVehicleAnim) {
 		vehAnim = m_pVehicleAnim->animId;
@@ -3181,7 +3181,7 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 
 		// Getting out
 		if (!veh->bIsBus || (veh->bIsBus && vehIsUpsideDown)) {
-			float nextZSpeed = m_vecMoveSpeed.z - GRAVITY * CTimer::GetTimeStep();
+			Real nextZSpeed = m_vecMoveSpeed.z - GRAVITY * CTimer::GetTimeStep();
 
 			// If we're not in ground at next step, apply animation
 			if (neededPos.z + nextZSpeed >= autoZPos.z) {
@@ -3249,8 +3249,8 @@ CPed::LineUpPedWithCar(PedLineUpPhase phase)
 	if (!stillGettingInOut) {
 		m_fRotationCur = m_fRotationDest;
 	} else {
-		float limitedDest = CGeneral::LimitRadianAngle(m_fRotationDest);
-		float timeUntilStateChange = (m_nPedStateTimer - CTimer::GetTimeInMilliseconds())/600.0f;
+		Real limitedDest = CGeneral::LimitRadianAngle(m_fRotationDest);
+		Real timeUntilStateChange = RealFromRatio(m_nPedStateTimer - CTimer::GetTimeInMilliseconds(), 600);
 
 		if (timeUntilStateChange <= 0.0f) {
 			m_vecOffsetSeek.x = 0.0f;
@@ -3354,7 +3354,7 @@ CPed::SetCarJack_AllClear(CVehicle *car, uint32 doorNode, uint32 doorFlag)
 	car->m_nGettingInFlags |= doorFlag;
 	m_vecOffsetSeek = carEnterPos - GetPosition();
 	m_nPedStateTimer = CTimer::GetTimeInMilliseconds() + 600;
-	float zDiff = Max(0.0f, carEnterPos.z - GetPosition().z);
+	Real zDiff = Max(0.0f, carEnterPos.z - GetPosition().z);
 	bUsesCollision = false;
 
 	if (m_vehDoor == CAR_DOOR_LF || m_vehDoor == CAR_DOOR_LR)
@@ -3503,7 +3503,7 @@ CPed::SetEnterCar(CVehicle *car, uint32 unused)
 void
 CPed::SetEnterCar_AllClear(CVehicle *car, uint32 doorNode, uint32 doorFlag)
 {
-	float zDiff = 0.0f;
+	Real zDiff = 0.0f;
 	RemoveWeaponWhenEnteringVehicle();
 	car->m_nGettingInFlags |= doorFlag;
 	bVehEnterDoorIsBlocked = false;
@@ -3725,8 +3725,8 @@ CPed::SetExitBoat(CVehicle *boat)
 			bIsStanding = true;
 			SetMoveState(PEDMOVE_STILL);
 			bTryingToReachDryLand = true;
-			float upMult = 1.04f + boatCol->boundingBox.min.z;
-			float rightMult = 0.6f * boatCol->boundingBox.max.x;
+			Real upMult = 1.04f + boatCol->boundingBox.min.z;
+			Real rightMult = 0.6f * boatCol->boundingBox.max.x;
 			newPos = upMult * boat->GetUp() + rightMult * boat->GetRight() + boat->GetPosition();
 			GetPosition() = newPos;
 			if (m_pMyVehicle) {
@@ -3927,10 +3927,10 @@ CPed::SetExitCar(CVehicle *veh, uint32 wantedDoorNode)
 			PedSetOutCarCB(nil, this);
 
 			// This is same code with CPedPlacement::FindZCoorForPed, except we start from z + 1.5 and also check vehicles.
-			float zForPed;
-			float startZ = GetPosition().z - 100.0f;
-			float foundColZ = -100.0f;
-			float foundColZ2 = -100.0f;
+			Real zForPed;
+			Real startZ = GetPosition().z - 100.0f;
+			Real foundColZ = -100.0f;
+			Real foundColZ2 = -100.0f;
 			CColPoint foundCol;
 			CEntity* foundEnt;
 
@@ -4054,7 +4054,7 @@ CPed::ExitCar(void)
 		return;
 
 	AnimationId exitAnim = (AnimationId) m_pVehicleAnim->animId;
-	float animTime = m_pVehicleAnim->currentTime;
+	Real animTime = m_pVehicleAnim->currentTime;
 
 	m_pMyVehicle->ProcessOpenDoor(m_vehDoor, exitAnim, animTime);
 
@@ -4350,7 +4350,7 @@ CPed::PedSetQuickDraggedOutCarPositionCB(CAnimBlendAssociation *animAssoc, void 
 			ped->SetFlee(veh->GetPosition(), 14000);
 
 		} else if (ped->bWanderPathAfterExitingCar) {
-			ped->SetWanderPath(CGeneral::GetRandomNumberInRange(0.0f, 8.0f));
+			ped->SetWanderPath(CGeneral::GetRandomNumberInRange(0, 8));
 			ped->bWanderPathAfterExitingCar = false;
 
 		} else if (ped->bGonnaKillTheCarJacker) {
@@ -4449,7 +4449,7 @@ CPed::PedSetDraggedOutCarPositionCB(CAnimBlendAssociation* animAssoc, void* arg)
 		ped->SetFlee(ped->m_pMyVehicle->GetPosition(), 4000);
 
 	} else if (ped->bWanderPathAfterExitingCar) {
-		ped->SetWanderPath(CGeneral::GetRandomNumberInRange(0.0f, 8.0f));
+		ped->SetWanderPath(CGeneral::GetRandomNumberInRange(0, 8));
 		ped->bWanderPathAfterExitingCar = false;
 
 	} else if (ped->bGonnaKillTheCarJacker) {
@@ -4519,7 +4519,7 @@ CPed::GetNearestTrainPedPosition(CVehicle *train, CVector &enterPos)
 	CVehicleModelInfo *trainModel = (CVehicleModelInfo *)CModelInfo::GetModelInfo(train->GetModelIndex());
 	CMatrix trainMat = CMatrix(train->GetMatrix());
 	CVector leftEntryPos, rightEntryPos, midEntryPos;
-	float distLeftEntry, distRightEntry, distMidEntry;
+	Real distLeftEntry, distRightEntry, distMidEntry;
 
 	// enterStepOffset = vecPedCarDoorAnimOffset;
 	enterStepOffset = CVector(1.5f, 0.0f, 0.0f);
@@ -4656,7 +4656,7 @@ CPed::LineUpPedWithTrain(void)
 	}
 
 	if (m_pVehicleAnim) {
-		float percentageLeft = m_pVehicleAnim->GetTimeLeft() / m_pVehicleAnim->hierarchy->totalLength;
+		Real percentageLeft = m_pVehicleAnim->GetTimeLeft() / m_pVehicleAnim->hierarchy->totalLength;
 		lineUpPos += (GetPosition() - lineUpPos) * percentageLeft;
 	}
 
@@ -4764,7 +4764,7 @@ CPed::RegisterThreatWithGangPeds(CEntity *attacker)
 					if (nearVehDriver && nearVehDriver != this && nearVehDriver->m_nPedType == m_nPedType) {
 
 						if (nearVeh->IsVehicleNormal() && nearVeh->IsCar()) {
-							nearVeh->AutoPilot.m_nCruiseSpeed = GAME_SPEED_TO_CARAI_SPEED * nearVeh->pHandling->Transmission.fMaxCruiseVelocity * 0.8f;
+							nearVeh->AutoPilot.m_nCruiseSpeed = (uint8)(int32)(GAME_SPEED_TO_CARAI_SPEED * nearVeh->pHandling->Transmission.fMaxCruiseVelocity * 0.8f);
 							nearVeh->AutoPilot.m_nCarMission = MISSION_RAMPLAYER_FARAWAY;
 							nearVeh->SetStatus(STATUS_PHYSICS);
 							nearVeh->AutoPilot.m_nTempAction = TEMPACT_NONE;
@@ -4787,7 +4787,7 @@ SelectClosestNodeForSeek(CPed *ped, CPathNode *node, CVector2D closeDist, CVecto
 
 		if (testNode && testNode != closeNode && testNode != closeNode2) {
 			CVector2D posDiff(ped->m_vecSeekPos - testNode->GetPosition());
-			float dist = posDiff.MagnitudeSqr();
+			Wide dist = posDiff.MagnitudeSqr();
 
 			if (farDist.MagnitudeSqr() > dist) {
 
@@ -4876,7 +4876,7 @@ CPed::DuckAndCover(void)
 
 	bool justDucked = false;
 	CVehicle *foundVeh = nil;
-	float maxDist = 225.0f;
+	Real maxDist = 225.0f;
 	bIsDucking = false;
 	bCrouchWhenShooting = false;
 	if (CTimer::GetTimeInMilliseconds() > m_leaveCarTimer) {
@@ -4892,7 +4892,7 @@ CPed::DuckAndCover(void)
 				&& !veh->bIsVan
 				&& !veh->bIsBig
 				&& veh->m_numPedsUseItAsCover < 3) {
-				float dist = (GetPosition() - veh->GetPosition()).MagnitudeSqr();
+				Wide dist = (GetPosition() - veh->GetPosition()).MagnitudeSqr();
 				if (dist < maxDist) {
 					maxDist = dist;
 					foundVeh = veh;
@@ -4980,7 +4980,7 @@ CPed::DuckAndCover(void)
 }
 
 CVector
-CPed::GetPositionToOpenCarDoor(CVehicle *veh, uint32 component, float offset)
+CPed::GetPositionToOpenCarDoor(CVehicle *veh, uint32 component, Real offset)
 {	
 	CVector doorPos;
 	CMatrix vehMat(veh->GetMatrix());
@@ -4991,12 +4991,12 @@ CPed::GetPositionToOpenCarDoor(CVehicle *veh, uint32 component, float offset)
 }
 
 CVector
-CPed::GetLocalPositionToOpenCarDoor(CVehicle *veh, uint32 component, float seatPosMult)
+CPed::GetLocalPositionToOpenCarDoor(CVehicle *veh, uint32 component, Real seatPosMult)
 {
 	CVehicleModelInfo *vehModel; 
 	CVector vehDoorPos;
 	CVector vehDoorOffset;
-	float seatOffset;
+	Real seatOffset;
 
 	vehModel = (CVehicleModelInfo *)CModelInfo::GetModelInfo(veh->GetModelIndex());
 	if (veh->bIsVan && (component == CAR_DOOR_LR || component == CAR_DOOR_RR)) {
@@ -5288,24 +5288,24 @@ CPed::PositionPedOutOfCollision(void)
 		for (int xTry = 0; xTry < 15; xTry++) {
 			CPedPlacement::FindZCoorForPed(&potentialPos);
 			CVector distVec = potentialPos - vehPos;
-			float dist = distVec.Magnitude();
+			Real dist = distVec.Magnitude();
 
 			// Makes close distances bigger for some reason.
-			float mult = (0.6f + dist) / dist;
+			Real mult = (0.6f + dist) / dist;
 			CVector adjustedPotentialPos = distVec * mult + vehPos;
 			if (CWorld::GetIsLineOfSightClear(vehPos, adjustedPotentialPos, true, false, false, true, false, false, false)
 				&& !CWorld::TestSphereAgainstWorld(potentialPos, 0.6f, this, true, false, false, true, false, false)) {
 
-				float potentialChangeSqr = (potentialPos - GetPosition()).MagnitudeSqr();
+				Wide potentialChangeSqr = (potentialPos - GetPosition()).MagnitudeSqr();
 				veh = (CVehicle*)CWorld::TestSphereAgainstWorld(potentialPos, 0.6f, this, false, true, false, false, false, false);
 				if (veh) {
-					if (potentialChangeSqr < smallestDistNearVeh) {
+					if (potentialChangeSqr < Real(smallestDistNearVeh)) {
 						posNearVeh = potentialPos;
 						putNearVeh = true;
-						smallestDistNearVeh = potentialChangeSqr;
+						smallestDistNearVeh = (int32)(Real)potentialChangeSqr;
 					}
-				} else if (potentialChangeSqr < smallestDistSomewhereClose) {
-					smallestDistSomewhereClose = potentialChangeSqr;
+				} else if (potentialChangeSqr < Real(smallestDistSomewhereClose)) {
+					smallestDistSomewhereClose = (int32)(Real)potentialChangeSqr;
 					posSomewhereClose = potentialPos;
 					putSomewhereClose = true;
 				}
@@ -5338,12 +5338,12 @@ CPed::WarpPedToNearLeaderOffScreen(void)
 
 	CVector warpToPos = m_leader->GetPosition();
 	CVector distVec = warpToPos - GetPosition();
-	float halfOfDist = distVec.Magnitude() * 0.5f;
+	Real halfOfDist = distVec.Magnitude() * 0.5f;
 	CVector halfNormalizedDist = distVec / halfOfDist;
 
 	CVector appropriatePos = GetPosition();
 	CVector zCorrectedPos = appropriatePos;
-	int tryCount = Min(10, halfOfDist);
+	int tryCount = (int32)Min(Real(10), halfOfDist);
 	for (int i = 0; i < tryCount; ++i) {
 		appropriatePos += halfNormalizedDist;
 		CPedPlacement::FindZCoorForPed(&zCorrectedPos);
@@ -5372,12 +5372,12 @@ CPed::WarpPedToNearEntityOffScreen(CEntity *warpTo)
 
 	CVector warpToPos = warpTo->GetPosition();
 	CVector distVec = warpToPos - GetPosition();
-	float halfOfDist = distVec.Magnitude() * 0.5f;
+	Real halfOfDist = distVec.Magnitude() * 0.5f;
 	CVector halfNormalizedDist = distVec / halfOfDist;
 
 	CVector appropriatePos = GetPosition();
 	CVector zCorrectedPos = appropriatePos;
-	int tryCount = Min(10, halfOfDist);
+	int tryCount = (int32)Min(Real(10), halfOfDist);
 	for (int i = 0; i < tryCount; ++i) {
 		appropriatePos += halfNormalizedDist;
 		CPedPlacement::FindZCoorForPed(&zCorrectedPos);

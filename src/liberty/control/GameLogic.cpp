@@ -67,7 +67,7 @@ void
 CGameLogic::Update()
 {
 	CVector vecRestartPos;
-	float fRestartFloat;
+	Real fRestartFloat;
 
 	if (CCutsceneMgr::IsCutsceneProcessing()) return;
 
@@ -279,7 +279,7 @@ CGameLogic::Update()
 }
 
 void
-CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector pos, float angle)
+CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector pos, Real angle)
 {
 	pPlayerPed->m_fHealth = 100.0f;
 	pPlayerPed->m_fArmour = 0.0f;

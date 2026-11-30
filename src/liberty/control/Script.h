@@ -11,6 +11,14 @@ class CPed;
 class CObject;
 class CPlayerInfo;
 
+// int -> float script variable conversion. On the N-Gage a script int
+// beyond the Real range (money, ms timers) saturates instead of wrapping.
+#ifdef GTA_NGAGE
+inline Real ScriptIntToReal(int32 i) { return i > 32767 ? fx::kMax : i <= -32768 ? Real(-32768) : Real(i); }
+#else
+inline float ScriptIntToReal(int32 i) { return (float)i; }
+#endif
+
 class CRunningScript;
 
 extern int32 ScriptParams[32];
@@ -69,22 +77,22 @@ enum {
 
 struct intro_text_line 
 {
-	float m_fScaleX;
-	float m_fScaleY;
+	Real m_fScaleX;
+	Real m_fScaleY;
 	CRGBA m_sColor;
 	bool m_bJustify;
 	bool m_bCentered;
 	bool m_bBackground;
 	bool m_bBackgroundOnly;
-	float m_fWrapX;
-	float m_fCenterSize;
+	Real m_fWrapX;
+	Real m_fCenterSize;
 	CRGBA m_sBackgroundColor;
 	bool m_bTextProportional;
 	bool m_bTextBeforeFade;
 	bool m_bRightJustify;
 	int32 m_nFont;
-	float m_fAtX;
-	float m_fAtY;
+	Real m_fAtX;
+	Real m_fAtY;
 	wchar m_Text[SCRIPT_TEXT_MAX_LENGTH];
 
 	intro_text_line() { }
@@ -120,7 +128,7 @@ struct script_sphere_struct
 	uint16 m_Index;
 	uint32 m_Id;
 	CVector m_vecCenter;
-	float m_fRadius;
+	Real m_fRadius;
 	
 	script_sphere_struct() { }
 };
@@ -193,7 +201,7 @@ struct stuck_car_data
 	int32 m_nVehicleIndex;
 	CVector m_vecPos;
 	int32 m_nLastCheck;
-	float m_fRadius;
+	Real m_fRadius;
 	uint32 m_nStuckTime;
 	bool m_bStuck;
 
@@ -208,7 +216,7 @@ class CStuckCarCheck
 public:
 	void Init();
 	void Process();
-	void AddCarToCheck(int32, float, uint32);
+	void AddCarToCheck(int32, Real, uint32);
 	void RemoveCarFromCheck(int32);
 	bool HasCarBeenStuckForAWhile(int32);
 };
@@ -304,7 +312,7 @@ public:
 	void Save(uint8*& buf);
 	void Load(uint8*& buf);
 
-	void UpdateTimers(float timeStep) {
+	void UpdateTimers(MsTimeF timeStep) {
 		m_anLocalVariables[NUM_LOCAL_VARS] += timeStep;
 		m_anLocalVariables[NUM_LOCAL_VARS + 1] += timeStep;
 	}
@@ -383,7 +391,7 @@ public:
 
 #endif
 
-	float LimitAngleOnCircle(float angle) { return angle < 0.0f ? angle + 360.0f : angle; }
+	Real LimitAngleOnCircle(Real angle) { return angle < 0.0f ? angle + 360.0f : angle; }
 
 	bool ThisIsAValidRandomPed(uint32 pedtype) {
 		switch (pedtype) {
@@ -488,7 +496,7 @@ public:
 	static void UndoBuildingSwaps();
 	static void UndoEntityInvisibilitySettings();
 
-	static void ScriptDebugLine3D(float x1, float y1, float z1, float x2, float y2, float z2, uint32 col, uint32 col2);
+	static void ScriptDebugLine3D(Real x1, Real y1, Real z1, Real x2, Real y2, Real z2, uint32 col, uint32 col2);
 	static void RenderTheScriptDebugLines();
 
 	static void SaveAllScripts(uint8*, uint32*);
@@ -517,8 +525,13 @@ public:
 		*pIp += 1;
 		return retval;
 	}
-	static float ReadFloatFromScript(uint32* pIp) {
+	static Real ReadFloatFromScript(uint32* pIp) {
+#ifdef GTA_NGAGE
+		// main.scm stores floats as int16 in 1/16 units: exact in Q16.16
+		return Real::FromRaw((int32)(int16)Read2BytesFromScript(pIp) * (1 << 12));
+#else
 		return Read2BytesFromScript(pIp) / 16.0f;
+#endif
 	}
 	static void ReadTextLabelFromScript(uint32* pIp, char* buf) {
 		strncpy(buf, (const char*)&CTheScripts::ScriptSpace[*pIp], KEY_LENGTH_IN_SCRIPT);
@@ -549,18 +562,18 @@ public:
 	static void UpdateObjectIndices();
 	static void ReadMultiScriptFileOffsetsFromScript();
 	static void DrawScriptSpheres();
-	static void HighlightImportantArea(uint32, float, float, float, float, float);
-	static void HighlightImportantAngledArea(uint32, float, float, float, float, float, float, float, float, float);
-	static void DrawDebugSquare(float, float, float, float);
-	static void DrawDebugAngledSquare(float, float, float, float, float, float, float, float);
-	static void DrawDebugCube(float, float, float, float, float, float);
-	static void DrawDebugAngledCube(float, float, float, float, float, float, float, float, float, float);
+	static void HighlightImportantArea(uint32, Real, Real, Real, Real, Real);
+	static void HighlightImportantAngledArea(uint32, Real, Real, Real, Real, Real, Real, Real, Real, Real);
+	static void DrawDebugSquare(Real, Real, Real, Real);
+	static void DrawDebugAngledSquare(Real, Real, Real, Real, Real, Real, Real, Real);
+	static void DrawDebugCube(Real, Real, Real, Real, Real, Real);
+	static void DrawDebugAngledCube(Real, Real, Real, Real, Real, Real, Real, Real, Real, Real);
 
 	static void AddToInvisibilitySwapArray(CEntity*, bool);
 	static void AddToBuildingSwapArray(CBuilding*, int32, int32);
 
 	static int32 GetActualScriptSphereIndex(int32 index);
-	static int32 AddScriptSphere(int32 id, CVector pos, float radius);
+	static int32 AddScriptSphere(int32 id, CVector pos, Real radius);
 	static int32 GetNewUniqueScriptSphereIndex(int32 index);
 	static void RemoveScriptSphere(int32 index);
 
@@ -574,10 +587,10 @@ public:
 	}
 
 	static int AddPedsInVehicleToCollective(int);
-	static int AddPedsInAreaToCollective(float, float, float, float);
+	static int AddPedsInAreaToCollective(Real, Real, Real, Real);
 	static int FindFreeSlotInCollectiveArray();
 	static void SetObjectiveForAllPedsInCollective(int, eObjective, int16, int16);
-	static void SetObjectiveForAllPedsInCollective(int, eObjective, CVector, float);
+	static void SetObjectiveForAllPedsInCollective(int, eObjective, CVector, Real);
 	static void SetObjectiveForAllPedsInCollective(int, eObjective, CVector);
 	static void SetObjectiveForAllPedsInCollective(int, eObjective, void*);
 	static void SetObjectiveForAllPedsInCollective(int, eObjective);

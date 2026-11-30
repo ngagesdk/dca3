@@ -114,7 +114,7 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, uint8 remove)
 }
 
 CParticleObject *
-CParticleObject::AddObject(uint16 type, CVector const &pos, float size, uint8 remove)
+CParticleObject::AddObject(uint16 type, CVector const &pos, Real size, uint8 remove)
 {
 	CRGBA color(0, 0, 0, 0);
 	CVector target(0.0f, 0.0f, 0.0f);
@@ -122,14 +122,14 @@ CParticleObject::AddObject(uint16 type, CVector const &pos, float size, uint8 re
 }
 
 CParticleObject *
-CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &target, float size, uint8 remove)
+CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &target, Real size, uint8 remove)
 {
 	CRGBA color(0, 0, 0, 0);
 	return AddObject(type, pos, target, size, 0, color, remove);
 }
 
 CParticleObject *
-CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &target, float size, uint32 lifeTime, RwRGBA const &color, uint8 remove)
+CParticleObject::AddObject(uint16 type, CVector const &pos, CVector const &target, Real size, uint32 lifeTime, RwRGBA const &color, uint8 remove)
 {
 	CParticleObject *pobj = pUnusedListHead;
 	
@@ -463,7 +463,7 @@ void CParticleObject::UpdateClose(void)
 {
 	if ( !CGame::playingIntro )
 	{
-		if ( (this->GetPosition() - TheCamera.GetPosition()).MagnitudeSqr2D() > SQR(100.0f) )
+		if ( (this->GetPosition() - TheCamera.GetPosition()).MagnitudeSqr2D() > SqrWide(100.0f) )
 		{
 			if ( this->m_bRemove )
 			{
@@ -501,7 +501,7 @@ void CParticleObject::UpdateClose(void)
 				{
 					CVector pos = this->GetPosition();
 					CVector vel = this->m_vecTarget;
-					float size  = this->m_fSize;
+					Real size  = this->m_fSize;
 					
 					CVector flamevel;
 					
@@ -527,10 +527,10 @@ void CParticleObject::UpdateClose(void)
 				{
 					CVector pos = this->GetPosition();
 					CVector vel = this->m_vecTarget;
-					float size  = this->m_fSize;
+					Real size  = this->m_fSize;
 					
 					
-					float s = 0.7f*size;
+					Real s = 0.7f*size;
 					
 					CVector flamevel;
 					
@@ -538,7 +538,7 @@ void CParticleObject::UpdateClose(void)
 					flamevel.y = vel.y;
 					flamevel.z = CGeneral::GetRandomNumberInRange(0.0125f*s, 0.1f*s);
 					
-					float flamesize = 0.8f*size;
+					Real flamesize = 0.8f*size;
 					
 					CParticle::AddParticle(PARTICLE_FLAME, pos, flamevel, NULL, flamesize);
 					
@@ -563,17 +563,17 @@ void CParticleObject::UpdateClose(void)
 					{
 						CVector pos = this->GetPosition();
 						CVector vel = this->m_vecTarget;
-						float size  = this->m_fSize;
+						Real size  = this->m_fSize;
 						
 						CVector expvel = 1.2f*vel;
-						float expsize  = 1.2f*size;
+						Real expsize  = 1.2f*size;
 						this->m_pParticle = CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, pos, expvel, NULL, expsize);
 					}
 					else
 					{
 						CVector pos = this->GetPosition(); // this->m_pParticle->m_vecPosition ?
 						CVector vel = this->m_vecTarget;
-						float size  = this->m_fSize;
+						Real size  = this->m_fSize;
 						
 						CVector veloffset   = 0.35f*vel;
 						CVector fireballvel = vel;
@@ -597,7 +597,7 @@ void CParticleObject::UpdateClose(void)
 					{
 						CVector pos = this->GetPosition();
 						CVector vel = this->m_vecTarget;
-						float size  = this->m_fSize;
+						Real size  = this->m_fSize;
 						
 						this->m_pParticle = CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, pos, vel, NULL, size);
 					}
@@ -605,9 +605,9 @@ void CParticleObject::UpdateClose(void)
 					{
 						CVector pos = this->m_pParticle->m_vecPosition;
 						CVector vel = this->m_vecTarget;
-						float size  = this->m_fSize;
+						Real size  = this->m_fSize;
 						
-						float fireballsize  = size * 1.5f;
+						Real fireballsize  = size * 1.5f;
 						CVector fireballvel = vel * -0.8f;
 						
 						for ( int32 i = 0; i < this->m_nNumEffectCycles; i++ )
@@ -635,7 +635,7 @@ void CParticleObject::UpdateClose(void)
 							vel.z += CGeneral::GetRandomNumberInRange(-this->m_fRandVal, this->m_fRandVal);
 						
 						CParticle::AddParticle(this->m_ParticleType, this->GetPosition(), vel, NULL, this->m_fSize,
-							CGeneral::GetRandomNumberInRange(-6.0f, 6.0f));
+							CGeneral::GetRandomNumberInRange(-6, 6));
 					}
 					
 					break;
@@ -652,8 +652,8 @@ void CParticleObject::UpdateClose(void)
 					for ( int32 i = 0; i < 3; i++ )
 					{
 						int32 angle = 90 * i;
-						float fCos = CParticle::Cos(angle);
-						float fSin = CParticle::Sin(angle);
+						Real fCos = CParticle::Cos(angle);
+						Real fSin = CParticle::Sin(angle);
 						
 						CVector splashpos;
 						CVector splashvel;
@@ -700,8 +700,8 @@ void CParticleObject::UpdateClose(void)
 					{
 						int32 angle = 180 * (i + 1);
 						
-						float fCos = CParticle::Cos(angle);
-						float fSin = CParticle::Sin(angle);
+						Real fCos = CParticle::Cos(angle);
+						Real fSin = CParticle::Sin(angle);
 						
 						CVector splashpos;
 						CVector splashvel;
@@ -752,38 +752,38 @@ void CParticleObject::UpdateClose(void)
 					for ( int32 i = -2; i < 2; i++ )
 					{
 						pos = this->GetPosition();
-						pos += CVector(-0.75f, 0.5f * float(i), 0.0f);
+						pos += CVector(-0.75f, 0.5f * Real(i), 0.0f);
 					
 						vel = this->m_vecTarget;					
 						vel.x += -1.5     * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
-						vel.y += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+						vel.y += Real(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
 						vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
 						CParticle::AddParticle(PARTICLE_PED_SPLASH, pos, vel, NULL, 0.8f, this->m_Color);
 					
 						pos = this->GetPosition();
-						pos += CVector(0.75f, 0.5f * float(i), 0.0f);
+						pos += CVector(0.75f, 0.5f * Real(i), 0.0f);
 					
 						vel = this->m_vecTarget;
 						vel.x += 1.5f     * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
-						vel.y += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+						vel.y += Real(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
 						vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
 						CParticle::AddParticle(PARTICLE_PED_SPLASH, pos, vel, NULL, 0.8f, this->m_Color);
 					
 						pos = this->GetPosition();
-						pos += CVector(0.5f * float(i), -0.75, 0.0f);
+						pos += CVector(0.5f * Real(i), -0.75, 0.0f);
 					
 						vel = this->m_vecTarget;
-						vel.x += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+						vel.x += Real(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
 						vel.y += -1.5f    * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
 						vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);					
 						CParticle::AddParticle(PARTICLE_PED_SPLASH, pos, vel, NULL, 0.8f, this->m_Color);
 					
 						
 						pos = this->GetPosition();
-						pos += CVector(0.5f * float(i), 0.75, 0.0f);
+						pos += CVector(0.5f * Real(i), 0.75, 0.0f);
 						
 						vel = this->m_vecTarget;
-						vel.x += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+						vel.x += Real(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
 						vel.y += 1.5f     * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
 						vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
 						CParticle::AddParticle(PARTICLE_PED_SPLASH, pos, vel, NULL, 0.8f, this->m_Color);
@@ -813,14 +813,14 @@ void CParticleObject::UpdateClose(void)
 					CVector pos = this->GetPosition();
 					CVector vel = this->m_vecTarget;
 					
-					float size = CGeneral::GetRandomNumberInRange(1.0f, 2.5f);
+					Real size = CGeneral::GetRandomNumberInRange(1.0f, 2.5f);
 					
 					for ( int32 i = 0; i < 3; i++ )
 					{
 						int32 angle = 90 * i;
 						
-						float fCos = CParticle::Cos(angle);
-						float fSin = CParticle::Sin(angle);
+						Real fCos = CParticle::Cos(angle);
+						Real fSin = CParticle::Sin(angle);
 						
 						CVector splashpos;
 						CVector splashvel;
@@ -867,8 +867,8 @@ void CParticleObject::UpdateClose(void)
 					{
 						int32 angle = 180 * (i + 1);
 						
-						float fCos = CParticle::Cos(angle);
-						float fSin = CParticle::Sin(angle);
+						Real fCos = CParticle::Cos(angle);
+						Real fSin = CParticle::Sin(angle);
 						
 						CVector splashpos;
 						CVector splashvel;
@@ -909,42 +909,42 @@ void CParticleObject::UpdateClose(void)
 					for ( int32 i = -3; i < 4; i++ )
 					{
 						pos = this->GetPosition();
-						pos += CVector(-1.5f, 0.5f * float(i), 0.0f);
+						pos += CVector(-1.5f, 0.5f * Real(i), 0.0f);
 						
 			
 						vel = this->m_vecTarget;
 						vel.x += -3.0f * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
-						vel.y += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+						vel.y += Real(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
 						vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
 						CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, vel, NULL, 0.0f, this->m_Color);
 					
 					
 						pos = this->GetPosition();
-						pos += CVector(1.5f, 0.5f * float(i), 0.0f);
+						pos += CVector(1.5f, 0.5f * Real(i), 0.0f);
 						
 						vel = this->m_vecTarget;
 						vel.x += 3.0f * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
-						vel.y += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+						vel.y += Real(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
 						vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
 						CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, vel, NULL, 0.0f, this->m_Color);
 					
 					
 						pos = this->GetPosition();
-						pos += CVector(0.5f * float(i), -1.5f, 0.0f);
+						pos += CVector(0.5f * Real(i), -1.5f, 0.0f);
 			
 						vel = this->m_vecTarget;
-						vel.x += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+						vel.x += Real(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
 						vel.y += -3.0f * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
 						vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
 						CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, vel, NULL, 0.0f, this->m_Color);
 					
 					
 						pos = this->GetPosition();
-						pos += CVector(0.5f * float(i), 1.5f, 0.0f);
+						pos += CVector(0.5f * Real(i), 1.5f, 0.0f);
 			
 			
 						vel = this->m_vecTarget;
-						vel.x += float(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
+						vel.x += Real(i) * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
 						vel.y += 3.0f * CGeneral::GetRandomNumberInRange(0.001f, 0.006f);
 						vel.z += CGeneral::GetRandomNumberInRange(0.03f, 0.06f);						
 						CParticle::AddParticle(PARTICLE_CAR_SPLASH, pos, vel, NULL, 0.0f, this->m_Color);
@@ -967,7 +967,7 @@ void CParticleObject::UpdateClose(void)
 				case POBJECT_SPLASHES_AROUND:
 				{
 					CVector pos = this->GetPosition();
-					float size  = this->m_fSize;
+					Real size  = this->m_fSize;
 					
 					for ( int32 i = 0; i < this->m_nNumEffectCycles; i++ )
 					{
@@ -998,7 +998,7 @@ void CParticleObject::UpdateClose(void)
 					CVector vel = this->m_vecTarget;
 					CVector pos = this->GetPosition();
 
-					float size = 1.0f;
+					Real size = 1.0f;
 					if ( this->m_fSize != 0.0f )
 						size = this->m_fSize;
 					
@@ -1023,7 +1023,7 @@ void CParticleObject::UpdateClose(void)
 					
 					CVector vel = this->m_vecTarget;
 					
-					float size = 1.0f;
+					Real size = 1.0f;
 					if ( this->m_fSize != 0.0f )
 						size = this->m_fSize;
 					
@@ -1110,7 +1110,7 @@ CParticleObject::UpdateFar(void)
 	}
 	
 	CVector2D dist = this->GetPosition() - TheCamera.GetPosition();
-	if ( dist.MagnitudeSqr() < SQR(100.0f)/*10000.0f*/ )
+	if ( dist.MagnitudeSqr() < SqrWide(100.0f)/*10000.0f*/ )
 	{
 		MoveToList(&pFarListHead, &pCloseListHead, this);
 		this->m_nState = POBJECTSTATE_UPDATE_CLOSE;
@@ -1127,7 +1127,11 @@ SaveOneParticle(CParticleObject *p, uint8 *&buffer)
 	// CPlaceable
 	{
 		ZeroBuf(buffer, 4);
+#ifdef GTA_NGAGE
+		memcpy(buffer, &p->GetMatrix().rx, 16 * sizeof(Real)); SkipBuf(buffer, 16 * sizeof(Real));	// 16 contiguous Reals (no f[4][4] on the N-Gage)
+#else
 		CopyToBuf(buffer, p->GetMatrix().f);
+#endif
 		ZeroBuf(buffer, 4);
 		CopyToBuf(buffer, p->GetMatrix().m_hasRwMatrix);
 		ZeroBuf(buffer, 3);
@@ -1265,12 +1269,16 @@ CParticleObject::LoadParticle(uint8 *buffer, uint32  length)
 		dst->m_pParticle = NULL;
 
 #define SkipBuf(buf, num) buf += num
-#define CopyFromBuf(buf, data) memcpy(&data, buf, sizeof(data)); SkipBuf(buf, sizeof(data))
+#define CopyFromBuf(buf, data) memcpy((void*)&data, buf, sizeof(data)); SkipBuf(buf, sizeof(data))
 		// CPlaceable
 		{
 			SkipBuf(buffer, 4);
 			CMatrix matrix;
+#ifdef GTA_NGAGE
+			memcpy(&matrix.rx, buffer, 16 * sizeof(Real)); SkipBuf(buffer, 16 * sizeof(Real));
+#else
 			CopyFromBuf(buffer, matrix.f);
+#endif
 			SkipBuf(buffer, 4);
 			CopyFromBuf(buffer, matrix.m_hasRwMatrix);
 			SkipBuf(buffer, 3);

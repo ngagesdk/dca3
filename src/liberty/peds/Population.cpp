@@ -53,7 +53,7 @@ const RegenerationPoint aSafeZones[] = {
 PedGroup CPopulation::ms_pPedGroups[NUMPEDGROUPS];
 bool CPopulation::ms_bGivePedsWeapons;
 int32 CPopulation::m_AllRandomPedsThisType = -1;
-float CPopulation::PedDensityMultiplier = 1.0f;
+Real CPopulation::PedDensityMultiplier = 1.0f;
 uint32 CPopulation::ms_nTotalMissionPeds;
 int32 CPopulation::MaxNumberOfPedsInUse = DEFAULT_MAX_NUMBER_OF_PEDS;
 uint32 CPopulation::ms_nNumCivMale;
@@ -402,12 +402,12 @@ CPopulation::FindCollisionZoneForCoors(CVector *coors, int *safeZoneOut, eLevelN
 void
 CPopulation::FindClosestZoneForCoors(CVector *coors, int *safeZoneOut, eLevelName level1, eLevelName level2)
 {
-	float minDist = 10000000.0f;
+	Real minDist = 10000000.0f;
 	int closestSafeZone = -1;
 	for (int i = 0; i < ARRAY_SIZE(aSafeZones); i++) {
 		if ((level1 == aSafeZones[i].srcLevel || level1 == aSafeZones[i].destLevel) && (level2 == aSafeZones[i].srcLevel || level2 == aSafeZones[i].destLevel)) {
 			CVector2D safeZoneDistVec(coors->x - (aSafeZones[i].x1 + aSafeZones[i].x2) * 0.5f, coors->y - (aSafeZones[i].y1 + aSafeZones[i].y2) * 0.5f);
-			float safeZoneDist = safeZoneDistVec.Magnitude();
+			Real safeZoneDist = safeZoneDistVec.Magnitude();
 			if (safeZoneDist < minDist) {
 				minDist = safeZoneDist;
 				closestSafeZone = i;
@@ -434,7 +434,7 @@ CPopulation::Update()
 			ms_nTotalPeds = ms_nNumDummy + ms_nNumEmergency + ms_nNumCop
 				+ ms_nTotalGangPeds + ms_nNumCivFemale + ms_nNumCivMale;
 			if (!CCutsceneMgr::IsRunning()) {
-				float pcdm = PedCreationDistMultiplier();
+				Real pcdm = PedCreationDistMultiplier();
 				AddToPopulation(pcdm * (MIN_CREATION_DIST * TheCamera.GenerationDistMultiplier),
 					pcdm * ((MIN_CREATION_DIST + CREATION_RANGE) * TheCamera.GenerationDistMultiplier),
 					pcdm * (MIN_CREATION_DIST + CREATION_RANGE) * OFFSCREEN_CREATION_MULT - CREATION_RANGE,
@@ -476,14 +476,14 @@ CPopulation::IsPointInSafeZone(CVector *coors)
 }
 
 // More speed = wider area to spawn peds
-float
+Real
 CPopulation::PedCreationDistMultiplier()
 {
 	CVehicle *veh = FindPlayerVehicle();
 	if (!veh)
 		return 1.0f;
 
-	float vehSpeed = veh->m_vecMoveSpeed.Magnitude2D();
+	Real vehSpeed = veh->m_vecMoveSpeed.Magnitude2D();
 	return Clamp(vehSpeed - 0.1f + 1.0f, 1.0f, 1.5f);
 }
 
@@ -569,7 +569,7 @@ CPopulation::AddPed(ePedType pedType, uint32 miOrCopType, CVector const &coors)
 }
 
 void
-CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen)
+CPopulation::AddToPopulation(Real minDist, Real maxDist, Real minDistOffScreen, Real maxDistOffScreen)
 {
 	uint32 pedTypeToAdd;
 	int32 modelToAdd;
@@ -593,8 +593,8 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 			maxDist = PedCreationDistMultiplier() * (MIN_CREATION_DIST + CREATION_RANGE);
 		}
 	}
-	// Yeah, float
-	float maxPossiblePedsForArea = (zoneInfo.pedDensity + zoneInfo.carDensity) * playerInfo->m_fRoadDensity * PedDensityMultiplier * CIniFile::PedNumberMultiplier;
+	// Yeah, Real
+	Real maxPossiblePedsForArea = (zoneInfo.pedDensity + zoneInfo.carDensity) * playerInfo->m_fRoadDensity * PedDensityMultiplier * CIniFile::PedNumberMultiplier;
 	maxPossiblePedsForArea = Min(maxPossiblePedsForArea, MaxNumberOfPedsInUse);
 
 	if (ms_nTotalPeds < maxPossiblePedsForArea || addCop) {
@@ -643,7 +643,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 
 		CVector generatedCoors;
 		int32 node1, node2;
-		float randomPos;
+		Real randomPos;
 		bool foundCoors = !!ThePaths.GeneratePedCreationCoors(playerCentreOfWorld.x, playerCentreOfWorld.y, minDist, maxDist, minDistOffScreen, maxDistOffScreen,
 			&generatedCoors, &node1, &node2, &randomPos, nil);
 
@@ -681,10 +681,10 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 				//rand()
 				if (gangLeader) {
 					// Align gang members in formation. (btw i can't be 0 in here)
-					float offsetMin = i * 0.75f;
-					float offsetMax = (i + 1.0f) * 0.75f - offsetMin;
-					float xOffset = CGeneral::GetRandomNumberInRange(offsetMin, offsetMin + offsetMax);
-					float yOffset = CGeneral::GetRandomNumberInRange(offsetMin, offsetMin + offsetMax);
+					Real offsetMin = Real(i) * 0.75f;
+					Real offsetMax = (Real(i) + 1.0f) * 0.75f - offsetMin;
+					Real xOffset = CGeneral::GetRandomNumberInRange(offsetMin, offsetMin + offsetMax);
+					Real yOffset = CGeneral::GetRandomNumberInRange(offsetMin, offsetMin + offsetMax);
 					if (CGeneral::GetRandomNumber() & 1)
 						xOffset = -xOffset;
 					if (CGeneral::GetRandomNumber() & 1)
@@ -699,7 +699,7 @@ CPopulation::AddToPopulation(float minDist, float maxDist, float minDistOffScree
 			// Why no love for last gang member?!
 			if (i + 1 < pedAmount) {
 				bool foundGround;
-				float groundZ = CWorld::FindGroundZFor3DCoord(generatedCoors.x, generatedCoors.y, 2.0f + generatedCoors.z, &foundGround) + 0.7f;
+				Real groundZ = CWorld::FindGroundZFor3DCoord(generatedCoors.x, generatedCoors.y, 2.0f + generatedCoors.z, &foundGround) + 0.7f;
 				if (!foundGround)
 					return;
 
@@ -893,7 +893,7 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 								default:
 									break;
 							}
-							veh->GetMatrix().GetPosition().z += (movedVehicleCount / 4) * 7.0f;
+							veh->GetMatrix().GetPosition().z += Real(movedVehicleCount / 4) * 7.0f;
 							veh->GetMatrix().GetForward() = RegenerationFront;
 							((CAutomobile*)veh)->PlaceOnRoadProperly();
 							CCarCtrl::JoinCarWithRoadSystem(veh);
@@ -926,7 +926,7 @@ CPopulation::MoveCarsAndPedsOutOfAbandonedZones()
 						ped->SetPosition(RegenerationPoint_a);
 
 						bool foundGround;
-						float groundZ = CWorld::FindGroundZFor3DCoord(ped->GetPosition().x, ped->GetPosition().y,
+						Real groundZ = CWorld::FindGroundZFor3DCoord(ped->GetPosition().x, ped->GetPosition().y,
 							ped->GetPosition().z + 2.0f, &foundGround);
 
 						if (foundGround) {
@@ -1011,7 +1011,7 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 	CPtrNode *ptrNode;
 	CColModel *dummyCol = dummy->GetColModel();
 
-	float radius = dummyCol->boundingSphere.radius;
+	Real radius = dummyCol->boundingSphere.radius;
 	int minX = CWorld::GetSectorIndexX(dummy->GetPosition().x - radius);
 	if (minX < 0) minX = 0;
 	int minY = CWorld::GetSectorIndexY(dummy->GetPosition().y - radius);
@@ -1030,7 +1030,7 @@ CPopulation::TestSafeForRealObject(CDummyObject *dummy)
 	if (maxY >= NUMSECTORS_Y) maxY = NUMSECTORS_Y;
 #endif
 
-	float colRadius = dummy->GetBoundRadius();
+	Real colRadius = dummy->GetBoundRadius();
 	CVUVECTOR colCentre;
 	dummy->GetBoundCentre(colCentre);
 
@@ -1121,7 +1121,7 @@ CPopulation::ManagePopulation(void)
 				continue;
 			}
 
-			float dist = (ped->GetPosition() - playerPos).Magnitude2D();
+			Real dist = (ped->GetPosition() - playerPos).Magnitude2D();
 
 			bool pedIsFarAway = false;
 			if (PedCreationDistMultiplier() * (PED_REMOVE_DIST_SPECIAL * TheCamera.GenerationDistMultiplier) < dist
@@ -1144,7 +1144,7 @@ CPopulation::ManagePopulation(void)
 			if (ped->m_nPedState == PED_DEAD && !ped->bFadeOut) {
 				CVector pedPos = ped->GetPosition();
 
-				float randAngle = (uint8) CGeneral::GetRandomNumber() * (3.14f / 128.0f); // Not PI, 3.14
+				Real randAngle = Real((uint8) CGeneral::GetRandomNumber()) * (3.14f / 128.0f); // Not PI, 3.14
 				switch (CGeneral::GetRandomNumber() % 3) {
 					case 0:
 						CShadows::AddPermanentShadow(SHADOWTYPE_DARK, gpOutline1Tex, &pedPos,

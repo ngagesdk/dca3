@@ -1,0 +1,18 @@
+﻿{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "ngage",
+      "displayName": "Nokia N-Gage",
+      "description": "",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "installDir": "${sourceDir}/out/install/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_TOOLCHAIN_FILE": "$env{NGAGESDK}/cmake/ngage-toolchain.cmake"
+      },
+      "vendor": { "microsoft.com/VisualStudioRemoteSettings/CMake/2.0": { "remoteSourceRootDir": "$env{HOME}/.vs/$ms{projectDirName}" } }
+    }
+  ]
+}

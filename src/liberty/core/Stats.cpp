@@ -16,14 +16,14 @@ int32 CStats::PedsKilledOfThisType[NUM_PEDTYPES];
 int32 CStats::TimesDied;
 int32 CStats::TimesArrested;
 int32 CStats::KillsSinceLastCheckpoint;
-float CStats::DistanceTravelledInVehicle;
-float CStats::DistanceTravelledOnFoot;
+RealAccum CStats::DistanceTravelledInVehicle;
+RealAccum CStats::DistanceTravelledOnFoot;
 int32 CStats::ProgressMade;
 int32 CStats::TotalProgressInGame;
 int32 CStats::CarsExploded;
 int32 CStats::PeopleKilledByPlayer;
-float CStats::MaximumJumpDistance;
-float CStats::MaximumJumpHeight;
+Real CStats::MaximumJumpDistance;
+Real CStats::MaximumJumpHeight;
 int32 CStats::MaximumJumpFlips;
 int32 CStats::MaximumJumpSpins;
 int32 CStats::BestStuntJump;
@@ -96,10 +96,10 @@ void CStats::Init()
 	HighestLevelAmbulanceMission = 0;
 	MissionsPassed = 0;
 	FiresExtinguished = 0;
-	DistanceTravelledOnFoot = 0;
+	DistanceTravelledOnFoot = Real(0);
 	TimeTakenDefuseMission = 0;
 	NumberKillFrenziesPassed = 0;
-	DistanceTravelledInVehicle = 0;
+	DistanceTravelledInVehicle = Real(0);
 	TotalNumberKillFrenzies = 0;
 	TotalNumberMissions = 0;
 	KillsSinceLastCheckpoint = 0;
@@ -230,10 +230,18 @@ int32 CStats::FindCriminalRatingNumber()
 		+ CWorld::Players[CWorld::PlayerInFocus].m_nMoney / 5000;
 	if (rating <= 0) rating = 0;
 
+#ifdef GTA_NGAGE
+	// integer form of the Real expressions below (rating is never negative here)
 	if (InstantHitsFiredByPlayer > 100)
-		rating += (float)CStats::InstantHitsHitByPlayer / (float)CStats::InstantHitsFiredByPlayer * 500.0f;
+		rating += (int32)((int64)CStats::InstantHitsHitByPlayer * 500 / CStats::InstantHitsFiredByPlayer);
 	if (TotalProgressInGame)
-		rating += (float)CStats::ProgressMade / (float)CStats::TotalProgressInGame * 1000.0f;
+		rating += (int32)((int64)CStats::ProgressMade * 1000 / CStats::TotalProgressInGame);
+#else
+	if (InstantHitsFiredByPlayer > 100)
+		rating += (Real)CStats::InstantHitsHitByPlayer / (Real)CStats::InstantHitsFiredByPlayer * 500.0f;
+	if (TotalProgressInGame)
+		rating += (Real)CStats::ProgressMade / (Real)CStats::TotalProgressInGame * 1000.0f;
+#endif
 	if (!IndustrialPassed && rating >= 3521)
 		rating = 3521;
 	if (!CommercialPassed && rating >= 4552)

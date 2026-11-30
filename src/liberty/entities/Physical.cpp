@@ -217,7 +217,7 @@ CRect
 CPhysical::GetBoundRect(void)
 {
 	CVector center;
-	float radius;
+	Real radius;
 	center = GetBoundCentre();
 	radius = GetBoundRadius();
 	return CRect(center.x-radius, center.y-radius, center.x+radius, center.y+radius);
@@ -239,7 +239,7 @@ CPhysical::RemoveFromMovingList(void)
 }
 
 void
-CPhysical::SetDamagedPieceRecord(uint16 piece, float impulse, CEntity *entity, CVector dir)
+CPhysical::SetDamagedPieceRecord(uint16 piece, Real impulse, CEntity *entity, CVector dir)
 {
 	m_nDamagePieceType = piece;
 	m_fDamageImpulse = impulse;
@@ -319,7 +319,7 @@ void
 CPhysical::PlacePhysicalRelativeToOtherPhysical(CPhysical *other, CPhysical *phys, CVector localPos)
 {
 	CVector worldPos = other->GetMatrix() * localPos;
-	float step = 0.9f * CTimer::GetTimeStep();
+	Real step = 0.9f * CTimer::GetTimeStep();
 	CVector pos = other->m_vecMoveSpeed*step + worldPos;
 
 	CWorld::Remove(phys);
@@ -373,9 +373,9 @@ CPhysical::ProcessControl(void)
 		   IsPed() && !bPedPhysics){
 			m_vecMoveSpeedAvg = (m_vecMoveSpeedAvg + m_vecMoveSpeed)/2.0f;
 			m_vecTurnSpeedAvg = (m_vecTurnSpeedAvg + m_vecTurnSpeed)/2.0f;
-			float step = CTimer::GetTimeStep() * 0.003f;
-			if(m_vecMoveSpeedAvg.MagnitudeSqr() < step*step &&
-			   m_vecTurnSpeedAvg.MagnitudeSqr() < step*step){
+			Real step = CTimer::GetTimeStep() * 0.003f;
+			if(m_vecMoveSpeedAvg.MagnitudeSqr() < SqrWide(step) &&
+			   m_vecTurnSpeedAvg.MagnitudeSqr() < SqrWide(step)){
 				m_nStaticFrames++;
 				if(m_nStaticFrames > 10){
 					m_nStaticFrames = 10;
@@ -434,40 +434,40 @@ CPhysical::ApplyTurnSpeed(void)
 }
 
 void
-CPhysical::ApplyMoveForce(float jx, float jy, float jz)
+CPhysical::ApplyMoveForce(Real jx, Real jy, Real jz)
 {
-	m_vecMoveSpeed += CVector(jx, jy, jz)*(1.0f/m_fMass);
+	m_vecMoveSpeed += CVector(jx, jy, jz)/m_fMass;
 }
 
 void
-CPhysical::ApplyTurnForce(float jx, float jy, float jz, float px, float py, float pz)
+CPhysical::ApplyTurnForce(Real jx, Real jy, Real jz, Real px, Real py, Real pz)
 {
 	CVector com = Multiply3x3(GetMatrix(), m_vecCentreOfMass);
 	CVector turnimpulse = CrossProduct(CVector(px, py, pz)-com, CVector(jx, jy, jz));
-	m_vecTurnSpeed += turnimpulse*(1.0f/m_fTurnMass);
+	m_vecTurnSpeed += turnimpulse/m_fTurnMass;
 }
 
 void
-CPhysical::ApplyFrictionMoveForce(float jx, float jy, float jz)
+CPhysical::ApplyFrictionMoveForce(Real jx, Real jy, Real jz)
 {
-	m_vecMoveFriction += CVector(jx, jy, jz)*(1.0f/m_fMass);
+	m_vecMoveFriction += CVector(jx, jy, jz)/m_fMass;
 }
 
 void
-CPhysical::ApplyFrictionTurnForce(float jx, float jy, float jz, float px, float py, float pz)
+CPhysical::ApplyFrictionTurnForce(Real jx, Real jy, Real jz, Real px, Real py, Real pz)
 {
 	CVector com = Multiply3x3(GetMatrix(), m_vecCentreOfMass);
 	CVector turnimpulse = CrossProduct(CVector(px, py, pz)-com, CVector(jx, jy, jz));
-	m_vecTurnFriction += turnimpulse*(1.0f/m_fTurnMass);
+	m_vecTurnFriction += turnimpulse/m_fTurnMass;
 }
 
 bool
-CPhysical::ApplySpringCollision(float springConst, CVector &springDir, CVector &point, float springRatio, float bias)
+CPhysical::ApplySpringCollision(Real springConst, CVector &springDir, CVector &point, Real springRatio, Real bias)
 {
-	float compression = 1.0f - springRatio;
+	Real compression = 1.0f - springRatio;
 	if(compression > 0.0f){
-		float step = Min(CTimer::GetTimeStep(), 3.0f);
-		float impulse = -GRAVITY*m_fMass*step * springConst * compression * bias*2.0f;
+		Real step = Min(CTimer::GetTimeStep(), 3.0f);
+		Real impulse = -GRAVITY*m_fMass*step * springConst * compression * bias*2.0f;
 		ApplyMoveForce(springDir*impulse);
 		ApplyTurnForce(springDir*impulse, point);
 	}
@@ -476,21 +476,21 @@ CPhysical::ApplySpringCollision(float springConst, CVector &springDir, CVector &
 
 // What exactly is speed?
 bool
-CPhysical::ApplySpringDampening(float damping, CVector &springDir, CVector &point, CVector &speed)
+CPhysical::ApplySpringDampening(Real damping, CVector &springDir, CVector &point, CVector &speed)
 {
-	float speedA = DotProduct(speed, springDir);
-	float speedB = DotProduct(GetSpeed(point), springDir);
+	Real speedA = DotProduct(speed, springDir);
+	Real speedB = DotProduct(GetSpeed(point), springDir);
 #ifdef FIX_BUGS
 	if (speedB == 0.0f)
 		return true;
 #endif
-	float step = Min(CTimer::GetTimeStep(), 3.0f);
-	float impulse = -damping * (speedA + speedB)/2.0f * m_fMass * step * 0.53f;
+	Real step = Min(CTimer::GetTimeStep(), 3.0f);
+	Real impulse = -damping * (speedA + speedB)/2.0f * m_fMass * step * 0.53f;
 
 	// what is this?
-	float a = m_fTurnMass / ((point.MagnitudeSqr() + 1.0f) * 2.0f * m_fMass);
+	Real a = (m_fTurnMass / m_fMass) / ((Real)(point.MagnitudeSqr() + 1.0f) * 2.0f);	// no mass*length^2 product
 	a = Min(a, 1.0f);
-	float b = Abs(impulse / (speedB * m_fMass));
+	Real b = Abs(impulse / (speedB * m_fMass));
 	if(a < b)
 		impulse *= a/b;
 
@@ -519,48 +519,49 @@ void
 CPhysical::ApplyAirResistance(void)
 {
 	if(m_fAirResistance > 0.1f){
-		float f = Pow(m_fAirResistance, CTimer::GetTimeStep());
+		Real f = Pow(m_fAirResistance, CTimer::GetTimeStep());
 		m_vecMoveSpeed *= f;
 		m_vecTurnSpeed *= f;
 	}else{
-		float f = Pow(1.0f/Abs(m_fAirResistance*0.5f*m_vecMoveSpeed.MagnitudeSqr() + 1.0f), CTimer::GetTimeStep());
+		Real drag = (Real)(m_fAirResistance*0.5f*m_vecMoveSpeed.MagnitudeSqr());
+		Real f = Pow(1.0f/Abs(drag + 1.0f), CTimer::GetTimeStep());
 		m_vecMoveSpeed *= f;
 		m_vecTurnSpeed *= 0.99f;
 	}
 }
 
 bool
-CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, float &impulseB)
+CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, Real &impulseA, Real &impulseB)
 {
-	float eA, eB;
+	Real eA, eB;
 	CPhysical *A = this;
 	CObject *Bobj = (CObject*)B;
 
 	bool ispedcontactA = false;
 	bool ispedcontactB = false;
 
-	float massFactorA;
+	Real massFactorA;
 	if(B->bPedPhysics){
 		massFactorA = 10.0f;
 		if(B->IsPed() && ((CPed*)B)->m_pCurrentPhysSurface == A)
 			ispedcontactA = true;
 	}else
-		massFactorA = A->bIsHeavy ? 2.0f : 1.0f;
+		massFactorA = A->bIsHeavy ? Real(2.0f) : Real(1.0f);
 
-	float massFactorB;
+	Real massFactorB;
 	if(A->bPedPhysics){
 		if(A->IsPed() && ((CPed*)A)->IsPlayer() && B->IsVehicle() &&
 		   (B->GetStatus() == STATUS_ABANDONED || B->GetStatus() == STATUS_WRECKED || A->bHasHitWall))
-			massFactorB = 2200.0f / B->m_fMass;
+			massFactorB = KG(2200.0f) / B->m_fMass;
 		else
 			massFactorB = 10.0f;
 
 		if(A->IsPed() && ((CPed*)A)->m_pCurrentPhysSurface == B)
 			ispedcontactB = true;
 	}else
-		massFactorB = B->bIsHeavy ? 2.0f : 1.0f;
+		massFactorB = B->bIsHeavy ? Real(2.0f) : Real(1.0f);
 
-	float speedA, speedB;
+	Real speedA, speedB;
 	if(B->GetIsStatic()){
 		if(A->bPedPhysics){
 			speedA = DotProduct(A->m_vecMoveSpeed, colpoint.normal);
@@ -603,7 +604,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 					impulseA = eA * speedA * A->GetMass(pointposA, colpoint.normal);
 					impulseB = impulseA;
 
-					if(Bobj->m_nCollisionDamageEffect && impulseA > 20.0f){
+					if(Bobj->m_nCollisionDamageEffect && impulseA > KG(20.0f)){
 						Bobj->ObjectDamage(impulseA);
 						if(!B->bUsesCollision){
 							if(!A->bInfiniteMass){
@@ -659,7 +660,7 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 		// not interested in how much B moves into A apparently?
 		// only interested in cases where A collided into B
 		speedB = DotProduct(B->m_vecMoveSpeed, colpoint.normal);
-		float speedSum = Max(0.0f, DotProduct(B->m_vecMoveSpeed, colpoint.normal));
+		Real speedSum = Max(0.0f, DotProduct(B->m_vecMoveSpeed, colpoint.normal));
 		// A has moved into B
 		if(speedA < speedSum){
 			if(A->bHasHitWall)
@@ -676,9 +677,9 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 		speedA = DotProduct(A->m_vecMoveSpeed, colpoint.normal);
 		speedB = DotProduct(B->GetSpeed(pointposB), colpoint.normal);
 
-		float mA = A->m_fMass*massFactorA;
-		float mB = B->GetMassTweak(pointposB, colpoint.normal, massFactorB);
-		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
+		Real mA = A->m_fMass*massFactorA;
+		Real mB = B->GetMassTweak(pointposB, colpoint.normal, massFactorB);
+		Real speedSum = (mB*speedB + mA*speedA)/(mA + mB);
 		if(speedA < speedSum){
 			if(A->bHasHitWall)
 				eA = speedSum;
@@ -711,9 +712,9 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 		speedA = DotProduct(A->GetSpeed(pointposA), colpoint.normal);
 		speedB = DotProduct(B->m_vecMoveSpeed, colpoint.normal);
 
-		float mA = A->GetMassTweak(pointposA, colpoint.normal, massFactorA);
-		float mB = B->m_fMass*massFactorB;
-		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
+		Real mA = A->GetMassTweak(pointposA, colpoint.normal, massFactorA);
+		Real mB = B->m_fMass*massFactorB;
+		Real speedSum = (mB*speedB + mA*speedA)/(mA + mB);
 		if(speedA < speedSum){
 			if(A->bHasHitWall)
 				eA = speedSum;
@@ -751,9 +752,9 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 		CVector pointposB = colpoint.point - B->GetPosition();
 		speedA = DotProduct(A->GetSpeed(pointposA), colpoint.normal);
 		speedB = DotProduct(B->GetSpeed(pointposB), colpoint.normal);
-		float mA = A->GetMassTweak(pointposA, colpoint.normal, massFactorA);
-		float mB = B->GetMassTweak(pointposB, colpoint.normal, massFactorB);
-		float speedSum = (mB*speedB + mA*speedA)/(mA + mB);
+		Real mA = A->GetMassTweak(pointposA, colpoint.normal, massFactorA);
+		Real mB = B->GetMassTweak(pointposB, colpoint.normal, massFactorB);
+		Real speedSum = (mB*speedB + mA*speedA)/(mA + mB);
 		if(speedA < speedSum){
 			if(A->bHasHitWall)
 				eA = speedSum;
@@ -813,10 +814,10 @@ CPhysical::ApplyCollision(CPhysical *B, CColPoint &colpoint, float &impulseA, fl
 }
 
 bool
-CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CVector &moveSpeed, CVector &turnSpeed)
+CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, Real &impulse, CVector &moveSpeed, CVector &turnSpeed)
 {
-	float normalSpeed;
-	float e;
+	Real normalSpeed;
+	Real e;
 	CVector speed;
 	CVector vImpulse;
 
@@ -832,7 +833,7 @@ CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CV
 		speed = GetSpeed(pointpos);
 		normalSpeed = DotProduct(speed, colpoint.normal);
 		if(normalSpeed < 0.0f){
-			float minspeed = 1.3f*GRAVITY * CTimer::GetTimeStep();
+			Real minspeed = 1.3f*GRAVITY * CTimer::GetTimeStep();
 #if GTA_VERSION >= GTA3_PC_11
 			if ((IsObject() || IsVehicle() && (GetUp().z < -0.3f || ((CVehicle*)this)->IsBike() && (GetStatus() == STATUS_ABANDONED || GetStatus() == STATUS_WRECKED))) &&
 #else
@@ -852,14 +853,14 @@ CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CV
 			if(IsVehicle() &&
 			   (!bHasHitWall ||
 			    !(m_vecMoveSpeed.MagnitudeSqr() > 0.1 || !(B->IsBuilding() || ((CPhysical*)B)->bInfiniteMass))))
-				moveSpeed += vImpulse * 1.2f * (1.0f/m_fMass);
+				moveSpeed += vImpulse * 1.2f / m_fMass;
 			else
-				moveSpeed += vImpulse * (1.0f/m_fMass);
+				moveSpeed += vImpulse / m_fMass;
 
 			// ApplyTurnForce
 			CVector com = Multiply3x3(GetMatrix(), m_vecCentreOfMass);
 			CVector turnimpulse = CrossProduct(pointpos-com, vImpulse);
-			turnSpeed += turnimpulse*(1.0f/m_fTurnMass);
+			turnSpeed += turnimpulse/m_fTurnMass;
 
 			return true;
 		}
@@ -868,16 +869,16 @@ CPhysical::ApplyCollisionAlt(CEntity *B, CColPoint &colpoint, float &impulse, CV
 }
 
 bool
-CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
+CPhysical::ApplyFriction(CPhysical *B, Real adhesiveLimit, CColPoint &colpoint)
 {
 	CVector speedA, speedB;
-	float normalSpeedA, normalSpeedB;
+	Real normalSpeedA, normalSpeedB;
 	CVector vOtherSpeedA, vOtherSpeedB;
-	float fOtherSpeedA, fOtherSpeedB;
-	float speedSum;
+	Real fOtherSpeedA, fOtherSpeedB;
+	Real speedSum;
 	CVector frictionDir;
-	float impulseA, impulseB;
-	float impulseLimit;
+	Real impulseA, impulseB;
+	Real impulseLimit;
 	CPhysical *A = this;
 
 	if(A->bPedPhysics && B->bPedPhysics){
@@ -900,7 +901,7 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 		if(fOtherSpeedA > speedSum){
 			impulseA = (speedSum - fOtherSpeedA) * A->m_fMass;
 			impulseB = (speedSum - fOtherSpeedB) * B->m_fMass;
-			impulseLimit = adhesiveLimit*CTimer::GetTimeStep();
+			impulseLimit = adhesiveLimit*CTimer::GetTimeStep() / MASS_UNIT_KG;	// surface.dat limits are kg-based
 			if(impulseA < -impulseLimit) impulseA = -impulseLimit;
 #ifdef FIX_BUGS
 			if(impulseB > impulseLimit) impulseB = impulseLimit;
@@ -931,12 +932,12 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 #else
 		frictionDir = vOtherSpeedA * (1.0f/fOtherSpeedA);
 #endif
-		float massB = B->GetMass(pointposB, frictionDir);
+		Real massB = B->GetMass(pointposB, frictionDir);
 		speedSum = (massB*fOtherSpeedB + A->m_fMass*fOtherSpeedA)/(massB + A->m_fMass);
 		if(fOtherSpeedA > speedSum){
 			impulseA = (speedSum - fOtherSpeedA) * A->m_fMass;
 			impulseB = (speedSum - fOtherSpeedB) * massB;
-			impulseLimit = adhesiveLimit*CTimer::GetTimeStep();
+			impulseLimit = adhesiveLimit*CTimer::GetTimeStep() / MASS_UNIT_KG;	// surface.dat limits are kg-based
 			if(impulseA < -impulseLimit) impulseA = -impulseLimit;
 			if(impulseB > impulseLimit) impulseB = impulseLimit;
 			A->ApplyFrictionMoveForce(frictionDir*impulseA);
@@ -964,12 +965,12 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 #else
 		frictionDir = vOtherSpeedA * (1.0f/fOtherSpeedA);
 #endif
-		float massA = A->GetMass(pointposA, frictionDir);
+		Real massA = A->GetMass(pointposA, frictionDir);
 		speedSum = (B->m_fMass*fOtherSpeedB + massA*fOtherSpeedA)/(B->m_fMass + massA);
 		if(fOtherSpeedA > speedSum){
 			impulseA = (speedSum - fOtherSpeedA) * massA;
 			impulseB = (speedSum - fOtherSpeedB) * B->m_fMass;
-			impulseLimit = adhesiveLimit*CTimer::GetTimeStep();
+			impulseLimit = adhesiveLimit*CTimer::GetTimeStep() / MASS_UNIT_KG;	// surface.dat limits are kg-based
 			if(impulseA < -impulseLimit) impulseA = -impulseLimit;
 			if(impulseB > impulseLimit) impulseB = impulseLimit;
 			A->ApplyFrictionMoveForce(frictionDir*impulseA);
@@ -997,13 +998,13 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 #else
 		frictionDir = vOtherSpeedA * (1.0f/fOtherSpeedA);
 #endif
-		float massA = A->GetMass(pointposA, frictionDir);
-		float massB = B->GetMass(pointposB, frictionDir);
+		Real massA = A->GetMass(pointposA, frictionDir);
+		Real massB = B->GetMass(pointposB, frictionDir);
 		speedSum = (massB*fOtherSpeedB + massA*fOtherSpeedA)/(massB + massA);
 		if(fOtherSpeedA > speedSum){
 			impulseA = (speedSum - fOtherSpeedA) * massA;
 			impulseB = (speedSum - fOtherSpeedB) * massB;
-			impulseLimit = adhesiveLimit*CTimer::GetTimeStep();
+			impulseLimit = adhesiveLimit*CTimer::GetTimeStep() / MASS_UNIT_KG;	// surface.dat limits are kg-based
 			if(impulseA < -impulseLimit) impulseA = -impulseLimit;
 			if(impulseB > impulseLimit) impulseB = impulseLimit;
 			A->ApplyFrictionMoveForce(frictionDir*impulseA);
@@ -1017,15 +1018,15 @@ CPhysical::ApplyFriction(CPhysical *B, float adhesiveLimit, CColPoint &colpoint)
 }
 
 bool
-CPhysical::ApplyFriction(float adhesiveLimit, CColPoint &colpoint)
+CPhysical::ApplyFriction(Real adhesiveLimit, CColPoint &colpoint)
 {
 	CVector speed;
-	float normalSpeed;
+	Real normalSpeed;
 	CVector vOtherSpeed;
-	float fOtherSpeed;
+	Real fOtherSpeed;
 	CVector frictionDir;
-	float fImpulse;
-	float impulseLimit;
+	Real fImpulse;
+	Real impulseLimit;
 
 	if(bPedPhysics){
 		normalSpeed = DotProduct(m_vecMoveSpeed, colpoint.normal);
@@ -1042,7 +1043,7 @@ CPhysical::ApplyFriction(float adhesiveLimit, CColPoint &colpoint)
 			// not really impulse but speed
 			// maybe use ApplyFrictionMoveForce instead?
 			fImpulse = -fOtherSpeed;
-			impulseLimit = adhesiveLimit*CTimer::GetTimeStep() / m_fMass;
+			impulseLimit = adhesiveLimit*CTimer::GetTimeStep() / m_fMass / MASS_UNIT_KG;	// kg-based limit / mass
 			if(fImpulse < -impulseLimit) fImpulse = -impulseLimit;
 			CVector vImpulse = frictionDir*fImpulse;
 			m_vecMoveFriction += CVector(vImpulse.x, vImpulse.y, 0.0f);
@@ -1063,7 +1064,7 @@ CPhysical::ApplyFriction(float adhesiveLimit, CColPoint &colpoint)
 			frictionDir = vOtherSpeed * (1.0f/fOtherSpeed);
 #endif
 			fImpulse = -fOtherSpeed * m_fMass;
-			impulseLimit = adhesiveLimit*CTimer::GetTimeStep() * 1.5;
+			impulseLimit = adhesiveLimit*CTimer::GetTimeStep() * 1.5 / MASS_UNIT_KG;	// kg-based limit
 			if(fImpulse < -impulseLimit) fImpulse = -impulseLimit;
 			ApplyFrictionMoveForce(frictionDir*fImpulse);
 			ApplyFrictionTurnForce(frictionDir*fImpulse, pointpos);
@@ -1091,7 +1092,7 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 	CObject *Bobj;
 	bool canshift;
 	CVUVECTOR center;
-	float radius;
+	Real radius;
 
 	int numCollisions;
 	int mostColliding;
@@ -1212,14 +1213,14 @@ CPhysical::ProcessShiftSectorList(CPtrList *lists)
 				shift += dir * colpoints[mostColliding].GetDepth() * 0.5f;
 			}else if(A->IsPed() && B->IsVehicle() && ((CVehicle*)B)->IsBoat()){
 				CVector dir = colpoints[mostColliding].GetNormal();
-				float f = Min(Abs(dir.z), 0.9f);
+				Real f = Min(Abs(dir.z), 0.9f);
 				dir.z = 0.0f;
 				dir.Normalise();
 				shift += dir * colpoints[mostColliding].GetDepth() / (1.0f - f);
 				boat = B;
 			}else if(B->IsPed() && A->IsVehicle() && ((CVehicle*)A)->IsBoat()){
 				CVector dir = colpoints[mostColliding].GetNormal() * -1.0f;
-				float f = Min(Abs(dir.z), 0.9f);
+				Real f = Min(Abs(dir.z), 0.9f);
 				dir.z = 0.0f;
 				dir.Normalise();
 				B->GetMatrix().Translate(dir * colpoints[mostColliding].GetDepth() / (1.0f - f));
@@ -1249,14 +1250,14 @@ bool
 CPhysical::ProcessCollisionSectorList_SimpleCar(CPtrList *lists)
 {
 	static CColPoint aColPoints[MAX_COLLISION_POINTS];
-	float radius;
+	Real radius;
 	CVUVECTOR center;
 	int listtype;
 	CPhysical *A, *B;
 	int numCollisions;
 	int i;
-	float impulseA = -1.0f;
-	float impulseB = -1.0f;
+	Real impulseA = -1.0f;
+	Real impulseB = -1.0f;
 
 	A = (CPhysical*)this;
 
@@ -1304,8 +1305,8 @@ collision:
 			if(impulseB > B->m_fDamageImpulse)
 				B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-			float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-			float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+			Real turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
+			Real moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
 
 			DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 		}
@@ -1326,8 +1327,8 @@ collision:
 			if(impulseB > B->m_fDamageImpulse)
 				B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-			float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-			float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+			Real turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
+			Real moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
 
 			DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 
@@ -1359,8 +1360,8 @@ collision:
 			if(impulseB > B->m_fDamageImpulse)
 				B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-			float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-			float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+			Real turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
+			Real moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
 
 			DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 
@@ -1386,8 +1387,8 @@ collision:
 			if(impulseB > B->m_fDamageImpulse)
 				B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-			float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-			float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+			Real turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
+			Real moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
 
 			DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 
@@ -1411,7 +1412,7 @@ bool
 CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 {
 	static CColPoint aColPoints[MAX_COLLISION_POINTS];
-	float radius;
+	Real radius;
 	CVUVECTOR center;
 	CPtrList *list;
 	CPhysical *A, *B;
@@ -1421,8 +1422,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 	int numResponses;
 	int i, j;
 	bool skipCollision, altcollision;
-	float impulseA = -1.0f;
-	float impulseB = -1.0f;
+	Real impulseA = -1.0f;
+	Real impulseB = -1.0f;
 
 	A = (CPhysical*)this;
 	Aobj = (CObject*)A;
@@ -1561,14 +1562,14 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(impulseA > A->m_fDamageImpulse)
 							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
 
-						float imp = impulseA;
+						Real imp = impulseA;
 						if(A->IsVehicle() && A->GetUp().z < -0.6f &&
 						   Abs(A->m_vecMoveSpeed.x) < 0.05f &&
 						   Abs(A->m_vecMoveSpeed.y) < 0.05f)
 							imp *= 0.1f;
 
-						float turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
-						float moveSpeedDiff = A->m_vecMoveSpeed.MagnitudeSqr();
+						Real turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
+						Real moveSpeedDiff = A->m_vecMoveSpeed.MagnitudeSqr();
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, imp, Max(turnSpeedDiff, moveSpeedDiff));
 					}
@@ -1582,18 +1583,18 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(impulseA > A->m_fDamageImpulse)
 							A->SetDamagedPieceRecord(aColPoints[i].pieceA, impulseA, B, aColPoints[i].normal);
 
-						float imp = impulseA;
+						Real imp = impulseA;
 						if(A->IsVehicle() && A->GetUp().z < -0.6f &&
 						   Abs(A->m_vecMoveSpeed.x) < 0.05f &&
 						   Abs(A->m_vecMoveSpeed.y) < 0.05f)
 							imp *= 0.1f;
 
-						float turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
-						float moveSpeedDiff = A->m_vecMoveSpeed.MagnitudeSqr();
+						Real turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
+						Real moveSpeedDiff = A->m_vecMoveSpeed.MagnitudeSqr();
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, imp, Max(turnSpeedDiff, moveSpeedDiff));
 
-						float adhesion = CSurfaceTable::GetAdhesiveLimit(aColPoints[i]) / numCollisions;
+						Real adhesion = CSurfaceTable::GetAdhesiveLimit(aColPoints[i]) / numCollisions;
 
 						if(A->GetModelIndex() == MI_RCBANDIT)
 							adhesion *= 0.2f;
@@ -1609,7 +1610,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 							else if(A->GetUp().z > 0.3f)
 								adhesion = 0.0f;
 							else
-								adhesion *= Min(5.0f, 0.03f*impulseA + 1.0f);
+								adhesion *= Min(5.0f, 0.03f*MASS_UNIT_KG*impulseA + 1.0f);	// 0.03 per kg
 						}
 
 						if(A->ApplyFriction(adhesion, aColPoints[i]))
@@ -1639,8 +1640,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				if(numCollisions <= 0)
 					continue;
 
-				float maxImpulseA = 0.0f;
-				float maxImpulseB = 0.0f;
+				Real maxImpulseA = 0.0f;
+				Real maxImpulseB = 0.0f;
 				if(A->bHasContacted && B->bHasContacted){
 					for(i = 0; i < numCollisions; i++){
 						if(!A->ApplyCollision(B, aColPoints[i], impulseA, impulseB))
@@ -1655,8 +1656,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(impulseB > B->m_fDamageImpulse)
 							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-						float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-						float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+						Real turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
+						Real moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 					}
@@ -1680,8 +1681,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(impulseB > B->m_fDamageImpulse)
 							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-						float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-						float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+						Real turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
+						Real moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 
@@ -1716,8 +1717,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(impulseB > B->m_fDamageImpulse)
 							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-						float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-						float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+						Real turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
+						Real moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 
@@ -1746,8 +1747,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(impulseB > B->m_fDamageImpulse)
 							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-						float turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-						float moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+						Real turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
+						Real moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 
@@ -1759,7 +1760,7 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 				}
 
 				if(B->IsPed() && A->IsVehicle() &&
-				   (!Bped->IsPlayer() || B->bHasHitWall && A->m_vecMoveSpeed.MagnitudeSqr() > SQR(0.05f)))
+				   (!Bped->IsPlayer() || B->bHasHitWall && A->m_vecMoveSpeed.MagnitudeSqr() > SqrWide(0.05f)))
 					Bped->KillPedWithCar((CVehicle*)A, maxImpulseB);
 				else if(B->GetModelIndex() == MI_TRAIN && A->IsPed() &&
 				  (!Aped->IsPlayer() || A->bHasHitWall))
@@ -1854,7 +1855,7 @@ CPhysical::ProcessShift(void)
 }
 
 // x is the number of units (m) we would like to step
-#define NUMSTEPS(x) Ceil(Sqrt(distSq) * (1.0f/(x)))
+#define NUMSTEPS(x) ((int)Ceil(Sqrt(distSq) * (1.0f/(x))))
 
 void
 CPhysical::ProcessCollision(void)
@@ -1887,15 +1888,15 @@ CPhysical::ProcessCollision(void)
 
 	// Save current state
 	CMatrix savedMatrix(GetMatrix());
-	float savedTimeStep = CTimer::GetTimeStep();
+	Real savedTimeStep = CTimer::GetTimeStep();
 
 	int8 n = 1;	// The number of steps we divide the time step into
-	float step = 0.0f;	// divided time step
-	float distSq = m_vecMoveSpeed.MagnitudeSqr() * sq(CTimer::GetTimeStep());
+	Real step = 0.0f;	// divided time step
+	Wide distSq = m_vecMoveSpeed.MagnitudeSqr() * sq(CTimer::GetTimeStep());
 
 	if(IsPed() && (distSq >= sq(0.2f) || ped->IsPlayer())){
 		if(ped->IsPlayer())
-			n = Max(NUMSTEPS(0.2f), 2.0f);
+			n = Max(NUMSTEPS(0.2f), 2);
 		else
 			n = NUMSTEPS(0.3f);
 		step = savedTimeStep / n;

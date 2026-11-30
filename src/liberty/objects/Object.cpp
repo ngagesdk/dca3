@@ -116,7 +116,7 @@ CObject::ProcessControl(void)
 		SetIsStatic(false);
 		ApplyMoveForce(impulse);
 		ApplyTurnForce(impulse, point);
-		float fTimeStep = Pow(0.97f, CTimer::GetTimeStep());
+		Real fTimeStep = Pow(0.97f, CTimer::GetTimeStep());
 		m_vecMoveSpeed *= fTimeStep;
 		m_vecTurnSpeed *= fTimeStep;
 	}
@@ -176,7 +176,7 @@ CObject::RemoveLighting(bool reset)
 }
 
 void 
-CObject::ObjectDamage(float amount) 
+CObject::ObjectDamage(Real amount) 
 {
 	if (!m_nCollisionDamageEffect || !bUsesCollision)
 		return;
@@ -184,7 +184,7 @@ CObject::ObjectDamage(float amount)
 	bool bBodyCastDamageEffect = false;
 	if (GetModelIndex() == MI_BODYCAST) {
 		if (amount > 50.0f)
-			nBodyCastHealth = (int16)(nBodyCastHealth - 0.5f * amount);
+			nBodyCastHealth = (int16)(int32)(Real(nBodyCastHealth) - 0.5f * amount);
 		if (nBodyCastHealth < 0)
 			nBodyCastHealth = 0;
 		if (nBodyCastHealth < 200)
@@ -193,7 +193,7 @@ CObject::ObjectDamage(float amount)
 	}
 	if ((amount * m_fCollisionDamageMultiplier > 150.0f || bBodyCastDamageEffect) && m_nCollisionDamageEffect) {
 		const CVector& vecPos = GetMatrix().GetPosition();
-		const float fDirectionZ = 0.0002f * amount;
+		const Real fDirectionZ = 0.0002f * amount;
 		switch (m_nCollisionDamageEffect)
 		{
 		case DAMAGE_EFFECT_CHANGE_MODEL: 
@@ -236,9 +236,9 @@ CObject::ObjectDamage(float amount)
 					CGeneral::GetRandomNumberInRange(0.1f, 0.25f) + fDirectionZ);
 				++nFrameGen;
 				int32 currentFrame = nFrameGen & 3;
-				float fRandom = CGeneral::GetRandomNumberInRange(0.01f, 1.0f);
-				RwRGBA randomColor = { uint8(color.red * fRandom), uint8(color.green * fRandom) , color.blue, color.alpha };
-				float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
+				Real fRandom = CGeneral::GetRandomNumberInRange(0.01f, 1.0f);
+				RwRGBA randomColor = { uint8((int32)(color.red * fRandom)), uint8((int32)(color.green * fRandom)) , color.blue, color.alpha };
+				Real fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
 				int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
 				CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, randomColor, nRotationSpeed, 0, currentFrame, 0);
 			}
@@ -259,9 +259,9 @@ CObject::ObjectDamage(float amount)
 					CGeneral::GetRandomNumberInRange(0.1f, 0.25f) + fDirectionZ);
 				++nFrameGen;
 				int32 currentFrame = nFrameGen & 3;
-				float fRandom = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
-				RwRGBA randomColor = { uint8(color.red * fRandom), uint8(color.green * fRandom), uint8(color.blue * fRandom), color.alpha };
-				float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
+				Real fRandom = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
+				RwRGBA randomColor = { uint8((int32)(color.red * fRandom)), uint8((int32)(color.green * fRandom)), uint8((int32)(color.blue * fRandom)), color.alpha };
+				Real fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
 				int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
 				CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, randomColor, nRotationSpeed, 0, currentFrame, 0);
 			}
@@ -286,7 +286,7 @@ CObject::ObjectDamage(float amount)
 				RwRGBA color = color2;
 				if (nFrameGen & 1)
 					color = color1;
-				float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
+				Real fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
 				int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
 				CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, color, nRotationSpeed, 0, currentFrame, 0);
 			}
@@ -311,7 +311,7 @@ CObject::ObjectDamage(float amount)
 				RwRGBA color = color2;
 				if (nFrameGen & 1)
 					color = color1;
-				float fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
+				Real fSize = CGeneral::GetRandomNumberInRange(0.02f, 0.20f);
 				int32 nRotationSpeed = CGeneral::GetRandomNumberInRange(-40, 40);
 				CParticle::AddParticle(PARTICLE_CAR_DEBRIS, vecPos, vecDir, nil, fSize, color, nRotationSpeed, 0, currentFrame, 0);
 			}
@@ -406,12 +406,12 @@ CObject::DeleteAllTempObjects()
 }
 
 void 
-CObject::DeleteAllTempObjectsInArea(CVector point, float fRadius) 
+CObject::DeleteAllTempObjectsInArea(CVector point, Real fRadius) 
 {
 	CObjectPool *objectPool = CPools::GetObjectPool();
 	for (int32 i = 0; i < objectPool->GetSize(); i++) {
 		CObject *pObject = objectPool->GetSlot(i);
-		if (pObject && pObject->ObjectCreatedBy == TEMP_OBJECT && (point - pObject->GetPosition()).MagnitudeSqr() < SQR(fRadius)) {
+		if (pObject && pObject->ObjectCreatedBy == TEMP_OBJECT && (point - pObject->GetPosition()).MagnitudeSqr() < SqrWide(fRadius)) {
 			CWorld::Remove(pObject);
 			delete pObject;
 		}

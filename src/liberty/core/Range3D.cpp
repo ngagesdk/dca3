@@ -11,20 +11,20 @@ CRange3D::IsInRange(CVector vec)
 }
 
 void
-CRange3D::DebugShowRange(float, int)
+CRange3D::DebugShowRange(Real, int)
 {
 }
 
 CVector
 CRange3D::GetRandomPointInRange()
 {
-	int distX = Abs(max.x - min.x);
-	int distY = Abs(max.y - min.y);
-	int distZ = Abs(max.z - min.z);
+	int distX = (int)Abs(max.x - min.x);
+	int distY = (int)Abs(max.y - min.y);
+	int distZ = (int)Abs(max.z - min.z);
 
-	float outX = CGeneral::GetRandomNumber() % distX + min.x;
-	float outY = CGeneral::GetRandomNumber() % distY + min.y;
-	float outZ = CGeneral::GetRandomNumber() % distZ + min.z;
+	Real outX = CGeneral::GetRandomNumber() % distX + min.x;
+	Real outY = CGeneral::GetRandomNumber() % distY + min.y;
+	Real outZ = CGeneral::GetRandomNumber() % distZ + min.z;
 
 	return CVector(outX, outY, outZ);
 }

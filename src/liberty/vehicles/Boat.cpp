@@ -23,14 +23,14 @@
 
 #define INVALID_ORIENTATION (-9999.99f)
 
-float MAX_WAKE_LENGTH = 50.0f;
-float MIN_WAKE_INTERVAL = 1.0f;
-float WAKE_LIFETIME = 400.0f;
+Real MAX_WAKE_LENGTH = 50.0f;
+Real MIN_WAKE_INTERVAL = 1.0f;
+Real WAKE_LIFETIME = 400.0f;
 
-float fShapeLength = 0.4f;
-float fShapeTime = 0.05f;
-float fRangeMult = 0.75f;
-float fTimeMult = 1.0f/WAKE_LIFETIME;
+Real fShapeLength = 0.4f;
+Real fShapeTime = 0.05f;
+Real fRangeMult = 0.75f;
+Real fTimeMult = 1.0f/WAKE_LIFETIME;
 
 CBoat *CBoat::apFrameWakeGeneratingBoats[4];
 
@@ -58,7 +58,7 @@ CBoat::CBoat(int mi, uint8 owner) : CVehicle(owner)
 	m_fMass = pHandling->fMass;
 	m_fTurnMass = pHandling->fTurnMass / 2.0f;
 	m_vecCentreOfMass = pHandling->CentreOfMass;
-	m_fAirResistance = pHandling->Dimension.x * pHandling->Dimension.z / m_fMass;
+	m_fAirResistance = pHandling->Dimension.x * pHandling->Dimension.z / m_fMass / MASS_UNIT_KG;	// per kg
 	m_fElasticity = 0.1f;
 	m_fBuoyancy = pHandling->fBuoyancy;
 	m_fSteerAngle = 0.0f;
@@ -120,9 +120,9 @@ CBoat::ProcessControl(void)
 
 	int r, g, b;
 	RwRGBA splashColor, jetColor;
-	r = 114.75f*(CTimeCycle::GetAmbientRed() + 0.5f*CTimeCycle::GetDirectionalRed());
-	g = 114.75f*(CTimeCycle::GetAmbientGreen() + 0.5f*CTimeCycle::GetDirectionalGreen());
-	b = 114.75f*(CTimeCycle::GetAmbientBlue() + 0.5f*CTimeCycle::GetDirectionalBlue());
+	r = (int32)(114.75f*(CTimeCycle::GetAmbientRed() + 0.5f*CTimeCycle::GetDirectionalRed()));
+	g = (int32)(114.75f*(CTimeCycle::GetAmbientGreen() + 0.5f*CTimeCycle::GetDirectionalGreen()));
+	b = (int32)(114.75f*(CTimeCycle::GetAmbientBlue() + 0.5f*CTimeCycle::GetDirectionalBlue()));
 	r = Clamp(r, 0, 255);
 	g = Clamp(g, 0, 255);
 	b = Clamp(b, 0, 255);
@@ -131,9 +131,9 @@ CBoat::ProcessControl(void)
 	splashColor.blue = b;
 	splashColor.alpha = CGeneral::GetRandomNumberInRange(128, 150);
 
-	r = 242.25f*(CTimeCycle::GetAmbientRed() + 0.5f*CTimeCycle::GetDirectionalRed());
-	g = 242.25f*(CTimeCycle::GetAmbientGreen() + 0.5f*CTimeCycle::GetDirectionalGreen());
-	b = 242.25f*(CTimeCycle::GetAmbientBlue() + 0.5f*CTimeCycle::GetDirectionalBlue());
+	r = (int32)(242.25f*(CTimeCycle::GetAmbientRed() + 0.5f*CTimeCycle::GetDirectionalRed()));
+	g = (int32)(242.25f*(CTimeCycle::GetAmbientGreen() + 0.5f*CTimeCycle::GetDirectionalGreen()));
+	b = (int32)(242.25f*(CTimeCycle::GetAmbientBlue() + 0.5f*CTimeCycle::GetDirectionalBlue()));
 	r = Clamp(r, 0, 255);
 	g = Clamp(g, 0, 255);
 	b = Clamp(b, 0, 255);
@@ -185,13 +185,13 @@ CBoat::ProcessControl(void)
 	default: break;
 	}
 
-	float collisionDamage = pHandling->fCollisionDamageMultiplier * m_fDamageImpulse;
+	Real collisionDamage = pHandling->fCollisionDamageMultiplier * m_fDamageImpulse;
 #ifdef FIX_BUGS
 	if (collisionDamage > 25.0f && GetStatus() != STATUS_WRECKED && m_fHealth >= 150.0f && !bCollisionProof) {
 #else
 	if(collisionDamage > 25.0f && GetStatus() != STATUS_WRECKED && m_fHealth >= 150.0f){
 #endif
-		float prevHealth = m_fHealth;
+		Real prevHealth = m_fHealth;
 		if(this == FindPlayerVehicle()){
 			if(bTakeLessDamage)
 				m_fHealth -= (collisionDamage-25.0f)/6.0f;
@@ -216,7 +216,7 @@ CBoat::ProcessControl(void)
 	if(m_fHealth <= 600.0f && GetStatus() != STATUS_WRECKED &&
 	   Abs(GetPosition().x - TheCamera.GetPosition().x) < 200.0f &&
 	   Abs(GetPosition().y - TheCamera.GetPosition().y) < 200.0f){
-		float speedSq = m_vecMoveSpeed.MagnitudeSqr();
+		Real speedSq = m_vecMoveSpeed.MagnitudeSqr();
 		CVector smokeDir = 0.8f*m_vecMoveSpeed;
 		CVector smokePos;
 		switch(GetModelIndex()){
@@ -281,7 +281,7 @@ CBoat::ProcessControl(void)
 			ApplyTurnForce(buoyanceImpulse, buoyancePoint);
 
 		if(!onLand && bBoatInWater && GetUp().z > 0.0f){
-			float impulse;
+			Real impulse;
 			if(m_fGasPedal > 0.05f)
 				impulse = m_vecMoveSpeed.MagnitudeSqr()*pHandling->fSuspensionForceLevel*buoyanceImpulse.z*CTimer::GetTimeStep()*0.5f*m_fGasPedal;
 			else
@@ -296,7 +296,7 @@ CBoat::ProcessControl(void)
 			if(bBoatInWater)
 				AddWakePoint(GetPosition());
 
-			float steerFactor = 1.0f - DotProduct(m_vecMoveSpeed, GetForward());
+			Real steerFactor = 1.0f - DotProduct(m_vecMoveSpeed, GetForward());
 			if (GetModelIndex() == MI_GHOST)
 				steerFactor = 1.0f - DotProduct(m_vecMoveSpeed, GetForward())*0.3f;
 			if(steerFactor < 0.0f) steerFactor = 0.0f;
@@ -305,12 +305,12 @@ CBoat::ProcessControl(void)
 			propeller = Multiply3x3(GetMatrix(), propeller);
 			CVector propellerWorld = GetPosition() + propeller;
 
-			float steerSin = Sin(-m_fSteerAngle * steerFactor);
-			float steerCos = Cos(-m_fSteerAngle * steerFactor);
-			float waterLevel;
+			Real steerSin = Sin(-m_fSteerAngle * steerFactor);
+			Real steerCos = Cos(-m_fSteerAngle * steerFactor);
+			Real waterLevel;
 			CWaterLevel::GetWaterLevel(propellerWorld, &waterLevel, true);
 			if(propellerWorld.z-0.5f < waterLevel){
-				float propellerDepth = waterLevel - (propellerWorld.z - 0.5f);
+				Real propellerDepth = waterLevel - (propellerWorld.z - 0.5f);
 				if(propellerDepth > 1.0f)
 					propellerDepth = 1.0f;
 				else
@@ -319,7 +319,7 @@ CBoat::ProcessControl(void)
 
 				if(Abs(m_fGasPedal) > 0.05f){
 					CVector forceDir = Multiply3x3(GetMatrix(), CVector(-steerSin, steerCos, -Abs(m_fSteerAngle)));
-					CVector force = propellerDepth * m_fGasPedal * 40.0f * pHandling->Transmission.fEngineAcceleration * pHandling->fMass * forceDir;
+					CVector force = propellerDepth * m_fGasPedal * 40.0f * pHandling->Transmission.fEngineAcceleration / ENGINE_ACCEL_SCALE * pHandling->fMass * forceDir;
 					if(force.z > 0.2f)
 						force.z = SQR(1.2f - force.z) + 0.2f;
 					if(onLand){
@@ -333,7 +333,7 @@ CBoat::ProcessControl(void)
 					}else{
 						ApplyMoveForce(force * CTimer::GetTimeStep());
 						ApplyTurnForce(force * CTimer::GetTimeStep(), propeller - pHandling->fTractionBias*GetUp());
-						float rightForce = DotProduct(GetRight(), force);
+						Real rightForce = DotProduct(GetRight(), force);
 						ApplyTurnForce(-rightForce*GetRight() * CTimer::GetTimeStep(), GetUp());
 					}
 
@@ -397,11 +397,11 @@ CBoat::ProcessControl(void)
 						}
 					}
 				}else if(!onLand){
-					float force = 50.0f*DotProduct(m_vecMoveSpeed, GetForward());
+					Real force = 50.0f*DotProduct(m_vecMoveSpeed, GetForward());
 					force = Min(force, 10.0f);
 					CVector propellerForce = propellerDepth * Multiply3x3(GetMatrix(), force*CVector(-steerSin, 0.0f, 0.0f));
-					ApplyMoveForce(propellerForce * CTimer::GetTimeStep()*0.5f);
-					ApplyTurnForce(propellerForce * CTimer::GetTimeStep()*0.5f, propeller);
+					ApplyMoveForce(MassFromKg(propellerForce * CTimer::GetTimeStep()*0.5f));	// literal (kg) force
+					ApplyTurnForce(MassFromKg(propellerForce * CTimer::GetTimeStep()*0.5f), propeller);
 				}
 			}else
 				bPropellerInWater = false;
@@ -417,31 +417,31 @@ CBoat::ProcessControl(void)
 			ApplyWaterResistance();
 
 		// No idea what exactly is going on here besides drag in YZ
-		float fx = Pow(m_vecTurnRes.x, CTimer::GetTimeStep());
-		float fy = Pow(m_vecTurnRes.y, CTimer::GetTimeStep());
-		float fz = Pow(m_vecTurnRes.z, CTimer::GetTimeStep());
+		Real fx = Pow(m_vecTurnRes.x, CTimer::GetTimeStep());
+		Real fy = Pow(m_vecTurnRes.y, CTimer::GetTimeStep());
+		Real fz = Pow(m_vecTurnRes.z, CTimer::GetTimeStep());
 		m_vecTurnSpeed = Multiply3x3(m_vecTurnSpeed, GetMatrix());	// invert - to local space
 		// TODO: figure this out
-		float magic = 1.0f/(1000.0f * SQR(m_vecTurnSpeed.x) + 1.0f) * fx;
+		Real magic = 1.0f/((1000.0f * m_vecTurnSpeed.x) * m_vecTurnSpeed.x + 1.0f) * fx;
 		m_vecTurnSpeed.y *= fy;
 		m_vecTurnSpeed.z *= fz;
-		float forceUp = (magic - 1.0f) * m_vecTurnSpeed.x * m_fTurnMass;
+		Real forceUp = (magic - 1.0f) * m_vecTurnSpeed.x * m_fTurnMass;
 		m_vecTurnSpeed = Multiply3x3(GetMatrix(), m_vecTurnSpeed);	// back to world
 		CVector com = Multiply3x3(GetMatrix(), m_vecCentreOfMass);
 		ApplyTurnForce(CVector(0.0f, 0.0f, forceUp), com + GetForward());
 
-		m_nDeltaVolumeUnderWater = (m_fVolumeUnderWater-m_fPrevVolumeUnderWater)*10000;
+		m_nDeltaVolumeUnderWater = (int16)RealMulToInt(m_fVolumeUnderWater-m_fPrevVolumeUnderWater, 10000);
 
 		// Falling into water
 		if(!onLand && bBoatInWater && GetUp().z > 0.0f && m_nDeltaVolumeUnderWater > 200){
 			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_SPLASH, m_nDeltaVolumeUnderWater);
 
-			float speedUp = m_vecMoveSpeed.MagnitudeSqr() * m_nDeltaVolumeUnderWater * 0.0004f;
+			Real speedUp = m_vecMoveSpeed.MagnitudeSqr() * Real(m_nDeltaVolumeUnderWater) / Real(2500);
 			if(speedUp + m_vecMoveSpeed.z > pHandling->fBrakeDeceleration)
 				speedUp = pHandling->fBrakeDeceleration - m_vecMoveSpeed.z;
 			if(speedUp < 0.0f) speedUp = 0.0f;
-			float speedFwd = DotProduct(m_vecMoveSpeed, GetForward());
-			speedFwd *= -m_nDeltaVolumeUnderWater * 0.01f * pHandling->fTractionLoss;
+			Real speedFwd = DotProduct(m_vecMoveSpeed, GetForward());
+			speedFwd *= -(Real(m_nDeltaVolumeUnderWater) / 100) * pHandling->fTractionLoss;
 			CVector speed = speedFwd*GetForward() + CVector(0.0f, 0.0f, speedUp);
 			CVector splashImpulse = speed * m_fMass;
 			ApplyMoveForce(splashImpulse);
@@ -455,10 +455,10 @@ CBoat::ProcessControl(void)
 		if(m_nDeltaVolumeUnderWater > 120)
 #endif
 		{
-			float speed = m_vecMoveSpeed.Magnitude();
-			float splash1Size = speed;
-			float splash2Size = float(m_nDeltaVolumeUnderWater) * 0.005f * 0.2f;
-			float front = 0.9f * GetColModel()->boundingBox.max.y;
+			Real speed = m_vecMoveSpeed.Magnitude();
+			Real splash1Size = speed;
+			Real splash2Size = Real(m_nDeltaVolumeUnderWater) * 0.005f * 0.2f;
+			Real front = 0.9f * GetColModel()->boundingBox.max.y;
 			if(splash1Size > 0.75f) splash1Size = 0.75f;
 
 			CVector dir, pos;
@@ -541,20 +541,20 @@ CBoat::ProcessControlInputs(uint8 pad)
 	if(m_nPadID > 3)
 		m_nPadID = 3;
 
-	m_fBrake += (CPad::GetPad(pad)->GetBrake()/255.0f - m_fBrake)*0.1f;
+	m_fBrake += (Real(CPad::GetPad(pad)->GetBrake())/255 - m_fBrake)*0.1f;
 	m_fBrake = Clamp(m_fBrake, 0.0f, 1.0f);
 
 	if(m_fBrake < 0.05f){
 		m_fBrake = 0.0f;
-		m_fAccelerate += (CPad::GetPad(pad)->GetAccelerate()/255.0f - m_fAccelerate)*0.1f;
+		m_fAccelerate += (Real(CPad::GetPad(pad)->GetAccelerate())/255 - m_fAccelerate)*0.1f;
 		m_fAccelerate = Clamp(m_fAccelerate, 0.0f, 1.0f);
 	}else
 		m_fAccelerate = -m_fBrake*0.2f;
 
-	m_fSteeringLeftRight += (-CPad::GetPad(pad)->GetSteeringLeftRight()/128.0f - m_fSteeringLeftRight)*0.2f;
+	m_fSteeringLeftRight += (-Real(CPad::GetPad(pad)->GetSteeringLeftRight())/128 - m_fSteeringLeftRight)*0.2f;
 	m_fSteeringLeftRight = Clamp(m_fSteeringLeftRight, -1.0f, 1.0f);
 
-	float steeringSq = m_fSteeringLeftRight < 0.0f ? -SQR(m_fSteeringLeftRight) : SQR(m_fSteeringLeftRight);
+	Real steeringSq = m_fSteeringLeftRight < 0.0f ? -SQR(m_fSteeringLeftRight) : SQR(m_fSteeringLeftRight);
 	m_fSteerAngle = pHandling->fSteeringLock * DEGTORAD(steeringSq);
 	m_fGasPedal = m_fAccelerate;
 }
@@ -562,20 +562,20 @@ CBoat::ProcessControlInputs(uint8 pad)
 void
 CBoat::ApplyWaterResistance(void)
 {
-	float fwdSpeed = DotProduct(GetMoveSpeed(), GetForward());
+	Real fwdSpeed = DotProduct(GetMoveSpeed(), GetForward());
 	// TODO: figure out how this works
-	float resistance = 0.001f * SQR(m_fVolumeUnderWater) * m_fMass;
-	float magic = (SQR(fwdSpeed) + 0.05f) * resistance + 1.0f;
+	Real resistance = m_fVolumeUnderWater * (MassToKg(m_fMass) / 1000) * m_fVolumeUnderWater;	// kg-based in the original
+	Real magic = (SQR(fwdSpeed) + 0.05f) * resistance + 1.0f;
 	magic = Abs(magic);
-	float fx = Pow(m_vecMoveRes.x/magic, 0.5f*CTimer::GetTimeStep());
-	float fy = Pow(m_vecMoveRes.y/magic, 0.5f*CTimer::GetTimeStep());
-	float fz = Pow(m_vecMoveRes.z/magic, 0.5f*CTimer::GetTimeStep());
+	Real fx = Pow(m_vecMoveRes.x/magic, 0.5f*CTimer::GetTimeStep());
+	Real fy = Pow(m_vecMoveRes.y/magic, 0.5f*CTimer::GetTimeStep());
+	Real fz = Pow(m_vecMoveRes.z/magic, 0.5f*CTimer::GetTimeStep());
 
 	m_vecMoveSpeed = Multiply3x3(m_vecMoveSpeed, GetMatrix());	// invert - to local space
 	m_vecMoveSpeed.x *= fx;
 	m_vecMoveSpeed.y *= fy;
 	m_vecMoveSpeed.z *= fz;
-	float force = (fy - 1.0f) * m_vecMoveSpeed.y * m_fMass;
+	Real force = (fy - 1.0f) * m_vecMoveSpeed.y * m_fMass;
 	m_vecMoveSpeed = Multiply3x3(GetMatrix(), m_vecMoveSpeed);	// back to world
 
 	ApplyTurnForce(force*GetForward(), -GetUp());
@@ -660,8 +660,8 @@ CBoat::BlowUpCar(CEntity *culprit)
 	obj->AttachToRwObject((RwObject*)atomic);
 
 	// init object
-	obj->m_fMass = 10.0f;
-	obj->m_fTurnMass = 25.0f;
+	obj->m_fMass = KG(10.0f);
+	obj->m_fTurnMass = KG(25.0f);
 	obj->m_fAirResistance = 0.99f;
 	obj->m_fElasticity = 0.1f;
 	obj->m_fBuoyancy = obj->m_fMass*GRAVITY/0.75f;
@@ -805,7 +805,7 @@ CBoat::Teleport(CVector v)
 }
 
 bool
-CBoat::IsSectorAffectedByWake(CVector2D sector, float fSize, CBoat **apBoats)
+CBoat::IsSectorAffectedByWake(CVector2D sector, Real fSize, CBoat **apBoats)
 {
 	uint8 numVerts = 0;
 	
@@ -820,7 +820,7 @@ CBoat::IsSectorAffectedByWake(CVector2D sector, float fSize, CBoat **apBoats)
 		
 		for ( int j = 0; j < pBoat->m_nNumWakePoints; j++ )
 		{
-			 float fDist = (WAKE_LIFETIME - pBoat->m_afWakePointLifeTime[j]) * fShapeTime + float(j) * fShapeLength + fSize;
+			 Real fDist = (WAKE_LIFETIME - pBoat->m_afWakePointLifeTime[j]) * fShapeTime + Real(j) * fShapeLength + fSize;
 			 
 			 if ( Abs(pBoat->m_avec2dWakePoints[j].x - sector.x) < fDist
 				&& Abs(pBoat->m_avec2dWakePoints[i].y - sector.y) < fDist )
@@ -835,16 +835,16 @@ CBoat::IsSectorAffectedByWake(CVector2D sector, float fSize, CBoat **apBoats)
 	return numVerts != 0;
 }
 
-float
+Real
 CBoat::IsVertexAffectedByWake(CVector vecVertex, CBoat *pBoat)
 {
 	for ( int i = 0; i < pBoat->m_nNumWakePoints; i++ )
 	{
-		float fMaxDist = (WAKE_LIFETIME - pBoat->m_afWakePointLifeTime[i]) * fShapeTime + float(i) * fShapeLength;
+		Real fMaxDist = (WAKE_LIFETIME - pBoat->m_afWakePointLifeTime[i]) * fShapeTime + Real(i) * fShapeLength;
 		
 		CVector2D vecDist = pBoat->m_avec2dWakePoints[i] - CVector2D(vecVertex);
 		
-		float fDist = vecDist.MagnitudeSqr();
+		Wide fDist = vecDist.MagnitudeSqr();
 		
 		if ( fDist < SQR(fMaxDist) )
 			return 1.0f - Min(fRangeMult * Sqrt(fDist / SQR(fMaxDist)) + (WAKE_LIFETIME - pBoat->m_afWakePointLifeTime[i]) * fTimeMult, 1.0f);
@@ -918,7 +918,7 @@ CBoat::AddWakePoint(CVector point)
 {
 	int i;
 	if(m_afWakePointLifeTime[0] > 0.0f){
-		if((CVector2D(GetPosition()) - m_avec2dWakePoints[0]).MagnitudeSqr() < SQR(1.0f)){
+		if((CVector2D(GetPosition()) - m_avec2dWakePoints[0]).MagnitudeSqr() < SqrWide(1.0f)){
 			for(i = Min(m_nNumWakePoints, ARRAY_SIZE(m_afWakePointLifeTime)-1); i != 0; i--){
 				m_avec2dWakePoints[i] = m_avec2dWakePoints[i-1];
 				m_afWakePointLifeTime[i] = m_afWakePointLifeTime[i-1];

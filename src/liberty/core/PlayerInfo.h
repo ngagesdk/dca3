@@ -45,7 +45,7 @@ public:
 	int32 m_nUpsideDownCounter;
 	int32 field_248;
 	int16 m_nTrafficMultiplier;
-	float m_fRoadDensity;
+	Real m_fRoadDensity;
 	uint32 m_nPreviousTimeRewardedForExplosion;
 	int32 m_nExplosionsSinceLastReward;
 	int32 field_268;
@@ -72,10 +72,10 @@ public:
 	void CancelPlayerEnteringCars(CVehicle*);
 	bool IsRestartingAfterDeath(void);
 	bool IsRestartingAfterArrest(void);
-	void EvaluateCarPosition(CEntity*, CPed*, float, float*, CVehicle**);
+	void EvaluateCarPosition(CEntity*, CPed*, Real, Real*, CVehicle**);
 	void LoadPlayerInfo(uint8 *buf, uint32 size);
 	void SavePlayerInfo(uint8 *buf, uint32* size);
-	void FindClosestCarSectorList(CPtrList&, CPed*, float, float, float, float, float*, CVehicle**);
+	void FindClosestCarSectorList(CPtrList&, CPed*, Real, Real, Real, Real, Real*, CVehicle**);
 
 #ifdef GTA_PC
 	void LoadPlayerSkin();
@@ -92,6 +92,6 @@ CVector FindPlayerCoors(void);
 const CVector &FindPlayerSpeed(void);
 const CVector &FindPlayerCentreOfWorld(int32 player);
 const CVector &FindPlayerCentreOfWorld_NoSniperShift(void);
-float FindPlayerHeading(void);
+Real FindPlayerHeading(void);
 
 VALIDATE_SIZE(CPlayerInfo, 0x13C);

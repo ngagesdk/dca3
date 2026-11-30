@@ -17,21 +17,21 @@
 
 static CTrainNode* pTrackNodes;
 static int16 NumTrackNodes;
-static float StationDist[3] = { 873.0f, 1522.0f, 2481.0f };
-static float TotalLengthOfTrack;
-static float TotalDurationOfTrack;
+static Real StationDist[3] = { 873.0f, 1522.0f, 2481.0f };
+static Real TotalLengthOfTrack;
+static Real TotalDurationOfTrack;
 static CTrainInterpolationLine aLineBits[17];
-static float EngineTrackPosition[2];
-static float EngineTrackSpeed[2];
+static Real EngineTrackPosition[2];
+static Real EngineTrackSpeed[2];
 
 static CTrainNode* pTrackNodes_S;
 static int16 NumTrackNodes_S;
-static float StationDist_S[4] = { 55.0f, 1388.0f, 2337.0f, 3989.0f };
-static float TotalLengthOfTrack_S;
-static float TotalDurationOfTrack_S;
+static Real StationDist_S[4] = { 55.0f, 1388.0f, 2337.0f, 3989.0f };
+static Real TotalLengthOfTrack_S;
+static Real TotalDurationOfTrack_S;
 static CTrainInterpolationLine aLineBits_S[18];
-static float EngineTrackPosition_S[4];
-static float EngineTrackSpeed_S[4];
+static Real EngineTrackPosition_S[4];
+static Real EngineTrackSpeed_S[4];
 
 CVector CTrain::aStationCoors[3];
 CVector CTrain::aStationCoors_S[4];
@@ -49,8 +49,8 @@ CTrain::CTrain(int32 id, uint8 CreatedBy)
 	Doors[0].Init(0.8f, 0.0f, 1, 0);
 	Doors[1].Init(-0.8f, 0.0f, 0, 0);
 
-	m_fMass = 100000000.0f;
-	m_fTurnMass = 100000000.0f;
+	m_fMass = MASS_IMMOVABLE;
+	m_fTurnMass = MASS_IMMOVABLE;
 	m_fAirResistance = 0.9994f;
 	m_fElasticity = 0.05f;
 
@@ -88,9 +88,9 @@ CTrain::ProcessControl(void)
 
 	CTrainNode *trackNodes;
 	int16 numTrackNodes;
-	float totalLengthOfTrack;
-	float *engineTrackPosition;
-	float *engineTrackSpeed;
+	Real totalLengthOfTrack;
+	Real *engineTrackPosition;
+	Real *engineTrackSpeed;
 
 	if(m_nTrackId == TRACK_SUBWAY){
 		trackNodes = pTrackNodes_S;
@@ -106,12 +106,12 @@ CTrain::ProcessControl(void)
 		engineTrackSpeed = EngineTrackSpeed;
 	}
 
-	float trackPositionRear = engineTrackPosition[m_nWagonGroup] - m_fWagonPosition;
+	Real trackPositionRear = engineTrackPosition[m_nWagonGroup] - m_fWagonPosition;
 	if(trackPositionRear < 0.0f)
 		trackPositionRear += totalLengthOfTrack;
 
 	// Advance current node to appropriate position
-	float pos1, pos2;
+	Real pos1, pos2;
 	int nextTrackNode = m_nCurTrackNode + 1;
 	pos1 = trackNodes[m_nCurTrackNode].t;
 	if(nextTrackNode < numTrackNodes)
@@ -131,14 +131,14 @@ CTrain::ProcessControl(void)
 			pos2 = totalLengthOfTrack;
 		}
 	}
-	float dist = trackNodes[nextTrackNode].t - trackNodes[m_nCurTrackNode].t;
+	Real dist = trackNodes[nextTrackNode].t - trackNodes[m_nCurTrackNode].t;
 	if(dist < 0.0f)
 		dist += totalLengthOfTrack;
-	float f = (trackPositionRear - trackNodes[m_nCurTrackNode].t)/dist;
+	Real f = (trackPositionRear - trackNodes[m_nCurTrackNode].t)/dist;
 	CVector posRear = (1.0f - f)*trackNodes[m_nCurTrackNode].p + f*trackNodes[nextTrackNode].p;
 
 	// Now same again for the front
-	float trackPositionFront = trackPositionRear + 20.0f;
+	Real trackPositionFront = trackPositionRear + 20.0f;
 	if(trackPositionFront > totalLengthOfTrack)
 		trackPositionFront -= totalLengthOfTrack;
 	int curTrackNodeFront = m_nCurTrackNode;
@@ -210,7 +210,7 @@ CTrain::ProcessControl(void)
 
 		case TRAIN_DOOR_OPENING:
 			if(CTimer::GetTimeInMilliseconds() < m_nDoorTimer){
-				OpenTrainDoor(1.0f - (m_nDoorTimer - CTimer::GetTimeInMilliseconds())/1000.0f);
+				OpenTrainDoor(1.0f - RealFromRatio(m_nDoorTimer - CTimer::GetTimeInMilliseconds(), 1000));
 			}else{
 				OpenTrainDoor(1.0f);
 				m_nDoorState = TRAIN_DOOR_OPEN;
@@ -227,7 +227,7 @@ CTrain::ProcessControl(void)
 
 		case TRAIN_DOOR_CLOSING:
 			if(CTimer::GetTimeInMilliseconds() < m_nDoorTimer){
-				OpenTrainDoor((m_nDoorTimer - CTimer::GetTimeInMilliseconds())/1000.0f);
+				OpenTrainDoor(RealFromRatio(m_nDoorTimer - CTimer::GetTimeInMilliseconds(), 1000));
 			}else{
 				OpenTrainDoor(0.0f);
 				m_nDoorState = TRAIN_DOOR_CLOSED;
@@ -254,7 +254,7 @@ CTrain::ProcessControl(void)
 			SetModelIndex(MI_TRAIN);
 		}
 	}else{
-		if(FindPlayerCoors().z * GetPosition().z >= 0.0f)
+		if(!SignsDiffer(FindPlayerCoors().z, GetPosition().z))	// was z*z >= 0
 			CStreaming::RequestModel(MI_TRAIN, STREAMFLAGS_DEPENDENCY);
 	}
 
@@ -294,12 +294,12 @@ CTrain::PreRender(void)
 
 	if(m_bIsFirstWagon){
 		CVector lookVector = GetPosition() - TheCamera.GetPosition();
-		float camDist = lookVector.Magnitude();
+		Real camDist = lookVector.Magnitude();
 		if(camDist != 0.0f)
 			lookVector *= 1.0f/camDist;
 		else
 			lookVector = CVector(1.0f, 0.0f, 0.0f);
-		float behindness = DotProduct(lookVector, GetForward());
+		Real behindness = DotProduct(lookVector, GetForward());
 
 		if(behindness < 0.0f){
 			// In front of train
@@ -308,8 +308,8 @@ CTrain::PreRender(void)
 			CVector lightL = lightR;
 			lightL -= GetRight()*2.0f*lightPos.x;
 
-			float intensity = -0.4f*behindness + 0.2f;
-			float size = 1.0f - behindness;
+			Real intensity = -0.4f*behindness + 0.2f;
+			Real size = 1.0f - behindness;
 
 			if(behindness < -0.9f && camDist < 35.0f){
 				// directly in front
@@ -388,7 +388,7 @@ CTrain::AddPassenger(CPed *ped)
 }
 
 void
-CTrain::OpenTrainDoor(float ratio)
+CTrain::OpenTrainDoor(Real ratio)
 {
 	if(m_rwObject == nil)
 		return;
@@ -440,7 +440,7 @@ CTrain::InitTrains(void)
 	CStreaming::LoadAllRequestedModels(false);
 
 	// El-Train wagons
-	float wagonPositions[] = { 0.0f, 20.0f, 40.0f,  0.0f, 20.0f };
+	Real wagonPositions[] = { 0.0f, 20.0f, 40.0f,  0.0f, 20.0f };
 	int8 firstWagon[]  = { 1, 0, 0,  1, 0 };
 	int8 lastWagon[]   = { 0, 0, 1,  0, 1 };
 	int16 wagonGroup[] = { 0, 0, 0,  1, 1 };
@@ -459,7 +459,7 @@ CTrain::InitTrains(void)
 	}
 
 	// Subway wagons
-	float wagonPositions_S[] = { 0.0f, 20.0f,  0.0f, 20.0f,  0.0f, 20.0f,  0.0f, 20.0f };
+	Real wagonPositions_S[] = { 0.0f, 20.0f,  0.0f, 20.0f,  0.0f, 20.0f,  0.0f, 20.0f };
 	int8 firstWagon_S[]  = { 1, 0,  1, 0,  1, 0,  1, 0 };
 	int8 lastWagon_S[]   = { 0, 1,  0, 1,  0, 1,  0, 1 };
 	int16 wagonGroup_S[] = { 0, 0,  1, 1,  2, 2,  3, 3 };
@@ -499,8 +499,8 @@ CTrain::Shutdown(void)
 }
 
 void
-CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int16 *numNodes, int32 numStations, float *stationDists,
-		float *totalLength, float *totalDuration, CTrainInterpolationLine *interpLines, bool rightRail)
+CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int16 *numNodes, int32 numStations, Real *stationDists,
+		Real *totalLength, Real *totalDuration, CTrainInterpolationLine *interpLines, bool rightRail)
 {
 	bool readingFile = false;
 	int bp, lp;
@@ -527,11 +527,11 @@ CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int1
 			bp++;
 			// BUG: game doesn't terminate string
 			gString[lp] = '\0';
-			sscanf(gString, "%f %f %f", &(*nodes)[i].p.x, &(*nodes)[i].p.y, &(*nodes)[i].p.z);
+			ScanReals(gString, "%f %f %f", &(*nodes)[i].p.x, &(*nodes)[i].p.y, &(*nodes)[i].p.z);
 		}
 
 		// Coordinates are of one of the rails, but we want the center
-		float toCenter = rightRail ? 0.9f : -0.9f;
+		Real toCenter = rightRail ? Real(0.9f) : Real(-0.9f);
 		CVector fwd;
 		for(i = 0; i < *numNodes; i++){
 			if(i == *numNodes-1)
@@ -545,11 +545,16 @@ CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int1
 	}
 
 	// Calculate length of segments and track
-	float t = 0.0f;
+	// (summed in a RealAccum: on the N-Gage a track longer than 32,767 units would not fit a Real)
+	RealAccum t = Real(0);
 	for(i = 0; i < *numNodes; i++){
 		(*nodes)[i].t = t;
 		t += ((*nodes)[(i+1) % (*numNodes)].p - (*nodes)[i].p).Magnitude2D();
 	}
+#ifdef GTA_NGAGE
+	if(t > Wide(Real(32000)))
+		debug("CTrain::ReadAndInterpretTrackFile: %s is longer than the Real range\n", filename);
+#endif
 	*totalLength = t;
 
 	// Find correct z values
@@ -567,8 +572,8 @@ CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int1
 
 	// Create animation for stopping at stations
 	// TODO: figure out magic numbers?
-	float position = 0.0f;
-	float time = 0.0f;
+	Real position = 0.0f;
+	Real time = 0.0f;
 	int j = 0;
 	for(i = 0; i < numStations; i++){
 		// Start at full speed
@@ -579,7 +584,7 @@ CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int1
 		interpLines[j].acceleration = 0.0f;
 		j++;
 		// distance to next keyframe
-		float dist = (stationDists[i]-40.0f) - position;
+		Real dist = (stationDists[i]-40.0f) - position;
 		time += dist/15.0f;
 		position += dist;
 
@@ -642,7 +647,7 @@ ProcessTrainAnnouncements(void)
 	for (int i = 0; i < ARRAY_SIZE(StationDist); i++) {
 		for (int j = 0; j < ARRAY_SIZE(EngineTrackPosition); j++) {
 			if (!bTrainArrivalAnnounced[i]) {
-				float preDist = StationDist[i] - 100.0f;
+				Real preDist = StationDist[i] - 100.0f;
 				if (preDist < 0.0f)
 					preDist += TotalLengthOfTrack;
 				if (EngineTrackPosition[j] > preDist && EngineTrackPosition[j] < StationDist[i]) {
@@ -651,7 +656,7 @@ ProcessTrainAnnouncements(void)
 					break;
 				}
 			} else {
-				float postDist = StationDist[i] + 10.0f;
+				Real postDist = StationDist[i] + 10.0f;
 #ifdef FIX_BUGS
 				if (postDist > TotalLengthOfTrack)
 					postDist -= TotalLengthOfTrack;
@@ -674,7 +679,7 @@ CTrain::UpdateTrains(void)
 {
 	int i, j;
 	uint32 time;
-	float t, deltaT;
+	Real t, deltaT;
 
 	if(TheCamera.GetPosition().x > 200.0f && TheCamera.GetPosition().x < 1600.0f &&
 	   TheCamera.GetPosition().y > -1000.0f && TheCamera.GetPosition().y < 500.0f){
@@ -682,7 +687,7 @@ CTrain::UpdateTrains(void)
 
 		time = CTimer::GetTimeInMilliseconds();
 		for(i = 0; i < 2; i++){
-			t = TotalDurationOfTrack * (float)(time & 0x1FFFF)/0x20000;
+			t = RealMulFrac(TotalDurationOfTrack, time & 0x1FFFF, 0x20000);
 			// find current frame
 			for(j = 0; t > aLineBits[j+1].time; j++);
 
@@ -694,11 +699,11 @@ CTrain::UpdateTrains(void)
 				break;
 			case 1:	// moving with constant speed
 				EngineTrackPosition[i] = aLineBits[j].position + aLineBits[j].speed*deltaT;
-				EngineTrackSpeed[i] = (TotalDurationOfTrack*1000.0f/0x20000) * aLineBits[j].speed;
+				EngineTrackSpeed[i] = (TotalDurationOfTrack / 131.072f) * aLineBits[j].speed;
 				break;
 			case 2:	// accelerating/braking
 				EngineTrackPosition[i] = aLineBits[j].position + (aLineBits[j].speed + aLineBits[j].acceleration*deltaT)*deltaT;
-				EngineTrackSpeed[i] = (TotalDurationOfTrack*1000.0f/0x20000)*aLineBits[j].speed + 2.0f*aLineBits[j].acceleration*deltaT;
+				EngineTrackSpeed[i] = (TotalDurationOfTrack / 131.072f)*aLineBits[j].speed + 2.0f*aLineBits[j].acceleration*deltaT;
 				break;
 			}
 
@@ -712,7 +717,7 @@ CTrain::UpdateTrains(void)
 	// Update Subway
 	time = CTimer::GetTimeInMilliseconds();
 	for(i = 0; i < 4; i++){
-		t = TotalDurationOfTrack_S * (float)(time & 0x3FFFF)/0x40000;
+		t = RealMulFrac(TotalDurationOfTrack_S, time & 0x3FFFF, 0x40000);
 		// find current frame
 		for(j = 0; t > aLineBits_S[j+1].time; j++);
 
@@ -724,11 +729,11 @@ CTrain::UpdateTrains(void)
 			break;
 		case 1:	// moving with constant speed
 			EngineTrackPosition_S[i] = aLineBits_S[j].position + aLineBits_S[j].speed*deltaT;
-			EngineTrackSpeed_S[i] = (TotalDurationOfTrack*1000.0f/0x40000) * aLineBits_S[j].speed;
+			EngineTrackSpeed_S[i] = (TotalDurationOfTrack / 262.144f) * aLineBits_S[j].speed;
 			break;
 		case 2:	// accelerating/braking
 			EngineTrackPosition_S[i] = aLineBits_S[j].position + (aLineBits_S[j].speed + aLineBits_S[j].acceleration*deltaT)*deltaT;
-			EngineTrackSpeed_S[i] = (TotalDurationOfTrack*1000.0f/0x40000)*aLineBits_S[j].speed + 2.0f*aLineBits_S[j].acceleration*deltaT;
+			EngineTrackSpeed_S[i] = (TotalDurationOfTrack / 262.144f)*aLineBits_S[j].speed + 2.0f*aLineBits_S[j].acceleration*deltaT;
 			break;
 		}
 

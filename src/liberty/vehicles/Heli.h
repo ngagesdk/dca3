@@ -39,26 +39,26 @@ public:
 	// 0x288
 	RwFrame *m_aHeliNodes[NUM_HELI_NODES];
 	int8 m_heliStatus;
-	float m_fSearchLightX;
-	float m_fSearchLightY;
+	Real m_fSearchLightX;
+	Real m_fSearchLightY;
 	uint32 m_nExplosionTimer;
-	float m_fRotation;
-	float m_fAngularSpeed;
-	float m_fTargetZ;
-	float m_fSearchLightIntensity;
+	Real m_fRotation;
+	Real m_fAngularSpeed;
+	Real m_fTargetZ;
+	Real m_fSearchLightIntensity;
 	int8 m_nHeliId;
 	int8 m_heliType;
 	int8 m_pathState;
-	float m_aSearchLightHistoryX[6];
-	float m_aSearchLightHistoryY[6];
+	Real m_aSearchLightHistoryX[6];
+	Real m_aSearchLightHistoryY[6];
 	uint32 m_nSearchLightTimer;
 	uint32 m_nShootTimer;
 	uint32 m_nLastShotTime;
 	uint32 m_nBulletDamage;
-	float m_fRotorRotation;
-	float m_fHeliDustZ[8];
+	Real m_fRotorRotation;
+	Real m_fHeliDustZ[8];
 	uint32 m_nPoliceShoutTimer;
-	float m_fTargetOffset;
+	Real m_fTargetOffset;
 	bool m_bTestRight;
 
 	static CHeli *pHelis[NUM_HELIS];

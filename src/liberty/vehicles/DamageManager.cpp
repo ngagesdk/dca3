@@ -5,7 +5,7 @@
 #include "DamageManager.h"
 
 
-float G_aComponentDamage[] = { 2.5f, 1.25f, 3.2f, 1.4f, 2.5f, 2.8f, 0.5f };
+Real G_aComponentDamage[] = { 2.5f, 1.25f, 3.2f, 1.4f, 2.5f, 2.8f, 0.5f };
 
 CDamageManager::CDamageManager(void)
 {
@@ -50,7 +50,7 @@ CDamageManager::FuckCarCompletely(void)
 }
 
 bool
-CDamageManager::ApplyDamage(tComponent component, float damage, float unused)
+CDamageManager::ApplyDamage(tComponent component, Real damage, Real unused)
 {
 	tComponentGroup group;
 	uint8 subComp;

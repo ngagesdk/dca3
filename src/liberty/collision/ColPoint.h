@@ -11,11 +11,11 @@ struct alignas(8) CColPoint
 	uint8 pieceA;
 	uint8 surfaceB;
 	uint8 pieceB;
-	float depth;
+	Real depth;
 
 	const CVector &GetNormal() { return normal; }
-	float GetDepth() { return depth; }
-	void Set(float depth, uint8 surfA, uint8 pieceA, uint8 surfB, uint8 pieceB) {
+	Real GetDepth() { return depth; }
+	void Set(Real depth, uint8 surfA, uint8 pieceA, uint8 surfB, uint8 pieceB) {
 		this->depth = depth;
 		this->surfaceA = surfA;
 		this->pieceA = pieceA;

@@ -57,12 +57,12 @@ public:
 	void Save(uint8 *buf, uint32 *size);
 	void SetPhoneMessage_JustOnce(int phoneId, wchar *msg1, wchar *msg2, wchar *msg3, wchar *msg4, wchar *msg5, wchar *msg6);
 	void SetPhoneMessage_Repeatedly(int phoneId, wchar *msg1, wchar *msg2, wchar *msg3, wchar *msg4, wchar *msg5, wchar *msg6);
-	int GrabPhone(float, float);
+	int GrabPhone(Real, Real);
 	void Initialise(void);
 	void Shutdown(void);
 	void Update(void);
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
-	void SwapPhone(float xPos, float yPos, int into);
+	void SwapPhone(Real xPos, Real yPos, int into);
 #endif
 };
 

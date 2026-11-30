@@ -105,8 +105,8 @@ uint32 NextMissionDelay;
 uint32 MissionStartTime;
 uint32 WaitForMissionActivate;
 uint32 WaitForSave;
-float oldTargetX;
-float oldTargetY;
+Real oldTargetX;
+Real oldTargetY;
 int missionRetryScriptIndex;
 bool doingMissionRetry;
 
@@ -337,14 +337,14 @@ void CStuckCarCheck::Process()
 			m_sCars[i].Reset();
 			continue;
 		}
-		float distance = (pv->GetPosition() - m_sCars[i].m_vecPos).Magnitude();
+		Real distance = (pv->GetPosition() - m_sCars[i].m_vecPos).Magnitude();
 		m_sCars[i].m_bStuck = distance < m_sCars[i].m_fRadius;
 		m_sCars[i].m_vecPos = pv->GetPosition();
 		m_sCars[i].m_nLastCheck = timer;
 	}
 }
 
-void CStuckCarCheck::AddCarToCheck(int32 id, float radius, uint32 time)
+void CStuckCarCheck::AddCarToCheck(int32 id, Real radius, uint32 time)
 {
 	CVehicle* pv = CPools::GetVehiclePool()->GetAt(id);
 	if (!pv)
@@ -385,7 +385,7 @@ bool CStuckCarCheck::HasCarBeenStuckForAWhile(int32 id)
 void CRunningScript::CollectParameters(uint32* pIp, int16 total)
 {
 	for (int16 i = 0; i < total; i++){
-		float tmp;
+		Real tmp;
 		uint16 varIndex;
 		switch (CTheScripts::Read1ByteFromScript(pIp))
 		{
@@ -422,7 +422,7 @@ void CRunningScript::CollectParameters(uint32* pIp, int16 total)
 int32 CRunningScript::CollectNextParameterWithoutIncreasingPC(uint32 ip)
 {
 	uint32* pIp = &ip;
-	float tmp;
+	Real tmp;
 	switch (CTheScripts::Read1ByteFromScript(pIp))
 	{
 	case ARGUMENT_INT32:
@@ -641,7 +641,7 @@ void CTheScripts::Process()
 		return;
 	CommandsExecuted = 0;
 	ScriptsUpdated = 0;
-	float timeStep = CTimer::GetTimeStepInMilliseconds();
+	MsTimeF timeStep = CTimer::GetTimeStepInMilliseconds();
 	UpsideDownCars.UpdateTimers();
 	StuckCars.Process();
 	DrawScriptSpheres();
@@ -809,7 +809,7 @@ int8 CRunningScript::ProcessOneCommand()
 
 int8 CRunningScript::ProcessCommands0To99(int32 command)
 {
-	float *fScriptVar1;
+	Real *fScriptVar1;
 	int32 *nScriptVar1;
 	switch (command) {
 	case COMMAND_NOP:
@@ -830,7 +830,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 		return 0;
 	case COMMAND_SHAKE_CAM:
 		CollectParameters(&m_nIp, 1);
-		CamShakeNoPos(&TheCamera, ScriptParams[0] / 1000.0f);
+		CamShakeNoPos(&TheCamera, RealFromRatio(ScriptParams[0], 1000));
 		return 0;
 	case COMMAND_SET_VAR_INT:
 	{
@@ -843,7 +843,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		CollectParameters(&m_nIp, 1);
-		*(float*)ptr = *(float*)&ScriptParams[0];
+		*(Real*)ptr = *(Real*)&ScriptParams[0];
 		return 0;
 	}
 	case COMMAND_SET_LVAR_INT:
@@ -857,7 +857,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		CollectParameters(&m_nIp, 1);
-		*(float*)ptr = *(float*)&ScriptParams[0];
+		*(Real*)ptr = *(Real*)&ScriptParams[0];
 		return 0;
 	}
 	case COMMAND_ADD_VAL_TO_INT_VAR:
@@ -871,7 +871,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		CollectParameters(&m_nIp, 1);
-		*(float*)ptr += *(float*)&ScriptParams[0];
+		*(Real*)ptr += *(Real*)&ScriptParams[0];
 		return 0;
 	}
 	case COMMAND_ADD_VAL_TO_INT_LVAR:
@@ -885,7 +885,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		CollectParameters(&m_nIp, 1);
-		*(float*)ptr += *(float*)&ScriptParams[0];
+		*(Real*)ptr += *(Real*)&ScriptParams[0];
 		return 0;
 	}
 	case COMMAND_SUB_VAL_FROM_INT_VAR:
@@ -899,7 +899,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		CollectParameters(&m_nIp, 1);
-		*(float*)ptr -= *(float*)&ScriptParams[0];
+		*(Real*)ptr -= *(Real*)&ScriptParams[0];
 		return 0;
 	}
 	case COMMAND_SUB_VAL_FROM_INT_LVAR:
@@ -913,7 +913,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		CollectParameters(&m_nIp, 1);
-		*(float*)ptr -= *(float*)&ScriptParams[0];
+		*(Real*)ptr -= *(Real*)&ScriptParams[0];
 		return 0;
 	}
 	case COMMAND_MULT_INT_VAR_BY_VAL:
@@ -927,7 +927,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		CollectParameters(&m_nIp, 1);
-		*(float*)ptr *= *(float*)&ScriptParams[0];
+		*(Real*)ptr *= *(Real*)&ScriptParams[0];
 		return 0;
 	}
 	case COMMAND_MULT_INT_LVAR_BY_VAL:
@@ -941,7 +941,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		CollectParameters(&m_nIp, 1);
-		*(float*)ptr *= *(float*)&ScriptParams[0];
+		*(Real*)ptr *= *(Real*)&ScriptParams[0];
 		return 0;
 	}
 	case COMMAND_DIV_INT_VAR_BY_VAL:
@@ -955,7 +955,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		CollectParameters(&m_nIp, 1);
-		*(float*)ptr /= *(float*)&ScriptParams[0];
+		*(Real*)ptr /= *(Real*)&ScriptParams[0];
 		return 0;
 	}
 	case COMMAND_DIV_INT_LVAR_BY_VAL:
@@ -969,7 +969,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		CollectParameters(&m_nIp, 1);
-		*(float*)ptr /= *(float*)&ScriptParams[0];
+		*(Real*)ptr /= *(Real*)&ScriptParams[0];
 		return 0;
 	}
 	case COMMAND_IS_INT_VAR_GREATER_THAN_NUMBER:
@@ -1032,56 +1032,56 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		CollectParameters(&m_nIp, 1);
-		UpdateCompareFlag(*(float*)ptr > *(float*)&ScriptParams[0]);
+		UpdateCompareFlag(*(Real*)ptr > *(Real*)&ScriptParams[0]);
 		return 0;
 	}
 	case COMMAND_IS_FLOAT_LVAR_GREATER_THAN_NUMBER:
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		CollectParameters(&m_nIp, 1);
-		UpdateCompareFlag(*(float*)ptr > *(float*)&ScriptParams[0]);
+		UpdateCompareFlag(*(Real*)ptr > *(Real*)&ScriptParams[0]);
 		return 0;
 	}
 	case COMMAND_IS_NUMBER_GREATER_THAN_FLOAT_VAR:
 	{
 		CollectParameters(&m_nIp, 1);
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		UpdateCompareFlag(*(float*)&ScriptParams[0] > *(float*)ptr);
+		UpdateCompareFlag(*(Real*)&ScriptParams[0] > *(Real*)ptr);
 		return 0;
 	}
 	case COMMAND_IS_NUMBER_GREATER_THAN_FLOAT_LVAR:
 	{
 		CollectParameters(&m_nIp, 1);
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		UpdateCompareFlag(*(float*)&ScriptParams[0] > *(float*)ptr);
+		UpdateCompareFlag(*(Real*)&ScriptParams[0] > *(Real*)ptr);
 		return 0;
 	}
 	case COMMAND_IS_FLOAT_VAR_GREATER_THAN_FLOAT_VAR:
 	{
 		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		int32* ptr2 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		UpdateCompareFlag(*(float*)ptr1 > *(float*)ptr2);
+		UpdateCompareFlag(*(Real*)ptr1 > *(Real*)ptr2);
 		return 0;
 	}
 	case COMMAND_IS_FLOAT_LVAR_GREATER_THAN_FLOAT_VAR:
 	{
 		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		int32* ptr2 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		UpdateCompareFlag(*(float*)ptr1 > *(float*)ptr2);
+		UpdateCompareFlag(*(Real*)ptr1 > *(Real*)ptr2);
 		return 0;
 	}
 	case COMMAND_IS_FLOAT_VAR_GREATER_THAN_FLOAT_LVAR:
 	{
 		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		int32* ptr2 = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		UpdateCompareFlag(*(float*)ptr1 > *(float*)ptr2);
+		UpdateCompareFlag(*(Real*)ptr1 > *(Real*)ptr2);
 		return 0;
 	}
 	case COMMAND_IS_FLOAT_LVAR_GREATER_THAN_FLOAT_LVAR:
 	{
 		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		int32* ptr2 = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		UpdateCompareFlag(*(float*)ptr1 > *(float*)ptr2);
+		UpdateCompareFlag(*(Real*)ptr1 > *(Real*)ptr2);
 		return 0;
 	}
 	case COMMAND_IS_INT_VAR_GREATER_OR_EQUAL_TO_NUMBER:
@@ -1144,56 +1144,56 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		CollectParameters(&m_nIp, 1);
-		UpdateCompareFlag(*(float*)ptr >= *(float*)&ScriptParams[0]);
+		UpdateCompareFlag(*(Real*)ptr >= *(Real*)&ScriptParams[0]);
 		return 0;
 	}
 	case COMMAND_IS_FLOAT_LVAR_GREATER_OR_EQUAL_TO_NUMBER:
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		CollectParameters(&m_nIp, 1);
-		UpdateCompareFlag(*(float*)ptr >= *(float*)&ScriptParams[0]);
+		UpdateCompareFlag(*(Real*)ptr >= *(Real*)&ScriptParams[0]);
 		return 0;
 	}
 	case COMMAND_IS_NUMBER_GREATER_OR_EQUAL_TO_FLOAT_VAR:
 	{
 		CollectParameters(&m_nIp, 1);
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		UpdateCompareFlag(*(float*)&ScriptParams[0] >= *(float*)ptr);
+		UpdateCompareFlag(*(Real*)&ScriptParams[0] >= *(Real*)ptr);
 		return 0;
 	}
 	case COMMAND_IS_NUMBER_GREATER_OR_EQUAL_TO_FLOAT_LVAR:
 	{
 		CollectParameters(&m_nIp, 1);
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		UpdateCompareFlag(*(float*)&ScriptParams[0] >= *(float*)ptr);
+		UpdateCompareFlag(*(Real*)&ScriptParams[0] >= *(Real*)ptr);
 		return 0;
 	}
 	case COMMAND_IS_FLOAT_VAR_GREATER_OR_EQUAL_TO_FLOAT_VAR:
 	{
 		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		int32* ptr2 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		UpdateCompareFlag(*(float*)ptr1 >= *(float*)ptr2);
+		UpdateCompareFlag(*(Real*)ptr1 >= *(Real*)ptr2);
 		return 0;
 	}
 	case COMMAND_IS_FLOAT_LVAR_GREATER_OR_EQUAL_TO_FLOAT_VAR:
 	{
 		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		int32* ptr2 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		UpdateCompareFlag(*(float*)ptr1 >= *(float*)ptr2);
+		UpdateCompareFlag(*(Real*)ptr1 >= *(Real*)ptr2);
 		return 0;
 	}
 	case COMMAND_IS_FLOAT_VAR_GREATER_OR_EQUAL_TO_FLOAT_LVAR:
 	{
 		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		int32* ptr2 = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		UpdateCompareFlag(*(float*)ptr1 >= *(float*)ptr2);
+		UpdateCompareFlag(*(Real*)ptr1 >= *(Real*)ptr2);
 		return 0;
 	}
 	case COMMAND_IS_FLOAT_LVAR_GREATER_OR_EQUAL_TO_FLOAT_LVAR:
 	{
 		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		int32* ptr2 = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		UpdateCompareFlag(*(float*)ptr1 >= *(float*)ptr2);
+		UpdateCompareFlag(*(Real*)ptr1 >= *(Real*)ptr2);
 		return 0;
 	}
 	case COMMAND_IS_INT_VAR_EQUAL_TO_NUMBER:
@@ -1242,35 +1242,35 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		CollectParameters(&m_nIp, 1);
-		UpdateCompareFlag(*(float*)ptr == *(float*)&ScriptParams[0]);
+		UpdateCompareFlag(*(Real*)ptr == *(Real*)&ScriptParams[0]);
 		return 0;
 	}
 	case COMMAND_IS_FLOAT_LVAR_EQUAL_TO_NUMBER:
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		CollectParameters(&m_nIp, 1);
-		UpdateCompareFlag(*(float*)ptr == *(float*)&ScriptParams[0]);
+		UpdateCompareFlag(*(Real*)ptr == *(Real*)&ScriptParams[0]);
 		return 0;
 	}
 	case COMMAND_IS_FLOAT_VAR_EQUAL_TO_FLOAT_VAR:
 	{
 		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		int32* ptr2 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		UpdateCompareFlag(*(float*)ptr1 == *(float*)ptr2);
+		UpdateCompareFlag(*(Real*)ptr1 == *(Real*)ptr2);
 		return 0;
 	}
 	case COMMAND_IS_FLOAT_VAR_EQUAL_TO_FLOAT_LVAR:
 	{
 		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		int32* ptr2 = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		UpdateCompareFlag(*(float*)ptr1 == *(float*)ptr2);
+		UpdateCompareFlag(*(Real*)ptr1 == *(Real*)ptr2);
 		return 0;
 	}
 	case COMMAND_IS_FLOAT_LVAR_EQUAL_TO_FLOAT_LVAR:
 	{
 		int32* ptr1 = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		int32* ptr2 = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		UpdateCompareFlag(*(float*)ptr1 == *(float*)ptr2);
+		UpdateCompareFlag(*(Real*)ptr1 == *(Real*)ptr2);
 		return 0;
 	}
 	/* Following commands are not implemented, and go to default case
@@ -1317,7 +1317,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 		script_assert(ScriptParams[0] >= 0);
 		CRunningScript* pNew = CTheScripts::StartNewScript(ScriptParams[0]);
 		int8 type = CTheScripts::Read1ByteFromScript(&m_nIp);
-		float tmp;
+		Real tmp;
 		for (int i = 0; type != ARGUMENT_END; type = CTheScripts::Read1ByteFromScript(&m_nIp), i++) {
 			switch (type) {
 			case ARGUMENT_INT32:
@@ -1423,10 +1423,10 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	{
 		CollectParameters(&m_nIp, 6);
 		CPlayerPed* ped = CWorld::Players[ScriptParams[0]].m_pPed;
-		float x1 = *(float*)&ScriptParams[1];
-		float y1 = *(float*)&ScriptParams[2];
-		float x2 = *(float*)&ScriptParams[3];
-		float y2 = *(float*)&ScriptParams[4];
+		Real x1 = *(Real*)&ScriptParams[1];
+		Real y1 = *(Real*)&ScriptParams[2];
+		Real x2 = *(Real*)&ScriptParams[3];
+		Real y2 = *(Real*)&ScriptParams[4];
 		if (!ped->bInVehicle)
 			UpdateCompareFlag(ped->IsWithinArea(x1, y1, x2, y2));
 		else
@@ -1441,12 +1441,12 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 	{
 		CollectParameters(&m_nIp, 8);
 		CPlayerPed* ped = CWorld::Players[ScriptParams[0]].m_pPed;
-		float x1 = *(float*)&ScriptParams[1];
-		float y1 = *(float*)&ScriptParams[2];
-		float z1 = *(float*)&ScriptParams[3];
-		float x2 = *(float*)&ScriptParams[4];
-		float y2 = *(float*)&ScriptParams[5];
-		float z2 = *(float*)&ScriptParams[6];
+		Real x1 = *(Real*)&ScriptParams[1];
+		Real y1 = *(Real*)&ScriptParams[2];
+		Real z1 = *(Real*)&ScriptParams[3];
+		Real x2 = *(Real*)&ScriptParams[4];
+		Real y2 = *(Real*)&ScriptParams[5];
+		Real z2 = *(Real*)&ScriptParams[6];
 		if (ped->bInVehicle)
 			UpdateCompareFlag(ped->m_pMyVehicle->IsWithinArea(x1, y1, z1, x2, y2, z2));
 		else
@@ -1474,20 +1474,20 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 		*nScriptVar1 += *GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	case COMMAND_ADD_FLOAT_VAR_TO_FLOAT_VAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*fScriptVar1 += *(float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*fScriptVar1 += *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		return 0;
 	case COMMAND_ADD_FLOAT_LVAR_TO_FLOAT_VAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*fScriptVar1 += *(float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*fScriptVar1 += *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	case COMMAND_ADD_FLOAT_VAR_TO_FLOAT_LVAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*fScriptVar1 += *(float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*fScriptVar1 += *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		return 0;
 	case COMMAND_ADD_FLOAT_LVAR_TO_FLOAT_LVAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*fScriptVar1 += *(float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*fScriptVar1 += *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	case COMMAND_SUB_INT_VAR_FROM_INT_VAR:
 		nScriptVar1 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
@@ -1498,12 +1498,12 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 		*nScriptVar1 -= *GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	case COMMAND_SUB_FLOAT_VAR_FROM_FLOAT_VAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*fScriptVar1 -= *(float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*fScriptVar1 -= *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		return 0;
 	case COMMAND_SUB_FLOAT_LVAR_FROM_FLOAT_LVAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*fScriptVar1 -= *(float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*fScriptVar1 -= *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	default:
 		script_assert(0);
@@ -1514,7 +1514,7 @@ int8 CRunningScript::ProcessCommands0To99(int32 command)
 
 int8 CRunningScript::ProcessCommands100To199(int32 command)
 {
-	float *fScriptVar1;
+	Real *fScriptVar1;
 	int32 *nScriptVar1;
 	switch (command) {
 	case COMMAND_SUB_INT_LVAR_FROM_INT_VAR:
@@ -1526,12 +1526,12 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		*nScriptVar1 -= *GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		return 0;
 	case COMMAND_SUB_FLOAT_LVAR_FROM_FLOAT_VAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*fScriptVar1 -= *(float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*fScriptVar1 -= *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	case COMMAND_SUB_FLOAT_VAR_FROM_FLOAT_LVAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*fScriptVar1 -= *(float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*fScriptVar1 -= *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		return 0;
 	case COMMAND_MULT_INT_VAR_BY_INT_VAR:
 		nScriptVar1 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
@@ -1550,20 +1550,20 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		*nScriptVar1 *= *GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	case COMMAND_MULT_FLOAT_VAR_BY_FLOAT_VAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*fScriptVar1 *= *(float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*fScriptVar1 *= *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		return 0;
 	case COMMAND_MULT_FLOAT_VAR_BY_FLOAT_LVAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*fScriptVar1 *= *(float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*fScriptVar1 *= *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	case COMMAND_MULT_FLOAT_LVAR_BY_FLOAT_VAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*fScriptVar1 *= *(float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*fScriptVar1 *= *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		return 0;
 	case COMMAND_MULT_FLOAT_LVAR_BY_FLOAT_LVAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*fScriptVar1 *= *(float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*fScriptVar1 *= *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	case COMMAND_DIV_INT_VAR_BY_INT_VAR:
 		nScriptVar1 = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
@@ -1582,96 +1582,96 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		*nScriptVar1 /= *GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	case COMMAND_DIV_FLOAT_VAR_BY_FLOAT_VAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*fScriptVar1 /= *(float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*fScriptVar1 /= *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		return 0;
 	case COMMAND_DIV_FLOAT_VAR_BY_FLOAT_LVAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*fScriptVar1 /= *(float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*fScriptVar1 /= *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	case COMMAND_DIV_FLOAT_LVAR_BY_FLOAT_VAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*fScriptVar1 /= *(float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*fScriptVar1 /= *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		return 0;
 	case COMMAND_DIV_FLOAT_LVAR_BY_FLOAT_LVAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*fScriptVar1 /= *(float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*fScriptVar1 /= *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	case COMMAND_ADD_TIMED_VAL_TO_FLOAT_VAR:
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		CollectParameters(&m_nIp, 1);
-		*(float*)ptr += CTimer::GetTimeStep() * *(float*)&ScriptParams[0];
+		*(Real*)ptr += CTimer::GetTimeStep() * *(Real*)&ScriptParams[0];
 		return 0;
 	}
 	case COMMAND_ADD_TIMED_VAL_TO_FLOAT_LVAR:
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		CollectParameters(&m_nIp, 1);
-		*(float*)ptr += CTimer::GetTimeStep() * *(float*)&ScriptParams[0];
+		*(Real*)ptr += CTimer::GetTimeStep() * *(Real*)&ScriptParams[0];
 		return 0;
 	}
 	case COMMAND_ADD_TIMED_FLOAT_VAR_TO_FLOAT_VAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*fScriptVar1 += CTimer::GetTimeStep() * *(float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*fScriptVar1 += CTimer::GetTimeStep() * *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		return 0;
 #ifdef FIX_BUGS
 	case COMMAND_ADD_TIMED_FLOAT_VAR_TO_FLOAT_LVAR:
 #else
 	case COMMAND_ADD_TIMED_FLOAT_LVAR_TO_FLOAT_VAR:
 #endif
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*fScriptVar1 += CTimer::GetTimeStep() * *(float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*fScriptVar1 += CTimer::GetTimeStep() * *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 #ifdef FIX_BUGS
 	case COMMAND_ADD_TIMED_FLOAT_LVAR_TO_FLOAT_VAR:
 #else
 	case COMMAND_ADD_TIMED_FLOAT_VAR_TO_FLOAT_LVAR:
 #endif
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*fScriptVar1 += CTimer::GetTimeStep() * *(float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*fScriptVar1 += CTimer::GetTimeStep() * *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		return 0;
 	case COMMAND_ADD_TIMED_FLOAT_LVAR_TO_FLOAT_LVAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*fScriptVar1 += CTimer::GetTimeStep() * *(float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*fScriptVar1 += CTimer::GetTimeStep() * *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	case COMMAND_SUB_TIMED_VAL_FROM_FLOAT_VAR:
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		CollectParameters(&m_nIp, 1);
-		*(float*)ptr -= CTimer::GetTimeStep() * *(float*)&ScriptParams[0];
+		*(Real*)ptr -= CTimer::GetTimeStep() * *(Real*)&ScriptParams[0];
 		return 0;
 	}
 	case COMMAND_SUB_TIMED_VAL_FROM_FLOAT_LVAR:
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		CollectParameters(&m_nIp, 1);
-		*(float*)ptr -= CTimer::GetTimeStep() * *(float*)&ScriptParams[0];
+		*(Real*)ptr -= CTimer::GetTimeStep() * *(Real*)&ScriptParams[0];
 		return 0;
 	}
 	case COMMAND_SUB_TIMED_FLOAT_VAR_FROM_FLOAT_VAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*fScriptVar1 -= CTimer::GetTimeStep() * *(float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*fScriptVar1 -= CTimer::GetTimeStep() * *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		return 0;
 #ifdef FIX_BUGS // in SA it was fixed by reversing their order in enum
 	case COMMAND_SUB_TIMED_FLOAT_VAR_FROM_FLOAT_LVAR:
 #else
 	case COMMAND_SUB_TIMED_FLOAT_LVAR_FROM_FLOAT_VAR:
 #endif
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*fScriptVar1 -= CTimer::GetTimeStep() * *(float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*fScriptVar1 -= CTimer::GetTimeStep() * *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 #ifdef FIX_BUGS
 	case COMMAND_SUB_TIMED_FLOAT_LVAR_FROM_FLOAT_VAR:
 #else
 	case COMMAND_SUB_TIMED_FLOAT_VAR_FROM_FLOAT_LVAR:
 #endif
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*fScriptVar1 -= CTimer::GetTimeStep() * *(float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*fScriptVar1 -= CTimer::GetTimeStep() * *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		return 0;
 	case COMMAND_SUB_TIMED_FLOAT_LVAR_FROM_FLOAT_LVAR:
-		fScriptVar1 = (float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*fScriptVar1 -= CTimer::GetTimeStep() * *(float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		fScriptVar1 = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*fScriptVar1 -= CTimer::GetTimeStep() * *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	case COMMAND_SET_VAR_INT_TO_VAR_INT:
 	{
@@ -1699,74 +1699,74 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 	}
 	case COMMAND_SET_VAR_FLOAT_TO_VAR_FLOAT:
 	{
-		float* ptr = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*ptr = *(float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		Real* ptr = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*ptr = *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		return 0;
 	}
 	case COMMAND_SET_VAR_FLOAT_TO_LVAR_FLOAT:
 	{
-		float* ptr = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*ptr = *(float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		Real* ptr = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*ptr = *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	}
 	case COMMAND_SET_LVAR_FLOAT_TO_VAR_FLOAT:
 	{
-		float* ptr = (float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*ptr = *(float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		Real* ptr = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*ptr = *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		return 0;
 	}
 	case COMMAND_SET_LVAR_FLOAT_TO_LVAR_FLOAT:
 	{
-		float* ptr = (float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*ptr = *(float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		Real* ptr = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*ptr = *(Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	}
 	case COMMAND_CSET_VAR_INT_TO_VAR_FLOAT:
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*ptr = *(float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*ptr = (int32)*(Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		return 0;
 	}
 	case COMMAND_CSET_VAR_INT_TO_LVAR_FLOAT:
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*ptr = *(float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*ptr = (int32)*(Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	}
 	case COMMAND_CSET_LVAR_INT_TO_VAR_FLOAT:
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*ptr = *(float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*ptr = (int32)*(Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		return 0;
 	}
 	case COMMAND_CSET_LVAR_INT_TO_LVAR_FLOAT:
 	{
 		int32* ptr = GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*ptr = *(float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*ptr = (int32)*(Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		return 0;
 	}
 	case COMMAND_CSET_VAR_FLOAT_TO_VAR_INT:
 	{
-		float* ptr = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*ptr = *GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		Real* ptr = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*ptr = ScriptIntToReal(*GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL));
 		return 0;
 	}
 	case COMMAND_CSET_VAR_FLOAT_TO_LVAR_INT:
 	{
-		float* ptr = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
-		*ptr = *GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		Real* ptr = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		*ptr = ScriptIntToReal(*GetPointerToScriptVariable(&m_nIp, VAR_LOCAL));
 		return 0;
 	}
 	case COMMAND_CSET_LVAR_FLOAT_TO_VAR_INT:
 	{
-		float* ptr = (float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*ptr = *GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		Real* ptr = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*ptr = ScriptIntToReal(*GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL));
 		return 0;
 	}
 	case COMMAND_CSET_LVAR_FLOAT_TO_LVAR_INT:
 	{
-		float* ptr = (float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
-		*ptr = *GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		Real* ptr = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		*ptr = ScriptIntToReal(*GetPointerToScriptVariable(&m_nIp, VAR_LOCAL));
 		return 0;
 	}
 	case COMMAND_ABS_VAR_INT:
@@ -1783,19 +1783,19 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 	}
 	case COMMAND_ABS_VAR_FLOAT:
 	{
-		float* ptr = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		Real* ptr = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		*ptr = ABS(*ptr);
 		return 0;
 	}
 	case COMMAND_ABS_LVAR_FLOAT:
 	{
-		float* ptr = (float*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
+		Real* ptr = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_LOCAL);
 		*ptr = ABS(*ptr);
 		return 0;
 	}
 	case COMMAND_GENERATE_RANDOM_FLOAT:
 	{
-		float* ptr = (float*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
+		Real* ptr = (Real*)GetPointerToScriptVariable(&m_nIp, VAR_GLOBAL);
 		CGeneral::GetRandomNumber();
 		CGeneral::GetRandomNumber();
 		CGeneral::GetRandomNumber(); /* To make it EXTRA random! */
@@ -2023,10 +2023,10 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 			vehicle = ped->m_pMyVehicle;
 		else
 			vehicle = nil;
-		float x1 = *(float*)&ScriptParams[1];
-		float y1 = *(float*)&ScriptParams[2];
-		float x2 = *(float*)&ScriptParams[3];
-		float y2 = *(float*)&ScriptParams[4];
+		Real x1 = *(Real*)&ScriptParams[1];
+		Real y1 = *(Real*)&ScriptParams[2];
+		Real x2 = *(Real*)&ScriptParams[3];
+		Real y2 = *(Real*)&ScriptParams[4];
 		if (vehicle)
 			UpdateCompareFlag(ped->m_pMyVehicle->IsWithinArea(x1, y1, x2, y2));
 		else
@@ -2047,12 +2047,12 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 			vehicle = ped->m_pMyVehicle;
 		else
 			vehicle = nil;
-		float x1 = *(float*)&ScriptParams[1];
-		float y1 = *(float*)&ScriptParams[2];
-		float z1 = *(float*)&ScriptParams[3];
-		float x2 = *(float*)&ScriptParams[4];
-		float y2 = *(float*)&ScriptParams[5];
-		float z2 = *(float*)&ScriptParams[6];
+		Real x1 = *(Real*)&ScriptParams[1];
+		Real y1 = *(Real*)&ScriptParams[2];
+		Real z1 = *(Real*)&ScriptParams[3];
+		Real x2 = *(Real*)&ScriptParams[4];
+		Real y2 = *(Real*)&ScriptParams[5];
+		Real z2 = *(Real*)&ScriptParams[6];
 		if (vehicle)
 			UpdateCompareFlag(ped->m_pMyVehicle->IsWithinArea(x1, y1, z1, x2, y2, z2));
 		else
@@ -2079,7 +2079,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 			boat->bIsLocked = true;
 			boat->AutoPilot.m_nCarMission = MISSION_NONE;
 			boat->AutoPilot.m_nTempAction = TEMPACT_NONE; /* Animation ID? */
-			boat->AutoPilot.m_nCruiseSpeed = boat->AutoPilot.m_fMaxTrafficSpeed = 20.0f;
+			boat->AutoPilot.m_nCruiseSpeed = (uint8)(int)(boat->AutoPilot.m_fMaxTrafficSpeed = 20.0f);
 			CWorld::Add(boat);
 			handle = CPools::GetVehiclePool()->GetIndex(boat);
 		}
@@ -2099,7 +2099,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 			car->AutoPilot.m_nCarMission = MISSION_NONE;
 			car->AutoPilot.m_nTempAction = TEMPACT_NONE; /* Animation ID? */
 			car->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
-			car->AutoPilot.m_nCruiseSpeed = car->AutoPilot.m_fMaxTrafficSpeed = 9.0f;
+			car->AutoPilot.m_nCruiseSpeed = (uint8)(int)(car->AutoPilot.m_fMaxTrafficSpeed = 9.0f);
 			car->AutoPilot.m_nCurrentLane = car->AutoPilot.m_nNextLane = 0;
 			car->bEngineOn = false;
 			car->m_nZoneLevel = CTheZones::GetLevelFromPosition(&pos);
@@ -2238,12 +2238,12 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		CVehicle* car = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 		script_assert(car);
 #if defined MISSION_REPLAY && defined SIMPLIER_MISSIONS
-		car->AutoPilot.m_nCruiseSpeed = *(float*)&ScriptParams[1];
+		car->AutoPilot.m_nCruiseSpeed = (uint8)(*(Real*)&ScriptParams[1]);
 		if (missionRetryScriptIndex == 40 && car->GetModelIndex() == MI_CHEETAH) // Turismo
 			car->AutoPilot.m_nCruiseSpeed = 8 * car->AutoPilot.m_nCruiseSpeed / 10;
-		car->AutoPilot.m_nCruiseSpeed = Min(car->AutoPilot.m_nCruiseSpeed, 60.0f * car->pHandling->Transmission.fMaxCruiseVelocity);
+		car->AutoPilot.m_nCruiseSpeed = (uint8)Min(Real(car->AutoPilot.m_nCruiseSpeed), 60.0f * car->pHandling->Transmission.fMaxCruiseVelocity);
 #else
-		car->AutoPilot.m_nCruiseSpeed = Min(*(float*)&ScriptParams[1], 60.0f * car->pHandling->Transmission.fMaxCruiseVelocity);
+		car->AutoPilot.m_nCruiseSpeed = (uint8)(Min(*(Real*)&ScriptParams[1], 60.0f * car->pHandling->Transmission.fMaxCruiseVelocity));
 #endif
 		return 0;
 	}
@@ -2270,10 +2270,10 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		CollectParameters(&m_nIp, 6);
 		CVehicle* vehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 		script_assert(vehicle);
-		float x1 = *(float*)&ScriptParams[1];
-		float y1 = *(float*)&ScriptParams[2];
-		float x2 = *(float*)&ScriptParams[3];
-		float y2 = *(float*)&ScriptParams[4];
+		Real x1 = *(Real*)&ScriptParams[1];
+		Real y1 = *(Real*)&ScriptParams[2];
+		Real x2 = *(Real*)&ScriptParams[3];
+		Real y2 = *(Real*)&ScriptParams[4];
 		UpdateCompareFlag(vehicle->IsWithinArea(x1, y1, x2, y2));
 		if (ScriptParams[5])
 			CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, x1, y1, x2, y2, MAP_Z_LOW_LIMIT);
@@ -2286,12 +2286,12 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		CollectParameters(&m_nIp, 8);
 		CVehicle* vehicle = CPools::GetVehiclePool()->GetAt(ScriptParams[0]);
 		script_assert(vehicle);
-		float x1 = *(float*)&ScriptParams[1];
-		float y1 = *(float*)&ScriptParams[2];
-		float z1 = *(float*)&ScriptParams[3];
-		float x2 = *(float*)&ScriptParams[4];
-		float y2 = *(float*)&ScriptParams[5];
-		float z2 = *(float*)&ScriptParams[6];
+		Real x1 = *(Real*)&ScriptParams[1];
+		Real y1 = *(Real*)&ScriptParams[2];
+		Real z1 = *(Real*)&ScriptParams[3];
+		Real x2 = *(Real*)&ScriptParams[4];
+		Real y2 = *(Real*)&ScriptParams[5];
+		Real z2 = *(Real*)&ScriptParams[6];
 		UpdateCompareFlag(vehicle->IsWithinArea(x1, y1, z1, x2, y2, z2));
 		if (ScriptParams[7])
 			CTheScripts::HighlightImportantArea((uintptr)this + m_nIp, x1, y1, x2, y2, (z1 + z2) / 2);
@@ -2368,7 +2368,7 @@ int8 CRunningScript::ProcessCommands100To199(int32 command)
 		CVector pos = *(CVector*)&ScriptParams[0];
 		if (pos.z <= -100)
 			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-		UpdateCompareFlag(TheCamera.IsSphereVisible(pos, *(float*)&ScriptParams[3]));
+		UpdateCompareFlag(TheCamera.IsSphereVisible(pos, *(Real*)&ScriptParams[3]));
 		return 0;
 	}
 	case COMMAND_DEBUG_ON:
@@ -2718,7 +2718,7 @@ int8 CRunningScript::ProcessCommands200To299(int32 command)
 		CVector pos = *(CVector*)&ScriptParams[1];
 		if (pos.z <= MAP_Z_LOW_LIMIT)
 			pos.z = CWorld::FindGroundZForCoord(pos.x, pos.y);
-		CRemote::GivePlayerRemoteControlledCar(pos.x, pos.y, pos.z, DEGTORAD(*(float*)&ScriptParams[4]), MI_RCBANDIT);
+		CRemote::GivePlayerRemoteControlledCar(pos.x, pos.y, pos.z, DEGTORAD(*(Real*)&ScriptParams[4]), MI_RCBANDIT);
 		return 0;
 	}
 	case COMMAND_ALTER_WANTED_LEVEL:

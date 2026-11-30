@@ -51,7 +51,7 @@ cDMAudio::SetEntityStatus(int32 audioEntity, bool8 status)
 }
 
 void
-cDMAudio::PlayOneShot(int32 audioEntity, uint16 oneShot, float volume)
+cDMAudio::PlayOneShot(int32 audioEntity, uint16 oneShot, Real volume)
 {
 	AudioManager.PlayOneShot(audioEntity, oneShot, volume);
 }
@@ -220,13 +220,13 @@ cDMAudio::CreateOneShotScriptObject(cAudioScriptObject *scriptObject)
 }
 
 void
-cDMAudio::PlaySuspectLastSeen(float x, float y, float z)
+cDMAudio::PlaySuspectLastSeen(Real x, Real y, Real z)
 {
 	AudioManager.PlaySuspectLastSeen(x, y, z);
 }
 
 void
-cDMAudio::ReportCollision(CEntity *entityA, CEntity *entityB, uint8 surfaceTypeA, uint8 surfaceTypeB, float collisionPower, float velocity)
+cDMAudio::ReportCollision(CEntity *entityA, CEntity *entityB, uint8 surfaceTypeA, uint8 surfaceTypeB, Real collisionPower, Real velocity)
 {
 	AudioManager.ReportCollision(entityA, entityB, surfaceTypeA, surfaceTypeB, collisionPower, velocity);
 }
@@ -234,7 +234,7 @@ cDMAudio::ReportCollision(CEntity *entityA, CEntity *entityB, uint8 surfaceTypeA
 void
 cDMAudio::PlayFrontEndSound(uint16 frontend, uint32 volume)
 {
-	AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, frontend, (float)volume);
+	AudioManager.PlayOneShot(AudioManager.m_nFrontEndEntity, frontend, (Real)volume);
 }
 
 void
@@ -298,7 +298,7 @@ cDMAudio::GetMissionAudioLoadingStatus(void)
 }
 
 void
-cDMAudio::SetMissionAudioLocation(float x, float y, float z)
+cDMAudio::SetMissionAudioLocation(Real x, Real y, Real z)
 {
 	AudioManager.SetMissionAudioLocation(x, y, z);
 }

@@ -85,7 +85,7 @@ CCamera::CCamera(void)
 	Init();
 }
 
-CCamera::CCamera(float)
+CCamera::CCamera(Real)
 {
 }
 
@@ -93,8 +93,8 @@ void
 CCamera::Init(void)
 {
 #if GTA_VERSION >= GTA3_PC_11 || defined(FIX_BUGS)
-	float fMouseAccelHorzntl = m_fMouseAccelHorzntl;
-	float fMouseAccelVertical = m_fMouseAccelVertical;
+	Real fMouseAccelHorzntl = m_fMouseAccelHorzntl;
+	Real fMouseAccelVertical = m_fMouseAccelVertical;
 #endif
 
 #ifdef PS2_MENU
@@ -252,11 +252,11 @@ CCamera::Process(void)
 {
 	// static bool InterpolatorNotInitialised = true;	// unused
 	static CVector PreviousFudgedTargetCoors;	// only PS2
-	static float PlayerMinDist = 1.6f;	// not on PS2
+	static Real PlayerMinDist = 1.6f;	// not on PS2
 	static bool WasPreviouslyInterSyhonFollowPed = false;	// only used on PS2
-	float FOV = 0.0f;
-	float oldBeta, newBeta;
-	float deltaBeta = 0.0f;
+	Real FOV = 0.0f;
+	Real oldBeta, newBeta;
+	Real deltaBeta = 0.0f;
 	bool lookLRBVehicle = false;
 	CVector CamFront, CamUp, CamRight, CamSource, Target;
 
@@ -385,7 +385,7 @@ CCamera::Process(void)
 		uint32 currentTime = CTimer::GetTimeInMilliseconds() - m_uiTimeTransitionStart;
 		if(currentTime >= m_uiTransitionDuration)
 			currentTime = m_uiTransitionDuration;
-		float inter = (float) currentTime / m_uiTransitionDuration;
+		Real inter = RealFromRatio(currentTime, m_uiTransitionDuration);
 		inter = 0.5f - 0.5*Cos(inter*PI);	// smooth it
 
 		if(m_vecDoingSpecialInterPolation){
@@ -401,20 +401,20 @@ CCamera::Process(void)
 		FOV = inter*Cams[ActiveCam].FOV + (1.0f-inter)*Cams[(ActiveCam+1)%2].FOV;
 
 		CVector tmpFront = Cams[(ActiveCam+1)%2].Front;
-		float Alpha_other = CGeneral::GetATanOfXY(tmpFront.Magnitude2D(), tmpFront.z);
+		Real Alpha_other = CGeneral::GetATanOfXY(tmpFront.Magnitude2D(), tmpFront.z);
 		if(Alpha_other > PI) Alpha_other -= TWOPI;
-		float Beta_other = 0.0f;
+		Real Beta_other = 0.0f;
 		if(tmpFront.x != 0.0f || tmpFront.y != 0.0f)
 			Beta_other = CGeneral::GetATanOfXY(-tmpFront.y, tmpFront.x);
 		tmpFront = Cams[ActiveCam].Front;
-		float Alpha_active = CGeneral::GetATanOfXY(tmpFront.Magnitude2D(), tmpFront.z);
+		Real Alpha_active = CGeneral::GetATanOfXY(tmpFront.Magnitude2D(), tmpFront.z);
 		if(Alpha_active > PI) Alpha_active -= TWOPI;
-		float Beta_active = 0.0f;
+		Real Beta_active = 0.0f;
 		if(tmpFront.x != 0.0f || tmpFront.y != 0.0f)
 			Beta_active = CGeneral::GetATanOfXY(-tmpFront.y, tmpFront.x);
 
-		float DeltaBeta = Beta_active - Beta_other;
-		float Alpha = inter*Alpha_active + (1.0f-inter)*Alpha_other;
+		Real DeltaBeta = Beta_active - Beta_other;
+		Real Alpha = inter*Alpha_active + (1.0f-inter)*Alpha_other;
 
 		if(m_uiTransitionJUSTStarted){
 			while(DeltaBeta > PI) DeltaBeta -= TWOPI;
@@ -427,13 +427,13 @@ CCamera::Process(void)
 				while(Abs(DeltaBeta - m_fOldBetaDiff) > PI) DeltaBeta -= TWOPI;
 		}
 		m_fOldBetaDiff = DeltaBeta;
-		float Beta = inter*DeltaBeta + Beta_other;
+		Real Beta = inter*DeltaBeta + Beta_other;
 
 		CVector FudgedTargetCoors;
 		if(lookingAtPlayerNow && wasLookingAtPlayer){
 			// BUG? how is this interpolation ever used when values are overwritten below?
-			float PlayerDist = (pTargetEntity->GetPosition() - CamSource).Magnitude2D();
-			float MinDist = Min(Cams[(ActiveCam+1)%2].m_fMinDistAwayFromCamWhenInterPolating, Cams[ActiveCam].m_fMinDistAwayFromCamWhenInterPolating);
+			Real PlayerDist = (pTargetEntity->GetPosition() - CamSource).Magnitude2D();
+			Real MinDist = Min(Cams[(ActiveCam+1)%2].m_fMinDistAwayFromCamWhenInterPolating, Cams[ActiveCam].m_fMinDistAwayFromCamWhenInterPolating);
 			if(PlayerDist < MinDist){
 				CamSource.x = pTargetEntity->GetPosition().x - MinDist*Cos(Beta - HALFPI);
 				CamSource.y = pTargetEntity->GetPosition().y - MinDist*Sin(Beta - HALFPI);
@@ -466,9 +466,9 @@ CCamera::Process(void)
 			FudgedTargetCoors = inter*Cams[ActiveCam].m_cvecTargetCoorsForFudgeInter + (1.0f-inter)*Cams[(ActiveCam+1)%2].m_cvecTargetCoorsForFudgeInter;
 			PreviousFudgedTargetCoors = FudgedTargetCoors;
 			CVector CamToTarget = pTargetEntity->GetPosition() - CamSource;
-			float tmpBeta = CGeneral::GetATanOfXY(CamToTarget.x, CamToTarget.y);
-			float PlayerDist = (pTargetEntity->GetPosition() - CamSource).Magnitude2D();
-			float MinDist = Min(Cams[(ActiveCam+1)%2].m_fMinDistAwayFromCamWhenInterPolating, Cams[ActiveCam].m_fMinDistAwayFromCamWhenInterPolating);
+			Real tmpBeta = CGeneral::GetATanOfXY(CamToTarget.x, CamToTarget.y);
+			Real PlayerDist = (pTargetEntity->GetPosition() - CamSource).Magnitude2D();
+			Real MinDist = Min(Cams[(ActiveCam+1)%2].m_fMinDistAwayFromCamWhenInterPolating, Cams[ActiveCam].m_fMinDistAwayFromCamWhenInterPolating);
 			if(PlayerDist < MinDist){
 				CamSource.x = pTargetEntity->GetPosition().x - MinDist*Cos(tmpBeta - HALFPI);
 				CamSource.y = pTargetEntity->GetPosition().y - MinDist*Sin(tmpBeta - HALFPI);
@@ -497,10 +497,10 @@ CCamera::Process(void)
 		uint32 currentTime = CTimer::GetTimeInMilliseconds() - m_uiTimeTransitionStart;
 		if(currentTime >= m_uiTransitionDuration)
 			currentTime = m_uiTransitionDuration;
-		float fractionInter = (float) currentTime / m_uiTransitionDuration;
+		Real fractionInter = RealFromRatio(currentTime, m_uiTransitionDuration);
 
 		if(fractionInter <= m_fFractionInterToStopMoving){
-			float inter;
+			Real inter;
 			if(m_fFractionInterToStopMoving == 0.0f)
 				inter = 0.0f;
 			else
@@ -519,14 +519,14 @@ CCamera::Process(void)
 				m_vecTargetWhenInterPol.y = FindPlayerPed()->GetPosition().y;
 				m_fBetaWhenInterPol = m_fStartingBetaForInterPol + inter*m_fBetaSpeedAtStartInter;
 
-				float dist = (CamSource - m_vecTargetWhenInterPol).Magnitude2D();
+				Real dist = (CamSource - m_vecTargetWhenInterPol).Magnitude2D();
 				if(dist < PlayerMinDist){
 					if(dist > 0.0f){
 						CamSource.x = m_vecTargetWhenInterPol.x + PlayerMinDist*Cos(m_fBetaWhenInterPol);
 						CamSource.y = m_vecTargetWhenInterPol.y + PlayerMinDist*Sin(m_fBetaWhenInterPol);
 					}else{
 						// can only be 0.0 now...
-						float beta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
+						Real beta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
 						CamSource.x = m_vecTargetWhenInterPol.x + PlayerMinDist*Cos(beta);
 						CamSource.y = m_vecTargetWhenInterPol.y + PlayerMinDist*Sin(beta);
 					}
@@ -561,7 +561,7 @@ CCamera::Process(void)
 			}
 			FOV = m_fFOVWhenInterPol;
 		}else if(fractionInter > m_fFractionInterToStopMoving && fractionInter <= 1.0f){
-			float inter;
+			Real inter;
 			if(m_fFractionInterToStopCatchUp == 0.0f)
 				inter = 0.0f;
 			else
@@ -574,20 +574,20 @@ CCamera::Process(void)
 			CamUp = m_vecUpWhenInterPol + inter*(Cams[ActiveCam].Up - m_vecUpWhenInterPol);
 			deltaBeta = Cams[ActiveCam].m_fTrueBeta - m_fBetaWhenInterPol;
 			MakeAngleLessThan180(deltaBeta);
-			float interpBeta = m_fBetaWhenInterPol + inter*deltaBeta;
+			Real interpBeta = m_fBetaWhenInterPol + inter*deltaBeta;
 
 			if(m_bItsOkToLookJustAtThePlayer){
 				Target.x = FindPlayerPed()->GetPosition().x;
 				Target.y = FindPlayerPed()->GetPosition().y;
 
-				float dist = (CamSource - Target).Magnitude2D();
+				Real dist = (CamSource - Target).Magnitude2D();
 				if(dist < PlayerMinDist){
 					if(dist > 0.0f){
 						CamSource.x = Target.x + PlayerMinDist*Cos(interpBeta);
 						CamSource.y = Target.y + PlayerMinDist*Sin(interpBeta);
 					}else{
 						// can only be 0.0 now...
-						float beta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
+						Real beta = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y);
 						CamSource.x = Target.x + PlayerMinDist*Cos(beta);
 						CamSource.y = Target.y + PlayerMinDist*Sin(beta);
 					}
@@ -623,9 +623,9 @@ CCamera::Process(void)
 		}
 
 		CVector Dist = CamSource - Target;
-		float DistOnGround = Dist.Magnitude2D();
-		float Alpha = CGeneral::GetATanOfXY(DistOnGround, Dist.z);
-		float Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
+		Real DistOnGround = Dist.Magnitude2D();
+		Real Alpha = CGeneral::GetATanOfXY(DistOnGround, Dist.z);
+		Real Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
 		Cams[ActiveCam].KeepTrackOfTheSpeed(CamSource, Target, CamUp, Alpha, Beta, FOV);
 #endif
 	}else{
@@ -660,10 +660,10 @@ CCamera::Process(void)
 	GetMatrix().GetPosition() = CamSource;
 
 	// Process Shake
-	float shakeStrength = m_fCamShakeForce - 0.28f*(CTimer::GetTimeInMilliseconds()-m_uiCamShakeStart)/1000.0f;
+	Real shakeStrength = m_fCamShakeForce - 0.28f*RealFromRatio(CTimer::GetTimeInMilliseconds()-m_uiCamShakeStart, 1000);
 	shakeStrength = Clamp(shakeStrength, 0.0f, 2.0f);
 	int shakeRand = CGeneral::GetRandomNumber();
-	float shakeOffset = shakeStrength*0.1f;
+	Real shakeOffset = shakeStrength*0.1f;
 	GetMatrix().GetPosition().x += shakeOffset * ((shakeRand & 0xF) - 7);
 	GetMatrix().GetPosition().y += shakeOffset * (((shakeRand & 0xF0) >> 4) - 7);
 	GetMatrix().GetPosition().z += shakeOffset * (((shakeRand & 0xF00) >> 8) - 7);
@@ -813,8 +813,8 @@ CCamera::CamControl(void)
 	}
 
 	if(!CTimer::GetIsPaused()){
-		float CloseInCarHeightTarget = 0.0f;
-		float CloseInPedHeightTarget = 0.0f;
+		Real CloseInCarHeightTarget = 0.0f;
+		Real CloseInPedHeightTarget = 0.0f;
 
 		if(m_bTargetJustBeenOnTrain){
 			// Getting off train
@@ -863,7 +863,7 @@ CCamera::CamControl(void)
 						if(!m_bGarageFixedCamPositionSet && m_bLookingAtPlayer ||
 						   WhoIsInControlOfTheCamera == CAMCONTROL_OBBE){
 							if(pToGarageWeAreIn){
-								float ground;
+								Real ground;
 								bool foundGround;
 
 								// This is all very strange....
@@ -951,11 +951,11 @@ CCamera::CamControl(void)
 #ifdef FREE_CAM
 				else if (bFreeCam) {
 					if (CarZoomIndicator == CAM_ZOOM_1)
-						CarZoomValue = ((CVehicle*)pTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_1 : FREE_CAR_ZOOM_VALUE_1;
+						CarZoomValue = ((CVehicle*)pTargetEntity)->IsBoat() ? Real(FREE_BOAT_ZOOM_VALUE_1) : Real(FREE_CAR_ZOOM_VALUE_1);
 					else if (CarZoomIndicator == CAM_ZOOM_2)
-						CarZoomValue = ((CVehicle*)pTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_2 : FREE_CAR_ZOOM_VALUE_2;
+						CarZoomValue = ((CVehicle*)pTargetEntity)->IsBoat() ? Real(FREE_BOAT_ZOOM_VALUE_2) : Real(FREE_CAR_ZOOM_VALUE_2);
 					else if (CarZoomIndicator == CAM_ZOOM_3)
-						CarZoomValue = ((CVehicle*)pTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_3 : FREE_CAR_ZOOM_VALUE_3;
+						CarZoomValue = ((CVehicle*)pTargetEntity)->IsBoat() ? Real(FREE_BOAT_ZOOM_VALUE_3) : Real(FREE_CAR_ZOOM_VALUE_3);
 				}
 #endif
 				else if(CarZoomIndicator == CAM_ZOOM_1)
@@ -1097,7 +1097,7 @@ CCamera::CamControl(void)
 					m_fPedZoomValueSmooth = Max(m_fPedZoomValueSmooth, m_fPedZoomValueScript);
 				}
 			}else if(m_bFailedCullZoneTestPreviously){
-				static float PedZoomedInVal = 0.5f;
+				static Real PedZoomedInVal = 0.5f;
 				CloseInPedHeightTarget = 0.7f;
 				if(m_fPedZoomValueSmooth < PedZoomedInVal){
 					m_fPedZoomValueSmooth += 0.12f * CTimer::GetTimeStep();
@@ -1139,7 +1139,7 @@ CCamera::CamControl(void)
 			if(!disableGarageCam && (CGarages::IsPointInAGarageCameraZone(pTargetEntity->GetPosition()) || stairs)){
 				if(!m_bGarageFixedCamPositionSet && m_bLookingAtPlayer){
 					if(pToGarageWeAreIn || stairs){
-						float ground;
+						Real ground;
 						bool foundGround;
 
 						if(pToGarageWeAreIn){
@@ -1272,12 +1272,12 @@ CCamera::CamControl(void)
 						ReqMode = PlayerWeaponMode.Mode;
 				}else if(ReqMode != CCam::MODE_TOP_DOWN_PED){
 					// Syphon mode
-					float playerTargetDist;
-					float deadPedDist = 4.0f;
-					static float alivePedDist = 2.0f;	// original name lost
-					float pedDist;		// actually only used on dead target
+					Real playerTargetDist;
+					Real deadPedDist = 4.0f;
+					static Real alivePedDist = 2.0f;	// original name lost
+					Real pedDist;		// actually only used on dead target
 					bool targetDead = false;
-					float camAngle, targetAngle;
+					Real camAngle, targetAngle;
 					CVector playerToTarget = m_cvecAimingTargetCoors - pTargetEntity->GetPosition();
 					CVector playerToCam = Cams[ActiveCam].Source - pTargetEntity->GetPosition();
 
@@ -1297,7 +1297,7 @@ CCamera::CamControl(void)
 
 						// Check whether to start aiming in crim-in-front mode
 						if(Cams[ActiveCam].Mode != CCam::MODE_SYPHON){
-							float angleDiff = camAngle - targetAngle;
+							Real angleDiff = camAngle - targetAngle;
 							while(angleDiff >= PI) angleDiff -= 2*PI;
 							while(angleDiff < -PI) angleDiff += 2*PI;
 							if(Abs(angleDiff) < HALFPI && playerTargetDist < 3.5f && playerToTarget.z > -1.0f)
@@ -1305,7 +1305,7 @@ CCamera::CamControl(void)
 						}
 
 						// Check whether to go to special fixed mode
-						float fixedModeDist = 0.0f;
+						Real fixedModeDist = 0.0f;
 						if((ReqMode == CCam::MODE_SYPHON_CRIM_IN_FRONT || ReqMode == CCam::MODE_SYPHON) &&
 						   (m_uiTransitionState == 0 || Cams[ActiveCam].Mode == CCam::MODE_SPECIAL_FIXED_FOR_SYPHON) &&
 						   playerTargetDist < pedDist && targetDead){
@@ -1540,7 +1540,7 @@ CCamera::CamControl(void)
 					   Cams[ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
 					   Cams[ActiveCam].Mode == CCam::MODE_FIGHT_CAM_RUNABOUT ||
 					   Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON){
-						float angle = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) - HALFPI;
+						Real angle = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) - HALFPI;
 						((CPed*)pTargetEntity)->m_fRotationCur = angle;
 						((CPed*)pTargetEntity)->m_fRotationDest = angle;
 					}
@@ -1786,7 +1786,7 @@ CCamera::UpdateTargetEntity(void)
 	}
 }
 
-const float SOUND_DIST = 20.0f;
+const Real SOUND_DIST = 20.0f;
 
 void
 CCamera::UpdateSoundDistances(void)
@@ -1794,7 +1794,7 @@ CCamera::UpdateSoundDistances(void)
 	CVector center, end;
 	CEntity *entity;
 	CColPoint colPoint;
-	float f;
+	Real f;
 	int n;
 
 	if((Cams[ActiveCam].Mode == CCam::MODE_1STPERSON ||
@@ -1821,7 +1821,7 @@ CCamera::UpdateSoundDistances(void)
 		else
 			SoundDistUpAsRead = SOUND_DIST;
 	}
-	f = (n + 1) / 6.0f;
+	f = Real(n + 1) / 6;
 	SoundDistUp = (1.0f-f)*SoundDistUpAsReadOld + f*SoundDistUpAsRead;
 
 	// check left
@@ -1834,7 +1834,7 @@ CCamera::UpdateSoundDistances(void)
 		else
 			SoundDistLeftAsRead = SOUND_DIST;
 	}
-	f = (n + 1) / 6.0f;
+	f = Real(n + 1) / 6;
 	SoundDistLeft = (1.0f-f)*SoundDistLeftAsReadOld + f*SoundDistLeftAsRead;
 
 	// check right
@@ -1848,7 +1848,7 @@ CCamera::UpdateSoundDistances(void)
 		else
 			SoundDistRightAsRead = SOUND_DIST;
 	}
-	f = (n + 1) / 6.0f;
+	f = Real(n + 1) / 6;
 	SoundDistRight = (1.0f-f)*SoundDistRightAsReadOld + f*SoundDistRightAsRead;
 }
 
@@ -1865,17 +1865,17 @@ CCamera::InitialiseCameraForDebugMode(void)
 }
 
 void
-CCamera::CamShake(float strength, float x, float y, float z)
+CCamera::CamShake(Real strength, Real x, Real y, Real z)
 {
 	CVector Dist = Cams[ActiveCam].Source - CVector(x, y, z);
 	// a bit complicated...
-	float dist2d = Sqrt(SQR(Dist.x) + SQR(Dist.y));
-	float dist3d = Sqrt(SQR(dist2d) + SQR(Dist.z));
+	Real dist2d = Sqrt(SqrWide(Dist.x) + SqrWide(Dist.y));
+	Real dist3d = Sqrt(SqrWide(dist2d) + SqrWide(Dist.z));
 	if(dist3d > 100.0f) dist3d = 100.0f;
 	if(dist3d < 0.0f) dist3d = 0.0f;
-	float mult = 1.0f - dist3d/100.0f;
+	Real mult = 1.0f - dist3d/100.0f;
 
-	float curForce = mult*(m_fCamShakeForce - (CTimer::GetTimeInMilliseconds() - m_uiCamShakeStart)/1000.0f);
+	Real curForce = mult*(m_fCamShakeForce - RealFromRatio(CTimer::GetTimeInMilliseconds() - m_uiCamShakeStart, 1000));
 	strength = mult*strength;
 	if(Clamp(curForce, 0.0f, 2.0f) < strength){
 		m_fCamShakeForce = strength;
@@ -1883,11 +1883,11 @@ CCamera::CamShake(float strength, float x, float y, float z)
 	}
 }
 
-// This seems to be CCamera::CamShake(float) on PS2
+// This seems to be CCamera::CamShake(Real) on PS2
 void
-CamShakeNoPos(CCamera *cam, float strength)
+CamShakeNoPos(CCamera *cam, Real strength)
 {
-	float curForce = cam->m_fCamShakeForce - (CTimer::GetTimeInMilliseconds() - cam->m_uiCamShakeStart)/1000.0f;
+	Real curForce = cam->m_fCamShakeForce - RealFromRatio(CTimer::GetTimeInMilliseconds() - cam->m_uiCamShakeStart, 1000);
 	if(Clamp(curForce, 0.0f, 2.0f) < strength){
 		cam->m_fCamShakeForce = strength;
 		cam->m_uiCamShakeStart = CTimer::GetTimeInMilliseconds();
@@ -2054,7 +2054,7 @@ CCamera::StartTransition(int16 newMode)
 	bool switchFromFight = false;
 	bool switchFromFixed = false;
 	bool switch1stPersonToVehicle = false;
-	float betaOffset, targetBeta, camBeta, deltaBeta;
+	Real betaOffset, targetBeta, camBeta, deltaBeta;
 	int door;
 	bool vehicleVertical;
 
@@ -2098,7 +2098,7 @@ CCamera::StartTransition(int16 newMode)
 	    Cams[ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON ||
 	    Cams[ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT) &&
 	   pTargetEntity->IsPed()){
-		float angle = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) - HALFPI;
+		Real angle = CGeneral::GetATanOfXY(Cams[ActiveCam].Front.x, Cams[ActiveCam].Front.y) - HALFPI;
 		((CPed*)pTargetEntity)->m_fRotationCur = angle;
 		((CPed*)pTargetEntity)->m_fRotationDest = angle;
 	}
@@ -2430,14 +2430,14 @@ CCamera::StartTransitionWhenNotFinishedInter(int16 mode)
 
 #ifndef PS2_CAM_TRANSITION
 void
-CCamera::StoreValuesDuringInterPol(CVector &source, CVector &target, CVector &up, float &FOV)
+CCamera::StoreValuesDuringInterPol(CVector &source, CVector &target, CVector &up, Real &FOV)
 {
 	SourceDuringInter = source;
 	TargetDuringInter = target;
 	UpDuringInter = up;
 	FOVDuringInter = FOV;
 	CVector Dist = source - TargetDuringInter;
-	float DistOnGround = Dist.Magnitude2D();
+	Real DistOnGround = Dist.Magnitude2D();
 	m_fBetaDuringInterPol = CGeneral::GetATanOfXY(Dist.x, Dist.y);
 	m_fAlphaDuringInterPol = CGeneral::GetATanOfXY(DistOnGround, Dist.z);
 }
@@ -2653,7 +2653,7 @@ CCamera::TryToStartNewCamMode(int32 obbeMode)
 {
 	CVehicle *veh;
 	CVector target, camPos, playerSpeed, fwd;
-	float ground;
+	Real ground;
 	bool foundGround;
 	int i;
 
@@ -2793,9 +2793,9 @@ CCamera::TryToStartNewCamMode(int32 obbeMode)
 		while(--i >= 0){
 			veh = CPools::GetVehiclePool()->GetSlot(i);
 			if(veh && veh->IsCar() && veh != FindPlayerVehicle() && veh->bIsLawEnforcer){
-				float dx = veh->GetPosition().x - FindPlayerCoors().x;
-				float dy = veh->GetPosition().y - FindPlayerCoors().y;
-				float dist = (veh->GetPosition() - FindPlayerCoors()).Magnitude();
+				Real dx = veh->GetPosition().x - FindPlayerCoors().x;
+				Real dy = veh->GetPosition().y - FindPlayerCoors().y;
+				Real dist = (veh->GetPosition() - FindPlayerCoors()).Magnitude();
 				if(dist < 30.0f){
 					if(dx*FindPlayerVehicle()->GetForward().x + dy*FindPlayerVehicle()->GetForward().y < 0.0f &&
 					   veh->GetForward().x*FindPlayerVehicle()->GetForward().x + veh->GetForward().y*FindPlayerVehicle()->GetForward().y > 0.8f){
@@ -2821,9 +2821,9 @@ CCamera::TryToStartNewCamMode(int32 obbeMode)
 		while(--i >= 0){
 			veh = CPools::GetVehiclePool()->GetSlot(i);
 			if(veh && veh->IsCar() && veh != FindPlayerVehicle() && veh->bIsLawEnforcer){
-				float dx = veh->GetPosition().x - FindPlayerCoors().x;
-				float dy = veh->GetPosition().y - FindPlayerCoors().y;
-				float dist = (veh->GetPosition() - FindPlayerCoors()).Magnitude();
+				Real dx = veh->GetPosition().x - FindPlayerCoors().x;
+				Real dy = veh->GetPosition().y - FindPlayerCoors().y;
+				Real dist = (veh->GetPosition() - FindPlayerCoors()).Magnitude();
 				if(dist < 30.0f){
 					if(dx*FindPlayerVehicle()->GetForward().x + dy*FindPlayerVehicle()->GetForward().y < 0.0f &&
 					   veh->GetForward().x*FindPlayerVehicle()->GetForward().x + veh->GetForward().y*FindPlayerVehicle()->GetForward().y > 0.8f){
@@ -3029,46 +3029,46 @@ CCamera::LoadTrainCamNodes(char const *name)
 		case ';':	// game has the code for this duplicated but we handle both under the same case
 			switch((field+14)%14){
 			case 0:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecCamPosition.x = atof(token);
+				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecCamPosition.x = ReadReal(token);
 				break;
 			case 1:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecCamPosition.y = atof(token);
+				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecCamPosition.y = ReadReal(token);
 				break;
 			case 2:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecCamPosition.z = atof(token);
+				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecCamPosition.z = ReadReal(token);
 				break;
 			case 3:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.x = atof(token);
+				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.x = ReadReal(token);
 				break;
 			case 4:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.y = atof(token);
+				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.y = ReadReal(token);
 				break;
 			case 5:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.z = atof(token);
+				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecPointToLookAt.z = ReadReal(token);
 				break;
 			case 6:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMinPointInRange.x = atof(token);
+				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMinPointInRange.x = ReadReal(token);
 				break;
 			case 7:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMinPointInRange.y = atof(token);
+				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMinPointInRange.y = ReadReal(token);
 				break;
 			case 8:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMinPointInRange.z = atof(token);
+				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMinPointInRange.z = ReadReal(token);
 				break;
 			case 9:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMaxPointInRange.x = atof(token);
+				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMaxPointInRange.x = ReadReal(token);
 				break;
 			case 10:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMaxPointInRange.y = atof(token);
+				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMaxPointInRange.y = ReadReal(token);
 				break;
 			case 11:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMaxPointInRange.z = atof(token);
+				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_cvecMaxPointInRange.z = ReadReal(token);
 				break;
 			case 12:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_fDesiredFOV = atof(token);
+				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_fDesiredFOV = ReadReal(token);
 				break;
 			case 13:
-				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_fNearClip = atof(token);
+				m_arrTrainCamNode[m_uiNumberOfTrainCamNodes].m_fNearClip = ReadReal(token);
 				m_uiNumberOfTrainCamNodes++;
 				break;
 			}
@@ -3199,7 +3199,7 @@ CCamera::LoadPathSplines(int file)
 #ifdef FIX_BUGS
 			if(i < MAX_NUM_OF_SPLINETYPES && j < CCamPathSplines::MAXPATHLENGTH)
 #endif
-			m_arrPathArray[i].m_arr_PathData[j] = atof(token);
+			m_arrPathArray[i].m_arr_PathData[j] = ReadReal(token);
 			j++;
 			memset(token, 0, 32);
 			n = 0;
@@ -3209,7 +3209,7 @@ CCamera::LoadPathSplines(int file)
 #ifdef FIX_BUGS
 			if(i < MAX_NUM_OF_SPLINETYPES && j < CCamPathSplines::MAXPATHLENGTH)
 #endif
-			m_arrPathArray[i].m_arr_PathData[j] = atof(token);
+			m_arrPathArray[i].m_arr_PathData[j] = ReadReal(token);
 			i++;
 			j = 0;
 			memset(token, 0, 32);
@@ -3246,16 +3246,16 @@ CCamera::SetCamCutSceneOffSet(const CVector &pos)
 };
 
 void
-CCamera::SetPercentAlongCutScene(float percent)
+CCamera::SetPercentAlongCutScene(Real percent)
 {
 	if(Cams[ActiveCam].Mode == CCam::MODE_FLYBY)
-		Cams[ActiveCam].m_fTimeElapsedFloat = percent/100.0f * Cams[ActiveCam].m_uiFinishTime;
+		Cams[ActiveCam].m_fTimeElapsedFloat = RealAccumFromInt(RealMulToInt(percent/100.0f, Cams[ActiveCam].m_uiFinishTime));
 	else if(Cams[(ActiveCam+1)%2].Mode == CCam::MODE_FLYBY)
-		Cams[(ActiveCam+1)%2].m_fTimeElapsedFloat = percent/100.0f * Cams[(ActiveCam+1)%2].m_uiFinishTime;
+		Cams[(ActiveCam+1)%2].m_fTimeElapsedFloat = RealAccumFromInt(RealMulToInt(percent/100.0f, Cams[(ActiveCam+1)%2].m_uiFinishTime));
 }
 
 void
-CCamera::SetParametersForScriptInterpolation(float stopMoving, float catchUp, int32 time)
+CCamera::SetParametersForScriptInterpolation(Real stopMoving, Real catchUp, int32 time)
 {
 	m_fScriptPercentageInterToStopMoving = stopMoving * 0.01f;
 	m_fScriptPercentageInterToCatchUp = catchUp * 0.01f;
@@ -3282,9 +3282,9 @@ CCamera::SetZoomValueCamStringScript(int16 dist)
 #ifdef FREE_CAM
 	if (bFreeCam) {
 		switch (dist) {
-		case 0: m_fCarZoomValueScript = ((CVehicle*)Cams[ActiveCam].CamTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_1 : FREE_CAR_ZOOM_VALUE_1; break;
-		case 1: m_fCarZoomValueScript = ((CVehicle*)Cams[ActiveCam].CamTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_2 : FREE_CAR_ZOOM_VALUE_2; break;
-		case 2: m_fCarZoomValueScript = ((CVehicle*)Cams[ActiveCam].CamTargetEntity)->IsBoat() ? FREE_BOAT_ZOOM_VALUE_3 : FREE_CAR_ZOOM_VALUE_3; break;
+		case 0: m_fCarZoomValueScript = ((CVehicle*)Cams[ActiveCam].CamTargetEntity)->IsBoat() ? Real(FREE_BOAT_ZOOM_VALUE_1) : Real(FREE_CAR_ZOOM_VALUE_1); break;
+		case 1: m_fCarZoomValueScript = ((CVehicle*)Cams[ActiveCam].CamTargetEntity)->IsBoat() ? Real(FREE_BOAT_ZOOM_VALUE_2) : Real(FREE_CAR_ZOOM_VALUE_2); break;
+		case 2: m_fCarZoomValueScript = ((CVehicle*)Cams[ActiveCam].CamTargetEntity)->IsBoat() ? Real(FREE_BOAT_ZOOM_VALUE_3) : Real(FREE_CAR_ZOOM_VALUE_3); break;
 		default: break;
 		}
 	} else
@@ -3302,7 +3302,7 @@ CCamera::SetZoomValueCamStringScript(int16 dist)
 }
 
 void
-CCamera::SetNearClipScript(float clip)
+CCamera::SetNearClipScript(Real clip)
 {
 	m_fNearClipScript = clip;
 	m_bUseNearClipScript = true;
@@ -3313,7 +3313,7 @@ CCamera::SetNearClipScript(float clip)
 void
 CCamera::ProcessFade(void)
 {
-	float fade = (CTimer::GetTimeInMilliseconds() - m_uiFadeTimeStarted)/1000.0f;
+	Real fade = RealFromRatio(CTimer::GetTimeInMilliseconds() - m_uiFadeTimeStarted, 1000);
 	// Why even set CDraw::FadeValue if m_fFLOATingFade sets it anyway?
 	if(m_bFading){
 		if(m_iFadingDirection == FADE_IN){
@@ -3343,14 +3343,14 @@ CCamera::ProcessFade(void)
 				m_fFLOATingFade = 255.0f;
 			}
 		}
-		CDraw::FadeValue = m_fFLOATingFade;
+		CDraw::FadeValue = (uint8)m_fFLOATingFade;
 	}
 }
 
 void
 CCamera::ProcessMusicFade(void)
 {
-	float fade = (CTimer::GetTimeInMilliseconds() - m_uiFadeTimeStartedMusic)/1000.0f;
+	Real fade = RealFromRatio(CTimer::GetTimeInMilliseconds() - m_uiFadeTimeStartedMusic, 1000);
 	if(m_bMusicFading){
 		if(m_iMusicFadingDirection == FADE_IN){
 			if(m_fTimeToFadeMusic == 0.0f)
@@ -3363,8 +3363,8 @@ CCamera::ProcessMusicFade(void)
 				DMAudio.SetEffectsFadeVol(127);
 				DMAudio.SetMusicFadeVol(127);
 			}else{
-				DMAudio.SetEffectsFadeVol(m_fFLOATingFadeMusic/255.0f * 127);
-				DMAudio.SetMusicFadeVol(m_fFLOATingFadeMusic/255.0f * 127);
+				DMAudio.SetEffectsFadeVol((uint8)(m_fFLOATingFadeMusic/255.0f * 127));
+				DMAudio.SetMusicFadeVol((uint8)(m_fFLOATingFadeMusic/255.0f * 127));
 			}
 		}else if(m_iMusicFadingDirection == FADE_OUT){
 			if(m_fTimeToFadeMusic == 0.0f)
@@ -3386,15 +3386,15 @@ CCamera::ProcessMusicFade(void)
 				DMAudio.SetEffectsFadeVol(0);
 				DMAudio.SetMusicFadeVol(0);
 			}else{
-				DMAudio.SetEffectsFadeVol(127 - m_fFLOATingFadeMusic/255.0f * 127);
-				DMAudio.SetMusicFadeVol(127 - m_fFLOATingFadeMusic/255.0f * 127);
+				DMAudio.SetEffectsFadeVol((uint8)(127 - m_fFLOATingFadeMusic/255.0f * 127));
+				DMAudio.SetMusicFadeVol((uint8)(127 - m_fFLOATingFadeMusic/255.0f * 127));
 			}
 		}
 	}
 }
 
 void
-CCamera::Fade(float timeout, int16 direction)
+CCamera::Fade(Real timeout, int16 direction)
 {
 	m_bFading = true;
 	m_iFadingDirection = direction;
@@ -3549,15 +3549,15 @@ CCamera::UpdateAimingCoors(CVector const &coors)
 }
 
 bool
-CCamera::Find3rdPersonCamTargetVector(float dist, CVector pos, CVector &source, CVector &target)
+CCamera::Find3rdPersonCamTargetVector(Real dist, CVector pos, CVector &source, CVector &target)
 {
 	if(CPad::GetPad(0)->GetLookBehindForPed()){
 		source = pos;
 		target = dist*Cams[ActiveCam].CamTargetEntity->GetForward() + source;
 		return false;
 	}else{
-		float angleX = DEGTORAD((m_f3rdPersonCHairMultX-0.5f) * 1.8f * 0.5f * Cams[ActiveCam].FOV * CDraw::GetAspectRatio());
-		float angleY = DEGTORAD((0.5f-m_f3rdPersonCHairMultY) * 1.8f * 0.5f * Cams[ActiveCam].FOV);
+		Real angleX = DEGTORAD((m_f3rdPersonCHairMultX-0.5f) * 1.8f * 0.5f * Cams[ActiveCam].FOV * CDraw::GetAspectRatio());
+		Real angleY = DEGTORAD((0.5f-m_f3rdPersonCHairMultY) * 1.8f * 0.5f * Cams[ActiveCam].FOV);
 		source = Cams[ActiveCam].Source;
 		target = Cams[ActiveCam].Front;
 		target += Cams[ActiveCam].Up * Tan(angleY);
@@ -3569,12 +3569,12 @@ CCamera::Find3rdPersonCamTargetVector(float dist, CVector pos, CVector &source, 
 	}
 }
 
-float
+Real
 CCamera::Find3rdPersonQuickAimPitch(void)
 {
-	float clampedFrontZ = Clamp(Cams[ActiveCam].Front.z, -1.0f, 1.0f);
+	Real clampedFrontZ = Clamp(Cams[ActiveCam].Front.z, -1.0f, 1.0f);
 
-	float rot = Asin(clampedFrontZ);
+	Real rot = Asin(clampedFrontZ);
 
 	return -(DEGTORAD(((0.5f - m_f3rdPersonCHairMultY) * 1.8f * 0.5f * Cams[ActiveCam].FOV)) + rot);
 }
@@ -3594,9 +3594,9 @@ CCamera::CalculateDerivedValues(void)
 {
 	m_cameraMatrix = Invert(GetMatrix());
 
-	float hfov = DEGTORAD(CDraw::GetScaledFOV()/2.0f);
-	float c = Cos(hfov);
-	float s = Sin(hfov);
+	Real hfov = DEGTORAD(CDraw::GetScaledFOV()/2.0f);
+	Real c = Cos(hfov);
+	Real s = Sin(hfov);
 
 	// right plane
 	m_vecFrustumNormals[0] = CVector(c, -s, 0.0f);
@@ -3617,7 +3617,7 @@ CCamera::CalculateDerivedValues(void)
 
 	CamFrontXNorm = GetForward().x;
 	CamFrontYNorm = GetForward().y;
-	float l = Sqrt(SQR(CamFrontXNorm) + SQR(CamFrontYNorm));
+	Real l = Sqrt(SQR(CamFrontXNorm) + SQR(CamFrontYNorm));
 	if(l == 0.0f)
 		CamFrontXNorm = 1.0f;
 	else{
@@ -3650,7 +3650,7 @@ CCamera::IsPointVisible(const CVector &center, const CMatrix *mat)
 }
 
 bool
-CCamera::IsSphereVisible(const CVector &center, float radius, Const CMatrix *mat)
+CCamera::IsSphereVisible(const CVector &center, Real radius, Const CMatrix *mat)
 {
 #ifdef GTA_PS2
 	CVuVector c;
@@ -3673,7 +3673,7 @@ CCamera::IsSphereVisible(const CVector &center, float radius, Const CMatrix *mat
 }
 
 bool
-CCamera::IsSphereVisible(const CVector &center, float radius)
+CCamera::IsSphereVisible(const CVector &center, Real radius)
 {
 #if GTA_VERSION < GTA3_PC_10	// not sure this condition is the right one
 	// Maybe this was a copy of the other function with m_cameraMatrix

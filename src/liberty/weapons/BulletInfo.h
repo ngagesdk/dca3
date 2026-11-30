@@ -8,7 +8,7 @@ class CBulletInfo
 {
 	eWeaponType m_eWeaponType;
 	CEntity* m_pSource;
-	float m_fTimer; // big mistake
+	MsTimeF m_fTimer; // big mistake (a ms timestamp in a float)
 	bool m_bInUse;
 	CVector m_vecPosition;
 	CVector m_vecSpeed;
@@ -21,5 +21,5 @@ public:
 	static void Shutdown(void);
 	static bool AddBullet(CEntity* pSource, eWeaponType type, CVector vecPosition, CVector vecSpeed);
 	static void Update(void);
-	static bool TestForSniperBullet(float x1, float x2, float y1, float y2, float z1, float z2);
+	static bool TestForSniperBullet(Real x1, Real x2, Real y1, Real y2, Real z1, Real z2);
 };

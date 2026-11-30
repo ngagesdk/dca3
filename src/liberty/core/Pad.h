@@ -26,10 +26,10 @@ public:
 	uint32_t A, B, C, D, X, Y, Z;
 	int16 LeftShock, RightShock;
 	int16 NetworkTalk;
-	float GetLeftStickX(void) { return LeftStickX/32767.0f; };
-	float GetLeftStickY(void) { return LeftStickY/32767.0f; };
-	float GetRightStickX(void) { return RightStickX/32767.0f; };
-	float GetRightStickY(void) { return RightStickY/32767.0f; };
+	Real GetLeftStickX(void) { return Real(LeftStickX)/32767.0f; };
+	Real GetLeftStickY(void) { return Real(LeftStickY)/32767.0f; };
+	Real GetRightStickX(void) { return Real(RightStickX)/32767.0f; };
+	Real GetRightStickY(void) { return Real(RightStickY)/32767.0f; };
 
 	bool CheckForInput();
 	void Clear(void);
@@ -50,7 +50,7 @@ public:
 	bool MXB2;
 	char _pad0;
 	
-	float x, y;
+	Real x, y;
 	
 	CMouseControllerState();
 	void Clear();
@@ -200,8 +200,8 @@ public:
 	void UpdateMouse();
 	CControllerState ReconcileTwoControllersInput(CControllerState const &State1, CControllerState const &State2);
 	void StartShake(int16 nDur, uint8 nFreq);
-	void StartShake_Distance(int16 nDur, uint8 nFreq, float fX, float fY, float fz);
-	void StartShake_Train(float fX, float fY);
+	void StartShake_Distance(int16 nDur, uint8 nFreq, Real fX, Real fY, Real fz);
+	void StartShake_Train(Real fX, Real fY);
 #ifdef GTA_PS2_STUFF
 	void AddToCheatString(char c);
 #endif
@@ -315,8 +315,8 @@ public:
 	bool GetMouseX2Up()         { return !OldMouseControllerState.MXB2; }
 
 
-	float GetMouseX() { return NewMouseControllerState.x; }
-	float GetMouseY() { return NewMouseControllerState.y; }
+	Real GetMouseX() { return NewMouseControllerState.x; }
+	Real GetMouseY() { return NewMouseControllerState.y; }
 
 	// keyboard
 	

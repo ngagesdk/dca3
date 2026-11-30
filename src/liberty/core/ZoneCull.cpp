@@ -221,7 +221,7 @@ CCullZones::DoVisibilityTestCullZone(int zoneId, bool findIndices)
 
 	for (int i = CPools::GetTreadablePool()->GetSize() - 1; i >= 0; i--) {
 		CBuilding *building = CPools::GetTreadablePool()->GetSlot(i);
-		if (building != nil && aZones[zoneId].CalcDistToCullZoneSquared(building->GetPosition().x, building->GetPosition().y) < SQR(200.0f)) {
+		if (building != nil && aZones[zoneId].CalcDistToCullZoneSquared(building->GetPosition().x, building->GetPosition().y) < SqrWide(200.0f)) {
 			int start = aZones[zoneId].m_groupIndexCount[0] + aZones[zoneId].m_indexStart;
 			int end = aZones[zoneId].m_groupIndexCount[1] + start;
 
@@ -377,9 +377,9 @@ CCullZones::MarkSubwayAsInvisible(bool visible)
 
 void
 CCullZones::AddCullZone(CVector const &position,
-                        float minx, float maxx,
-                        float miny, float maxy,
-                        float minz, float maxz,
+                        Real minx, Real maxx,
+                        Real miny, Real maxy,
+                        Real minz, Real maxz,
                         uint16 flag, int16 wantedLevel)
 {
 	CCullZone *cull;
@@ -743,18 +743,18 @@ CCullZone::DoStuffEnteringZone_OneTreadable(uint16 i)
 	}
 }
 
-float
-CCullZone::CalcDistToCullZoneSquared(float x, float y)
+Wide
+CCullZone::CalcDistToCullZoneSquared(Real x, Real y)
 {
-	float rx, ry;
+	Wide rx, ry;
 
-	if (x < minx) rx = sq(x - minx);
-	else if (x > maxx) rx = sq(x - maxx);
-	else rx = 0.0f;
+	if (x < minx) rx = SqrWide(x - minx);
+	else if (x > maxx) rx = SqrWide(x - maxx);
+	else rx = Real(0);
 
-	if (y < miny) ry = sq(y - miny);
-	else if (y > maxy) ry = sq(y - maxy);
-	else ry = 0.0f;
+	if (y < miny) ry = SqrWide(y - miny);
+	else if (y > maxy) ry = SqrWide(y - maxy);
+	else ry = Real(0);
 
 	return rx + ry;
 }
@@ -827,8 +827,8 @@ CCullZone::IsEntityCloseEnoughToZone(CEntity *entity, bool checkLevel)
 	const CVector &pos = entity->GetPosition();
 
 	CSimpleModelInfo *minfo = (CSimpleModelInfo*)CModelInfo::GetModelInfo(entity->GetModelIndex());
-	float distToZone = CalcDistToCullZone(pos.x, pos.y);
-	float lodDist;
+	Real distToZone = CalcDistToCullZone(pos.x, pos.y);
+	Real lodDist;
 	if (minfo->m_noFade)
 		lodDist = minfo->GetLargestLodDistance() + STREAM_DISTANCE;
 	else
@@ -841,7 +841,7 @@ CCullZone::IsEntityCloseEnoughToZone(CEntity *entity, bool checkLevel)
 }
 
 bool
-CCullZone::PointFallsWithinZone(CVector pos, float radius)
+CCullZone::PointFallsWithinZone(CVector pos, Real radius)
 {
 	if(minx - radius > pos.x ||
 	   maxx + radius < pos.x ||
@@ -922,7 +922,7 @@ int32 aTestPointsY[100];
 int32 aTestPointsZ[100];
 CVector aTestPoints[100];
 int32 ElementsX, ElementsY, ElementsZ;
-float StepX, StepY, StepZ;
+Real StepX, StepY, StepZ;
 int32 Memsize;
 uint8 *pMem;
 #define MEM(x, y, z) pMem[((x)*ElementsY + (y))*ElementsZ + (z)]
@@ -942,9 +942,9 @@ CCullZone::FindTestPoints()
 	static int CZNumber;
 
 	NumTestPoints = 0;
-	ElementsX = (maxx-minx) < 1.0f ? 2 : (maxx-minx)+1.0f;
-	ElementsY = (maxy-miny) < 1.0f ? 2 : (maxy-miny)+1.0f;
-	ElementsZ = (maxz-minz) < 1.0f ? 2 : (maxz-minz)+1.0f;
+	ElementsX = (maxx-minx) < 1.0f ? 2 : (int)((maxx-minx)+1.0f);
+	ElementsY = (maxy-miny) < 1.0f ? 2 : (int)((maxy-miny)+1.0f);
+	ElementsZ = (maxz-minz) < 1.0f ? 2 : (int)((maxz-minz)+1.0f);
 	if(ElementsX > 32) ElementsX = 32;
 	if(ElementsY > 32) ElementsY = 32;
 	if(ElementsZ > 32) ElementsZ = 32;
@@ -957,11 +957,11 @@ CCullZone::FindTestPoints()
 	memset(pMem, 0, Memsize);
 
 	// indices of center
-	int x = ElementsX * (position.x-minx)/(maxx-minx);
+	int x = (int)((position.x-minx)/(maxx-minx) * ElementsX);	// ratio first: Elements*coord overflows a Real
 	x = Clamp(x, 0, ElementsX-1);
-	int y = ElementsY * (position.y-miny)/(maxy-miny);
+	int y = (int)((position.y-miny)/(maxy-miny) * ElementsY);	// ratio first: Elements*coord overflows a Real
 	y = Clamp(y, 0, ElementsY-1);
-	int z = ElementsZ * (position.z-minz)/(maxz-minz);
+	int z = (int)((position.z-minz)/(maxz-minz) * ElementsZ);	// ratio first: Elements*coord overflows a Real
 	z = Clamp(z, 0, ElementsZ-1);
 
 	// Mark which test points inside the zone are not occupied by buildings.
@@ -983,9 +983,9 @@ CCullZone::FindTestPoints()
 					if(!(MEM(x, y, z) & FLAG_FREE) || MEM(x, y, z) & FLAG_PROCESSED)
 						continue;
 
-					float pX = x*StepX + minx;
-					float pY = y*StepY + miny;
-					float pZ = z*StepZ + minz;
+					Real pX = x*StepX + minx;
+					Real pY = y*StepY + miny;
+					Real pZ = z*StepZ + minz;
 
 					if(x > 0 && !(MEM(x-1, y, z) & (FLAG_FREE | FLAG_PROCESSED)) &&
 					   !TestLine(CVector(pX, pY, pZ), CVector(pX-StepX, pY, pZ)))
@@ -1432,9 +1432,9 @@ CCullZone::FindTestPoints()
 	// add some hardcoded test points
 	for(int i = 0; i < ARRAY_SIZE(ExtraFudgePointsCoors); i++)
 		if(PointFallsWithinZone(ExtraFudgePointsCoors[i], 0.0f)){
-			x = ElementsX * (ExtraFudgePointsCoors[i].x-minx)/(maxx-minx);
-			y = ElementsY * (ExtraFudgePointsCoors[i].y-miny)/(maxy-miny);
-			z = ElementsZ * (ExtraFudgePointsCoors[i].z-minz)/(maxz-minz);
+			x = (int)((ExtraFudgePointsCoors[i].x-minx)/(maxx-minx) * ElementsX);	// ratio first: Elements*coord overflows a Real
+			y = (int)((ExtraFudgePointsCoors[i].y-miny)/(maxy-miny) * ElementsY);	// ratio first: Elements*coord overflows a Real
+			z = (int)((ExtraFudgePointsCoors[i].z-minz)/(maxz-minz) * ElementsZ);	// ratio first: Elements*coord overflows a Real
 			if(MEM(x, y, z) & FLAG_FREE){
 				aTestPointsX[NumTestPoints] = x;
 				aTestPointsY[NumTestPoints] = y;
@@ -1472,15 +1472,15 @@ CCullZone::FindTestPoints()
 }
 
 bool
-CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CEntity *LODentity)
+CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, Real extraDist, CEntity *LODentity)
 {
 	CColModel *colmodel = entity->GetColModel();
-	float boundMaxX = colmodel->boundingBox.max.x;
-	float boundMaxY = colmodel->boundingBox.max.y;
-	float boundMaxZ = colmodel->boundingBox.max.z;
-	float boundMinX = colmodel->boundingBox.min.x;
-	float boundMinY = colmodel->boundingBox.min.y;
-	float boundMinZ = colmodel->boundingBox.min.z;
+	Real boundMaxX = colmodel->boundingBox.max.x;
+	Real boundMaxY = colmodel->boundingBox.max.y;
+	Real boundMaxZ = colmodel->boundingBox.max.z;
+	Real boundMinX = colmodel->boundingBox.min.x;
+	Real boundMinY = colmodel->boundingBox.min.y;
+	Real boundMinZ = colmodel->boundingBox.min.z;
 	if(LODentity){
 		colmodel = LODentity->GetColModel();
 		boundMaxX = Max(boundMaxX, colmodel->boundingBox.max.x);
@@ -1507,29 +1507,29 @@ CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CE
 	// If building intersects zone at all, it's visible
 	int x, y, z;
 	for(x = 0; x < 9; x++){
-		CVector posX = vecMin + x/8.0f*dirx;
+		CVector posX = vecMin + Real(x)/8*dirx;
 		for(y = 0; y < 9; y++){
-			CVector posY = posX + y/8.0f*diry;
+			CVector posY = posX + Real(y)/8*diry;
 			for(z = 0; z < 9; z++){
- 				CVector posZ = posY + z/8.0f*dirz;
+ 				CVector posZ = posY + Real(z)/8*dirz;
 				if(PointFallsWithinZone(posZ, 2.0f))
 					return true;
 			}
 		}
 	}
 
-	float distToZone = CalcDistToCullZone(entity->GetPosition().x, entity->GetPosition().y)/15.0f;
+	Real distToZone = CalcDistToCullZone(entity->GetPosition().x, entity->GetPosition().y)/15.0f;
 	distToZone = Max(distToZone, 7.0f);
-	int numX = (boundMaxX - boundMinX)/distToZone + 2.0f;
-	int numY = (boundMaxY - boundMinY)/distToZone + 2.0f;
-	int numZ = (boundMaxZ - boundMinZ)/distToZone + 2.0f;
+	int numX = (int)((boundMaxX - boundMinX)/distToZone + 2.0f);
+	int numY = (int)((boundMaxY - boundMinY)/distToZone + 2.0f);
+	int numZ = (int)((boundMaxZ - boundMinZ)/distToZone + 2.0f);
 
-	float stepX = 1.0f/(numX-1);
-	float stepY = 1.0f/(numY-1);
-	float stepZ = 1.0f/(numZ-1);
-	float midX = (boundMaxX + boundMinX)/2.0f;
-	float midY = (boundMaxY + boundMinY)/2.0f;
-	float midZ = (boundMaxZ + boundMinZ)/2.0f;
+	Real stepX = Real(1)/(numX-1);
+	Real stepY = Real(1)/(numY-1);
+	Real stepZ = Real(1)/(numZ-1);
+	Real midX = (boundMaxX + boundMinX)/2.0f;
+	Real midY = (boundMaxY + boundMinY)/2.0f;
+	Real midZ = (boundMaxZ + boundMinZ)/2.0f;
 
 	// check both xy planes
 	for(int i = 0; i < NumTestPoints; i++){
@@ -1541,9 +1541,9 @@ CCullZone::TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CE
 
 		CVector ray = entity->GetPosition() - testPoint;
 
-		float dotX = DotProduct(ray, dirx);
-		float dotY = DotProduct(ray, diry);
-		float dotZ = DotProduct(ray, dirz);
+		Real dotX = DotProduct(ray, dirx);
+		Real dotY = DotProduct(ray, diry);
+		Real dotZ = DotProduct(ray, dirz);
 
 		for(x = 0; x < numX; x++){
 			CVector pMinZ = vecMin + x*stepX*dirx;

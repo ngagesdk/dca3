@@ -8,7 +8,7 @@ public:
 	// atomics[2] is often a pointer to the non-LOD modelinfo
 	RpAtomic *m_atomics[3];
 	// m_lodDistances[2] holds the near distance for LODs
-	float  m_lodDistances[3];
+	Real  m_lodDistances[3];
 	uint8  m_numAtomics;
 	uint8  m_alpha;
 	/* // For reference, PS2 has:
@@ -47,11 +47,11 @@ public:
 	void Init(void);
 	void IncreaseAlpha(void);
 	void SetAtomic(int n, RpAtomic *atomic);
-	void SetLodDistances(float *dist);
-	float GetLodDistance(int i);
-	float GetNearDistance(void);
-	float GetLargestLodDistance(void);
-	RpAtomic *GetAtomicFromDistance(float dist);
+	void SetLodDistances(Real *dist);
+	Real GetLodDistance(int i);
+	Real GetNearDistance(void);
+	Real GetLargestLodDistance(void);
+	RpAtomic *GetAtomicFromDistance(Real dist);
 	void FindRelatedModel(void);
 	void SetupBigBuilding(void);
 

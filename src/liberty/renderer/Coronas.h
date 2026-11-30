@@ -13,10 +13,10 @@ struct CRegisteredCorona
 	uint8 alpha;		// alpha when fully visible
 	uint8 fadeAlpha;	// actual value used for rendering, faded
 	CVector coors;
-	float size;
-	float someAngle;
+	Real size;
+	Real someAngle;
 	bool registeredThisFrame;
-	float drawDist;
+	Real drawDist;
 	int8 flareType;
 	int8 reflection;
 
@@ -27,10 +27,10 @@ struct CRegisteredCorona
 	uint8 sightClear : 1;
 
 	bool renderReflection;
-	float heightAboveRoad;
+	Real heightAboveRoad;
 
-	float prevX[6];
-	float prevY[6];
+	Real prevX[6];
+	Real prevY[6];
 	uint8 prevRed[6];
 	uint8 prevGreen[6];
 	uint8 prevBlue[6];
@@ -78,9 +78,9 @@ public:
 		STREAK_ON,
 	};
 
-	static float LightsMult;
-	static float SunScreenY;
-	static float SunScreenX;
+	static Real LightsMult;
+	static Real SunScreenY;
+	static Real SunScreenX;
 	static bool bSmallMoon;
 	static bool SunBlockedByClouds;
 	static int bChangeBrightnessImmediately;
@@ -89,12 +89,12 @@ public:
 	static void Shutdown(void);
 	static void Update(void);
 	static void RegisterCorona(uint32 id, uint8 red, uint8 green, uint8 blue, uint8 alpha,
-		const CVector &coors, float size, float drawDist, RwTexture *tex,
-		int8 flareType, uint8 reflection, uint8 LOScheck, uint8 drawStreak, float someAngle);
+		const CVector &coors, Real size, Real drawDist, RwTexture *tex,
+		int8 flareType, uint8 reflection, uint8 LOScheck, uint8 drawStreak, Real someAngle);
 	static void RegisterCorona(uint32 id, uint8 red, uint8 green, uint8 blue, uint8 alpha,
-		const CVector &coors, float size, float drawDist, uint8 type,
-		int8 flareType, uint8 reflection, uint8 LOScheck, uint8 drawStreak, float someAngle);
-	static void UpdateCoronaCoors(uint32 id, const CVector &coors, float drawDist, float someAngle);
+		const CVector &coors, Real size, Real drawDist, uint8 type,
+		int8 flareType, uint8 reflection, uint8 LOScheck, uint8 drawStreak, Real someAngle);
+	static void UpdateCoronaCoors(uint32 id, const CVector &coors, Real drawDist, Real someAngle);
 	static void Render(void);
 	static void RenderReflections(void);
 	static void DoSunAndMoon(void);

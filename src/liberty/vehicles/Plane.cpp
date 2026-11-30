@@ -25,27 +25,27 @@ int32 NumPathNodes;
 int32 NumPath2Nodes;
 int32 NumPath3Nodes;
 int32 NumPath4Nodes;
-float TotalLengthOfFlightPath;
-float TotalLengthOfFlightPath2;
-float TotalLengthOfFlightPath3;
-float TotalLengthOfFlightPath4;
-float TotalDurationOfFlightPath;
-float TotalDurationOfFlightPath2;
-float TotalDurationOfFlightPath3;
-float TotalDurationOfFlightPath4;
-float LandingPoint;
-float TakeOffPoint;
+Real TotalLengthOfFlightPath;
+Real TotalLengthOfFlightPath2;
+Real TotalLengthOfFlightPath3;
+Real TotalLengthOfFlightPath4;
+Real TotalDurationOfFlightPath;
+Real TotalDurationOfFlightPath2;
+Real TotalDurationOfFlightPath3;
+Real TotalDurationOfFlightPath4;
+Real LandingPoint;
+Real TakeOffPoint;
 CPlaneInterpolationLine aPlaneLineBits[6];
 
-float PlanePathPosition[3];
-float OldPlanePathPosition[3];
-float PlanePathSpeed[3];
-float PlanePath2Position[3];
-float PlanePath3Position;
-float PlanePath4Position;
-float PlanePath2Speed[3];
-float PlanePath3Speed;
-float PlanePath4Speed;
+Real PlanePathPosition[3];
+Real OldPlanePathPosition[3];
+Real PlanePathSpeed[3];
+Real PlanePath2Position[3];
+Real PlanePath3Position;
+Real PlanePath4Position;
+Real PlanePath2Speed[3];
+Real PlanePath3Speed;
+Real PlanePath4Speed;
 
 
 enum
@@ -72,8 +72,8 @@ CPlane::CPlane(int32 id, uint8 CreatedBy)
 	pHandling = mod_HandlingManager.GetHandlingData((tVehicleType)mi->m_handlingId);
 	SetModelIndex(id);
 
-	m_fMass = 100000000.0f;
-	m_fTurnMass = 100000000.0f;
+	m_fMass = MASS_IMMOVABLE;
+	m_fTurnMass = MASS_IMMOVABLE;
 	m_fAirResistance = 0.9994f;
 	m_fElasticity = 0.05f;
 
@@ -160,13 +160,13 @@ CPlane::ProcessControl(void)
 			}
 			if(frm >= 40 && frm <= 80 && frm & 1){
 				if(frm & 1){
-					pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
-					pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
+					pos.x = Real((int)(CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
+					pos.z = Real((int)(CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
 					pos.y = frm - 40;
 					pos = GetMatrix() * pos;
 				}else{
-					pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
-					pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
+					pos.x = Real((int)(CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
+					pos.z = Real((int)(CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.2f;
 					pos.y = 40 - frm;
 					pos = GetMatrix() * pos;
 				}
@@ -203,7 +203,7 @@ CPlane::ProcessControl(void)
 					dir.x = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
 					dir.y = CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
 					dir.z = CGeneral::GetRandomNumberInRange(0.0f, 2.0f);
-					int rotSpeed = CGeneral::GetRandomNumberInRange(30.0f, 20.0f);
+					int rotSpeed = (int)CGeneral::GetRandomNumberInRange(30.0f, 20.0f);
 					if(CGeneral::GetRandomNumber() & 1)
 						rotSpeed = -rotSpeed;
 					int f = ++nFrameGen & 3;
@@ -214,14 +214,14 @@ CPlane::ProcessControl(void)
 			}
 			if(frm >= 40 && frm <= 60 && frm & 1){
 				if(frm & 1){
-					pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
-					pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
-					pos.y = (frm - 40)*0.3f;
+					pos.x = Real((int)(CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
+					pos.z = Real((int)(CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
+					pos.y = Real(frm - 40)*0.3f;
 					pos = GetMatrix() * pos;
 				}else{
-					pos.x = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
-					pos.z = ((CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
-					pos.y = (40 - frm)*0.3f;
+					pos.x = Real((int)(CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
+					pos.z = Real((int)(CGeneral::GetRandomNumber() & 0x3F) - 32) * 0.1f;
+					pos.y = Real(40 - frm)*0.3f;
 					pos = GetMatrix() * pos;
 				}
 				CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_HELI, pos, 0);
@@ -249,13 +249,13 @@ CPlane::ProcessControl(void)
 	// Update plane position and speed
 	if(GetModelIndex() == MI_AIRTRAIN || !m_isFarAway || ((CTimer::GetFrameCounter() + m_randomSeed) & 7) == 0){
 		if(GetModelIndex() == MI_AIRTRAIN){
-			float pathPositionRear = PlanePathPosition[m_nPlaneId] - 30.0f;
+			Real pathPositionRear = PlanePathPosition[m_nPlaneId] - 30.0f;
 			if(pathPositionRear < 0.0f)
 				pathPositionRear += TotalLengthOfFlightPath;
-			float pathPosition = pathPositionRear + 30.0f;
+			Real pathPosition = pathPositionRear + 30.0f;
 
-			float pitch = 0.0f;
-			float distSinceTakeOff = pathPosition - TakeOffPoint;
+			Real pitch = 0.0f;
+			Real distSinceTakeOff = pathPosition - TakeOffPoint;
 			if(distSinceTakeOff <= 0.0f && distSinceTakeOff > -70.0f){
 				// shortly before take off
 				pitch = 1.0f - distSinceTakeOff/-70.0f;
@@ -264,7 +264,7 @@ CPlane::ProcessControl(void)
 				pitch = 1.0f - distSinceTakeOff/100.0f;
 			}
 
-			float distSinceLanding = pathPosition - LandingPoint;
+			Real distSinceLanding = pathPosition - LandingPoint;
 			if(distSinceLanding <= 0.0f && distSinceLanding > -200.0f){
 				// shortly before landing
 				pitch = 1.0f - distSinceLanding/-200.0f;
@@ -275,7 +275,7 @@ CPlane::ProcessControl(void)
 
 
 			// Advance current node to appropriate position
-			float pos1, pos2;
+			Real pos1, pos2;
 			int nextTrackNode = m_nCurPathNode + 1;
 			pos1 = pPathNodes[m_nCurPathNode].t;
 			if(nextTrackNode < NumPathNodes)
@@ -298,14 +298,14 @@ CPlane::ProcessControl(void)
 			bool bothOnGround = pPathNodes[m_nCurPathNode].bOnGround && pPathNodes[nextTrackNode].bOnGround;
 			if(PlanePathPosition[m_nPlaneId] >= LandingPoint && OldPlanePathPosition[m_nPlaneId] < LandingPoint)
 				DMAudio.PlayOneShot(m_audioEntityId, SOUND_PLANE_ON_GROUND, 0.0f);
-			float dist = pPathNodes[nextTrackNode].t - pPathNodes[m_nCurPathNode].t;
+			Real dist = pPathNodes[nextTrackNode].t - pPathNodes[m_nCurPathNode].t;
 			if(dist < 0.0f)
 				dist += TotalLengthOfFlightPath;
-			float f = (pathPositionRear - pPathNodes[m_nCurPathNode].t)/dist;
+			Real f = (pathPositionRear - pPathNodes[m_nCurPathNode].t)/dist;
 			CVector posRear = (1.0f - f)*pPathNodes[m_nCurPathNode].p + f*pPathNodes[nextTrackNode].p;
 
 			// Same for the front
-			float pathPositionFront = pathPositionRear + 60.0f;
+			Real pathPositionFront = pathPositionRear + 60.0f;
 			if(pathPositionFront > TotalLengthOfFlightPath)
 				pathPositionFront -= TotalLengthOfFlightPath;
 			int curPathNodeFront = m_nCurPathNode;
@@ -335,7 +335,7 @@ CPlane::ProcessControl(void)
 			CVector posFront = (1.0f - f)*pPathNodes[curPathNodeFront].p + f*pPathNodes[nextPathNodeFront].p;
 
 			// And for another point 60 units in front of the plane, used to calculate roll
-			float pathPositionFront2 = pathPositionFront + 60.0f;
+			Real pathPositionFront2 = pathPositionFront + 60.0f;
 			if(pathPositionFront2 > TotalLengthOfFlightPath)
 				pathPositionFront2 -= TotalLengthOfFlightPath;
 			int curPathNodeFront2 = m_nCurPathNode;
@@ -390,12 +390,12 @@ CPlane::ProcessControl(void)
 			m_fSpeed = PlanePathSpeed[m_nPlaneId]/60.0f;
 			m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
 
-			m_isFarAway = !((posFront - TheCamera.GetPosition()).MagnitudeSqr2D() < sq(300.0f));
+			m_isFarAway = !((posFront - TheCamera.GetPosition()).MagnitudeSqr2D() < SqrWide(300.0f));
 		}else{
-			float planePathPosition;
-			float totalLengthOfFlightPath;
+			Real planePathPosition;
+			Real totalLengthOfFlightPath;
 			CPlaneNode *pathNodes;
-			float planePathSpeed;
+			Real planePathSpeed;
 			int numPathNodes;
 
 			if(m_bIsDrugRunCesna){
@@ -427,10 +427,10 @@ CPlane::ProcessControl(void)
 			}
 
 			// Advance current node to appropriate position
-			float pathPositionRear = planePathPosition - 10.0f;
+			Real pathPositionRear = planePathPosition - 10.0f;
 			if(pathPositionRear < 0.0f)
 				pathPositionRear += totalLengthOfFlightPath;
-			float pos1, pos2;
+			Real pos1, pos2;
 			int nextTrackNode = m_nCurPathNode + 1;
 			pos1 = pathNodes[m_nCurPathNode].t;
 			if(nextTrackNode < numPathNodes)
@@ -450,14 +450,14 @@ CPlane::ProcessControl(void)
 					pos2 = totalLengthOfFlightPath;
 				}
 			}
-			float dist = pathNodes[nextTrackNode].t - pathNodes[m_nCurPathNode].t;
+			Real dist = pathNodes[nextTrackNode].t - pathNodes[m_nCurPathNode].t;
 			if(dist < 0.0f)
 				dist += totalLengthOfFlightPath;
-			float f = (pathPositionRear - pathNodes[m_nCurPathNode].t)/dist;
+			Real f = (pathPositionRear - pathNodes[m_nCurPathNode].t)/dist;
 			CVector posRear = (1.0f - f)*pathNodes[m_nCurPathNode].p + f*pathNodes[nextTrackNode].p;
 
 			// Same for the front
-			float pathPositionFront = pathPositionRear + 20.0f;
+			Real pathPositionFront = pathPositionRear + 20.0f;
 			if(pathPositionFront > totalLengthOfFlightPath)
 				pathPositionFront -= totalLengthOfFlightPath;
 			int curPathNodeFront = m_nCurPathNode;
@@ -487,7 +487,7 @@ CPlane::ProcessControl(void)
 			CVector posFront = (1.0f - f)*pathNodes[curPathNodeFront].p + f*pathNodes[nextPathNodeFront].p;
 
 			// And for another point 30 units in front of the plane, used to calculate roll
-			float pathPositionFront2 = pathPositionFront + 30.0f;
+			Real pathPositionFront2 = pathPositionFront + 30.0f;
 			if(pathPositionFront2 > totalLengthOfFlightPath)
 				pathPositionFront2 -= totalLengthOfFlightPath;
 			int curPathNodeFront2 = m_nCurPathNode;
@@ -537,7 +537,7 @@ CPlane::ProcessControl(void)
 			m_fSpeed = planePathSpeed/60.0f;
 			m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
 
-			m_isFarAway = !((posFront - TheCamera.GetPosition()).MagnitudeSqr2D() < sq(300.0f));
+			m_isFarAway = !((posFront - TheCamera.GetPosition()).MagnitudeSqr2D() < SqrWide(300.0f));
 		}
 	}
 
@@ -589,12 +589,12 @@ CPlane::PreRender(void)
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
 
 	CVector lookVector = GetPosition() - TheCamera.GetPosition();
-	float camDist = lookVector.Magnitude();
+	Real camDist = lookVector.Magnitude();
 	if(camDist != 0.0f)
 		lookVector *= 1.0f/camDist;
 	else
 		lookVector = CVector(1.0f, 0.0f, 0.0f);
-	float behindness = DotProduct(lookVector, GetForward());
+	Real behindness = DotProduct(lookVector, GetForward());
 
 	// Wing lights
 	if(behindness < 0.0f){
@@ -604,8 +604,8 @@ CPlane::PreRender(void)
 		CVector lightL = lightR;
 		lightL -= GetRight()*2.0f*lightPos.x;
 
-		float intensity = -0.6f*behindness + 0.4f;
-		float size = 1.0f - behindness;
+		Real intensity = -0.6f*behindness + 0.4f;
+		Real size = 1.0f - behindness;
 
 		if(behindness < -0.9f && camDist < 50.0f){
 			// directly in front
@@ -684,15 +684,15 @@ CPlane::InitPlanes(void)
 		}
 
 		// Animation
-		float time = 0.0f;
-		float position = 0.0f;
+		Real time = 0.0f;
+		Real position = 0.0f;
 		// Start on ground with slow speed
 		aPlaneLineBits[0].type = 1;
 		aPlaneLineBits[0].time = time;
 		aPlaneLineBits[0].position = position;
 		aPlaneLineBits[0].speed = TAXI_SPEED;
 		aPlaneLineBits[0].acceleration = 0.0f;
-		float dist = (TakeOffPoint-600.0f) - position;
+		Real dist = (TakeOffPoint-600.0f) - position;
 		time += dist/TAXI_SPEED;
 		position += dist;
 
@@ -798,7 +798,7 @@ CPlane::Shutdown(void)
 }
 
 CPlaneNode*
-CPlane::LoadPath(char const *filename, int32 &numNodes, float &totalLength, bool loop)
+CPlane::LoadPath(char const *filename, int32 &numNodes, Real &totalLength, bool loop)
 {
 	int bp, lp;
 	int i;
@@ -819,18 +819,24 @@ CPlane::LoadPath(char const *filename, int32 &numNodes, float &totalLength, bool
 		bp++;
 		// BUG: game doesn't terminate string
 		gString[lp] = '\0';
-		sscanf(gString, "%f %f %f", &nodes[i].p.x, &nodes[i].p.y, &nodes[i].p.z);
+		ScanReals(gString, "%f %f %f", &nodes[i].p.x, &nodes[i].p.y, &nodes[i].p.z);
 	}
 
 	// Calculate length of segments and path
-	totalLength = 0.0f;
+	// (summed in a RealAccum: on the N-Gage a path longer than 32,767 units would not fit a Real)
+	RealAccum sum = Real(0);
 	for(i = 0; i < numNodes; i++){
-		nodes[i].t = totalLength;
-		float l = (nodes[(i+1) % numNodes].p - nodes[i].p).Magnitude2D();
+		nodes[i].t = sum;
+		Real l = (nodes[(i+1) % numNodes].p - nodes[i].p).Magnitude2D();
 		if(!loop && i == numNodes-1)
 			l = 0.0f;
-		totalLength += l;
+		sum += l;
 	}
+#ifdef GTA_NGAGE
+	if(sum > Wide(Real(32000)))
+		debug("CPlane::LoadPath: %s is longer than the Real range\n", filename);
+#endif
+	totalLength = sum;
 
 	return nodes;
 }
@@ -840,7 +846,7 @@ CPlane::UpdatePlanes(void)
 {
 	int i, j;
 	uint32 time;
-	float t, deltaT;
+	Real t, deltaT;
 
 	if(CReplay::IsPlayingBack())
 		return;
@@ -848,7 +854,7 @@ CPlane::UpdatePlanes(void)
 	// Jumbo jets
 	time = CTimer::GetTimeInMilliseconds();
 	for(i = 0; i < 3; i++){
-		t = TotalDurationOfFlightPath * (float)(time & 0x7FFFF)/0x80000;
+		t = RealMulFrac(TotalDurationOfFlightPath, time & 0x7FFFF, 0x80000);
 		// find current frame
 		for(j = 0; t > aPlaneLineBits[j+1].time; j++);
 
@@ -861,11 +867,11 @@ CPlane::UpdatePlanes(void)
 			break;
 		case 1:	// moving with constant speed
 			PlanePathPosition[i] = aPlaneLineBits[j].position + aPlaneLineBits[j].speed*deltaT;
-			PlanePathSpeed[i] = (TotalDurationOfFlightPath*1000.0f/0x80000) * aPlaneLineBits[j].speed;
+			PlanePathSpeed[i] = (TotalDurationOfFlightPath / 524.288f) * aPlaneLineBits[j].speed;
 			break;
 		case 2:	// accelerating/braking
 			PlanePathPosition[i] = aPlaneLineBits[j].position + (aPlaneLineBits[j].speed + aPlaneLineBits[j].acceleration*deltaT)*deltaT;
-			PlanePathSpeed[i] = (TotalDurationOfFlightPath*1000.0f/0x80000)*aPlaneLineBits[j].speed + 2.0f*aPlaneLineBits[j].acceleration*deltaT;
+			PlanePathSpeed[i] = (TotalDurationOfFlightPath / 524.288f)*aPlaneLineBits[j].speed + 2.0f*aPlaneLineBits[j].acceleration*deltaT;
 			break;
 		}
 
@@ -875,6 +881,30 @@ CPlane::UpdatePlanes(void)
 
 	time = CTimer::GetTimeInMilliseconds();
 
+#ifdef GTA_NGAGE
+	// path length x (elapsed ms / window ms) in 64 bits: the float form multiplies
+	// ms (up to 524,287) by a speed, and speed = length/window is only ~2,000 Q16.16 steps
+	{
+		Real len2 = CRUISE_SPEED * TotalDurationOfFlightPath2;
+		PlanePath2Position[0] = RealMulFrac(len2, time & 0x7FFFF, 0x80000);
+		PlanePath2Position[1] = RealMulFrac(len2, (time + 0x80000/3) & 0x7FFFF, 0x80000);
+		PlanePath2Position[2] = RealMulFrac(len2, (time + 0x80000/3*2) & 0x7FFFF, 0x80000);
+		PlanePath2Speed[0] = PlanePath2Speed[1] = PlanePath2Speed[2] = RealMulFrac(len2, 1, 0x80000);
+	}
+
+	if(CesnaMissionStatus == CESNA_STATUS_FLYING){
+		Real len3 = CRUISE_SPEED*TotalDurationOfFlightPath3;
+		PlanePath3Speed = RealMulFrac(len3, 1, 0x20000);
+		PlanePath3Position = RealMulFrac(len3, (time - CesnaMissionStartTime) & 0x1FFFF, 0x20000);
+		if(time - CesnaMissionStartTime >= 128072)
+			CesnaMissionStatus = CESNA_STATUS_LANDED;
+	}
+
+	if(DropOffCesnaMissionStatus == CESNA_STATUS_FLYING){
+		Real len4 = CRUISE_SPEED*TotalDurationOfFlightPath4;
+		PlanePath4Speed = RealMulFrac(len4, 1, 0x80000);
+		PlanePath4Position = RealMulFrac(len4, (time - DropOffCesnaMissionStartTime) & 0x7FFFF, 0x80000);
+#else
 	t = TotalDurationOfFlightPath2/0x80000;
 	PlanePath2Position[0] = CRUISE_SPEED * (time & 0x7FFFF)*t;
 	PlanePath2Position[1] = CRUISE_SPEED * ((time + 0x80000/3) & 0x7FFFF)*t;
@@ -893,6 +923,7 @@ CPlane::UpdatePlanes(void)
 	if(DropOffCesnaMissionStatus == CESNA_STATUS_FLYING){
 		PlanePath4Speed = CRUISE_SPEED*TotalDurationOfFlightPath4/0x80000;
 		PlanePath4Position = PlanePath4Speed * ((time - DropOffCesnaMissionStartTime) & 0x7FFFF);
+#endif
 		if(time - DropOffCesnaMissionStartTime >= 521288)
 			DropOffCesnaMissionStatus = CESNA_STATUS_LANDED;
 	}

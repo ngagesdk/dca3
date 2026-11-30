@@ -19,8 +19,8 @@ CCutsceneObject::CCutsceneObject(void)
 	bUsesCollision = false;
 	bStreamingDontDelete = true;
 	ObjectCreatedBy = CUTSCENE_OBJECT;
-	m_fMass = 1.0f;
-	m_fTurnMass = 1.0f;
+	m_fMass = KG(1.0f);
+	m_fTurnMass = KG(1.0f);
 
 #ifdef PED_SKIN
 	bRenderHead = true;
@@ -136,7 +136,7 @@ CCutsceneObject::SetupLighting(void)
 		WorldReplaceNormalLightsWithScorched(Scene.world, 0.1f);
 	}else{
 		CVector coors = GetPosition();
-		float lighting = CPointLights::GenerateLightsAffectingObject(&coors);
+		Real lighting = CPointLights::GenerateLightsAffectingObject(&coors);
 		if(!bHasBlip && lighting != 1.0f){
 			SetAmbientAndDirectionalColours(lighting);
 			return true;

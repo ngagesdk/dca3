@@ -6,7 +6,7 @@ public:
 	bool active;
 	bool updatedLastFrame;
 	uint32 id;
-	float segmentLength;
+	Real segmentLength;
 	CVector pos[6];
 	CVector speed[6];
 
@@ -20,6 +20,6 @@ class CAntennas
 public:
 	static void Init(void);
 	static void Update(void);
-	static void RegisterOne(uint32 id, CVector dir, CVector position, float length);
+	static void RegisterOne(uint32 id, CVector dir, CVector position, Real length);
 	static void Render(void);
 };

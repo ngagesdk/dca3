@@ -57,8 +57,8 @@ CHeli::CHeli(int32 id, uint8 CreatedBy)
 	m_heliStatus = HELI_STATUS_HOVER;
 	m_pathState = 0;
 
-	m_fMass = 100000000.0f;
-	m_fTurnMass = 100000000.0f;
+	m_fMass = MASS_IMMOVABLE;
+	m_fTurnMass = MASS_IMMOVABLE;
 	m_fAirResistance = 0.9994f;
 	m_fElasticity = 0.05f;
 
@@ -97,18 +97,18 @@ CHeli::SetModelIndex(uint32 id)
 	CClumpModelInfo::FillFrameArray(GetClump(), m_aHeliNodes);
 }
 
-static float CatalinaTargetX[7] = { -478.0, -677.0, -907.0, -1095.0, -1152.0, -1161.0, -1161.0 };
-static float CatalinaTargetY[7] = { 227.0, 206.0, 210.0, 242.0, 278.0, 341.0, 341.0 };
-static float CatalinaTargetZ[7] = { 77.0, 66.0, 60.0, 53.0, 51.0, 46.0, 30.0 };
-static float DamPathX[6] = { -1191.0, -1176.0, -1128.0, -1072.0, -1007.0, -971.0 };
-static float DamPathY[6] = { 350.0, 388.0, 429.0, 447.0, 449.0, 416.0 };
-static float DamPathZ[6] = { 42.0, 37.0, 28.0, 28.0, 31.0, 33.0 };
-static float ShortPathX[4] = { -974.0, -1036.0, -1112.0, -1173.0 };
-static float ShortPathY[4] = { 340.0, 312.0, 317.0, 294.0 };
-static float ShortPathZ[4] = { 41.0, 38.0, 32.0, 39.0 };
-static float LongPathX[7] = { -934.0, -905.0, -906.0, -1063.0, -1204.0, -1233.0, -1207.0 };
-static float LongPathY[7] = { 371.0, 362.0, 488.0, 548.0, 451.0, 346.0, 308.0 };
-static float LongPathZ[7] = { 57.0, 90.0, 105.0, 100.0, 81.0, 79.0, 70.0 };
+static Real CatalinaTargetX[7] = { -478.0, -677.0, -907.0, -1095.0, -1152.0, -1161.0, -1161.0 };
+static Real CatalinaTargetY[7] = { 227.0, 206.0, 210.0, 242.0, 278.0, 341.0, 341.0 };
+static Real CatalinaTargetZ[7] = { 77.0, 66.0, 60.0, 53.0, 51.0, 46.0, 30.0 };
+static Real DamPathX[6] = { -1191.0, -1176.0, -1128.0, -1072.0, -1007.0, -971.0 };
+static Real DamPathY[6] = { 350.0, 388.0, 429.0, 447.0, 449.0, 416.0 };
+static Real DamPathZ[6] = { 42.0, 37.0, 28.0, 28.0, 31.0, 33.0 };
+static Real ShortPathX[4] = { -974.0, -1036.0, -1112.0, -1173.0 };
+static Real ShortPathY[4] = { 340.0, 312.0, 317.0, 294.0 };
+static Real ShortPathZ[4] = { 41.0, 38.0, 32.0, 39.0 };
+static Real LongPathX[7] = { -934.0, -905.0, -906.0, -1063.0, -1204.0, -1233.0, -1207.0 };
+static Real LongPathY[7] = { 371.0, 362.0, 488.0, 548.0, 451.0, 346.0, 308.0 };
+static Real LongPathZ[7] = { 57.0, 90.0, 105.0, 100.0, 81.0, 79.0, 70.0 };
 
 static int PathPoint;
 
@@ -227,7 +227,7 @@ CHeli::ProcessControl(void)
 			vTargetDist.y = 0.0f - GetPosition().y;
 		}
 
-		float groundZ;
+		Real groundZ;
 		switch(m_heliStatus){
 		case HELI_STATUS_HOVER:
 			groundZ = CWorld::FindGroundZFor3DCoord(GetPosition().x, GetPosition().y, 1000.0f, nil);
@@ -253,16 +253,16 @@ CHeli::ProcessControl(void)
 		m_vecMoveSpeed.z = Clamp(m_vecMoveSpeed.z, -0.3f, 0.3f);
 	}
 
-	float fTargetDist = vTargetDist.Magnitude();
+	Real fTargetDist = vTargetDist.Magnitude();
 
 	switch(m_heliStatus){
 	case HELI_STATUS_HOVER:
 	case HELI_STATUS_HOVER2:{
-		float targetHeight;
+		Real targetHeight;
 		if(m_heliType == HELI_TYPE_CATALINA)
 			targetHeight = 8.0f;
 		else
-			targetHeight = 40.0f - m_nHeliId*10.0f;
+			targetHeight = 40.0f - Real(m_nHeliId)*10.0f;
 		if(fTargetDist > targetHeight)
 			m_heliStatus = HELI_STATUS_CHASE_PLAYER;
 		}
@@ -270,11 +270,11 @@ CHeli::ProcessControl(void)
 		break;
 #endif
 	case HELI_STATUS_CHASE_PLAYER:{
-		float targetHeight;
+		Real targetHeight;
 		if(m_heliType == HELI_TYPE_CATALINA)
 			targetHeight = 4.0f;
 		else
-			targetHeight = 30.0f - m_nHeliId*7.5f;
+			targetHeight = 30.0f - Real(m_nHeliId)*7.5f;
 		if(fTargetDist < 1.0f ||
 		   fTargetDist < targetHeight && CWorld::GetIsLineOfSightClear(GetPosition(), FindPlayerCoors(), true, false, false, false, false, false))
 			m_heliStatus = HELI_STATUS_HOVER;
@@ -282,7 +282,7 @@ CHeli::ProcessControl(void)
 	}
 
 	// Find xy speed
-	float speed;
+	Real speed;
 	if(fTargetDist > 100.0f)
 		speed = 1.0f;
 	else if(fTargetDist > 75.0f)
@@ -350,18 +350,18 @@ CHeli::ProcessControl(void)
 
 	if(m_heliType == HELI_TYPE_CATALINA)
 		if(m_pathState == 9 || m_pathState == 11 || m_pathState == 10){
-			float f = Pow(0.997f, CTimer::GetTimeStep());
+			Real f = Pow(0.997f, CTimer::GetTimeStep());
 			m_vecMoveSpeed.x *= f;
 			m_vecMoveSpeed.y *= f;
 		}
 
 	CVector2D speedDir = targetSpeed - m_vecMoveSpeed;
-	float speedDiff = speedDir.Magnitude();
+	Real speedDiff = speedDir.Magnitude();
 	if(speedDiff != 0.0f)
 		speedDir /= speedDiff;
 	else
 		speedDir.x = 1.0f;
-	float speedInc = CTimer::GetTimeStep()*0.002f;
+	Real speedInc = CTimer::GetTimeStep()*0.002f;
 	if(speedDiff < speedInc){
 		m_vecMoveSpeed.x = targetSpeed.x;
 		m_vecMoveSpeed.y = targetSpeed.y;
@@ -377,12 +377,12 @@ CHeli::ProcessControl(void)
 		m_fTargetZ = 1000.0f;
 	if((CTimer::GetTimeInMilliseconds() + 800*m_nHeliId) & 0x800)
 		m_fTargetZ += 2.0f;
-	m_fTargetZ += m_nHeliId*5.0f;
+	m_fTargetZ += Real(m_nHeliId)*5.0f;
 
 	// Find z speed
-	float targetSpeedZ = (m_fTargetZ - GetPosition().z)*0.01f;
-	float speedDiffZ = targetSpeedZ - m_vecMoveSpeed.z;
-	float speedIncZ = CTimer::GetTimeStep()*0.001f;
+	Real targetSpeedZ = (m_fTargetZ - GetPosition().z)*0.01f;
+	Real speedDiffZ = targetSpeedZ - m_vecMoveSpeed.z;
+	Real speedIncZ = CTimer::GetTimeStep()*0.001f;
 	if(m_heliStatus == HELI_STATUS_FLY_AWAY)
 		speedIncZ *= 1.5f;
 	if(Abs(speedDiffZ) < speedIncZ)
@@ -394,12 +394,12 @@ CHeli::ProcessControl(void)
 	GetMatrix().GetPosition().z += m_vecMoveSpeed.z*CTimer::GetTimeStep();
 
 	// Find angular speed
-	float targetAngularSpeed;
+	Real targetAngularSpeed;
 	m_fAngularSpeed *= Pow(0.995f, CTimer::GetTimeStep());
 	if(fTargetDist < 8.0f)
 		targetAngularSpeed = 0.0f;
 	else{
-		float rotationDiff = CGeneral::GetATanOfXY(vTargetDist.x, vTargetDist.y) - m_fRotation;
+		Real rotationDiff = CGeneral::GetATanOfXY(vTargetDist.x, vTargetDist.y) - m_fRotation;
 		while(rotationDiff < -3.14f) rotationDiff += 6.28f;
 		while(rotationDiff > 3.14f) rotationDiff -= 6.28f;
 		if(Abs(rotationDiff) > 0.4f){
@@ -410,8 +410,8 @@ CHeli::ProcessControl(void)
 		}else
 			targetAngularSpeed = 0.0f;
 	}
-	float angularSpeedDiff = targetAngularSpeed - m_fAngularSpeed;
-	float angularSpeedInc = CTimer::GetTimeStep()*0.0001f;
+	Real angularSpeedDiff = targetAngularSpeed - m_fAngularSpeed;
+	Real angularSpeedInc = CTimer::GetTimeStep()*0.0001f;
 	if(Abs(angularSpeedDiff) < angularSpeedInc)
 		m_fAngularSpeed = targetAngularSpeed;
 	else if(angularSpeedDiff < 0.0f)
@@ -448,12 +448,12 @@ CHeli::ProcessControl(void)
 			m_nSearchLightTimer += 1000;
 		}
 		assert(timeDiff <= 1000);
-		float f1 = timeDiff / 1000.0f;
-		float f2 = 1.0f - f1;
+		Real f1 = RealFromRatio(timeDiff, 1000);
+		Real f2 = 1.0f - f1;
 		m_fSearchLightX = m_aSearchLightHistoryX[m_nHeliId + 2] * f2 + m_aSearchLightHistoryX[m_nHeliId + 2 - 1] * f1;
 		m_fSearchLightY = m_aSearchLightHistoryY[m_nHeliId + 2] * f2 + m_aSearchLightHistoryY[m_nHeliId + 2 - 1] * f1;
 
-		float searchLightDist = (CVector2D(m_fSearchLightX, m_fSearchLightY) - GetPosition()).Magnitude();
+		Real searchLightDist = (CVector2D(m_fSearchLightX, m_fSearchLightY) - GetPosition()).Magnitude();
 		if (searchLightDist > 60.0f)
 			m_fSearchLightIntensity = 0.0f;
 		else if (searchLightDist < 40.0f)
@@ -461,7 +461,7 @@ CHeli::ProcessControl(void)
 		else
 			m_fSearchLightIntensity = 1.0f - (40.0f - searchLightDist) / (60.0f-40.0f);
 
-		if (m_fSearchLightIntensity < 0.9f || sq(FindPlayerCoors().x - m_fSearchLightX) + sq(FindPlayerCoors().y - m_fSearchLightY) > sq(7.0f))
+		if (m_fSearchLightIntensity < 0.9f || SqrWide(FindPlayerCoors().x - m_fSearchLightX) + SqrWide(FindPlayerCoors().y - m_fSearchLightY) > SqrWide(7.0f))
 			m_nShootTimer = CTimer::GetTimeInMilliseconds();
 		else if (CTimer::GetTimeInMilliseconds() > m_nPoliceShoutTimer) {
 			DMAudio.PlayOneShot(m_audioEntityId, SOUND_PED_HELI_PLAYER_FOUND, 0.0f);
@@ -511,8 +511,8 @@ CHeli::ProcessControl(void)
 					CTimer::GetTimeInMilliseconds() > m_nLastShotTime + 200) {
 					CVector shotTarget = FindPlayerCoors();
 					// some inaccuracy
-					shotTarget.x += ((CGeneral::GetRandomNumber() & 0xFF) - 128) / 50.0f;
-					shotTarget.y += ((CGeneral::GetRandomNumber() & 0xFF) - 128) / 50.0f;
+					shotTarget.x += Real((int)(CGeneral::GetRandomNumber() & 0xFF) - 128) / 50;
+					shotTarget.y += Real((int)(CGeneral::GetRandomNumber() & 0xFF) - 128) / 50;
 					CVector direction = FindPlayerCoors() - GetPosition();
 					direction.Normalise();
 					shotTarget += 3.0f * direction;
@@ -529,10 +529,10 @@ CHeli::ProcessControl(void)
 	// Drop Catalina's bombs
 	if(m_heliType == HELI_TYPE_CATALINA && m_pathState > 8 && (CTimer::GetTimeInMilliseconds()>>9) != (CTimer::GetPreviousTimeInMilliseconds()>>9)){
 		CVector bombPos = GetPosition() - 60.0f*m_vecMoveSpeed;
-		if(sq(FindPlayerCoors().x-bombPos.x) + sq(FindPlayerCoors().y-bombPos.y) < sq(35.0f)){
+		if(SqrWide(FindPlayerCoors().x-bombPos.x) + SqrWide(FindPlayerCoors().y-bombPos.y) < SqrWide(35.0f)){
 			bool found;
-			float groundZ = CWorld::FindGroundZFor3DCoord(bombPos.x, bombPos.y, bombPos.z, &found);
-			float waterZ;
+			Real groundZ = CWorld::FindGroundZFor3DCoord(bombPos.x, bombPos.y, bombPos.z, &found);
+			Real waterZ;
 			if(!CWaterLevel::GetWaterLevelNoWaves(bombPos.x, bombPos.y, bombPos.z, &waterZ))
 				waterZ = 0.0f;
 			if(groundZ > waterZ){
@@ -542,8 +542,8 @@ CHeli::ProcessControl(void)
 				bombPos.z = waterZ;
 				CVector dir;
 				for(i = 0; i < 16; i++){
-					dir.x = ((CGeneral::GetRandomNumber()&0xFF)-127)*0.001f;
-					dir.y = ((CGeneral::GetRandomNumber()&0xFF)-127)*0.001f;
+					dir.x = Real((int)(CGeneral::GetRandomNumber() & 0xFF) - 127) * 0.001f;
+					dir.y = Real((int)(CGeneral::GetRandomNumber() & 0xFF) - 127) * 0.001f;
 					dir.z = 0.5f;
 					CParticle::AddParticle(PARTICLE_BOAT_SPLASH, bombPos, dir, nil, 0.2f);
 				}
@@ -560,13 +560,13 @@ CHeli::ProcessControl(void)
 void
 CHeli::PreRender(void)
 {
-	float angle;
+	Real angle;
 	uint8 i;
 	CColPoint point;
 	CEntity *entity;
 	uint8 r, g, b;
-	float testLowZ = FindPlayerCoors().z - 10.0f;
-	float radius = (GetPosition().z - FindPlayerCoors().z - 10.0f - 1.0f) * 0.3f + 10.0f;
+	Real testLowZ = FindPlayerCoors().z - 10.0f;
+	Real radius = (GetPosition().z - FindPlayerCoors().z - 10.0f - 1.0f) * 0.3f + 10.0f;
 	int frm = CTimer::GetFrameCounter() & 7;
 
 	i = 0;
@@ -654,7 +654,7 @@ CHeli::PreRenderAlways(void)
 		CVector front = GetMatrix() * CVector(0.0f, 7.0f, 0.0f);
 		CVector toPlayer = FindPlayerCoors() - front;
 		toPlayer.Normalise();
-		float intensity = m_fSearchLightIntensity*sq(CTimeCycle::GetSpriteBrightness());
+		Real intensity = m_fSearchLightIntensity*sq(CTimeCycle::GetSpriteBrightness());
 		if(DotProduct(toPlayer, TheCamera.GetForward()) < -0.8f)
 			CCoronas::RegisterCorona((uintptr)this, 255*intensity, 255*intensity, 255*intensity, 255,
 				front, 10.0f, 60.0f, CCoronas::TYPE_STAR,
@@ -720,8 +720,8 @@ CHeli::SpawnFlyingComponent(int32 component)
 	obj->AttachToRwObject((RwObject*)atomic);
 
 	// init object
-	obj->m_fMass = 10.0f;
-	obj->m_fTurnMass = 25.0f;
+	obj->m_fMass = KG(10.0f);
+	obj->m_fTurnMass = KG(25.0f);
 	obj->m_fAirResistance = 0.99f;
 	obj->m_fElasticity = 0.1f;
 	obj->m_fBuoyancy = obj->m_fMass*GRAVITY/0.75f;
@@ -807,7 +807,7 @@ CHeli::GenerateHeli(bool catalina)
 		heliPos = CVector(-224.0f, 201.0f, 83.0f);
 	else{
 		heliPos = FindPlayerCoors();
-		float angle = (float)(CGeneral::GetRandomNumber() & 0xFF)/0x100 * 6.28f;
+		Real angle = (Real)(CGeneral::GetRandomNumber() & 0xFF)/0x100 * 6.28f;
 		heliPos.x += 250.0f*Sin(angle);
 		heliPos.y += 250.0f*Cos(angle);
 		if(heliPos.x < -2000.0f || heliPos.x > 2000.0f || heliPos.y < -2000.0f || heliPos.y > 2000.0f){
@@ -1007,8 +1007,8 @@ CHeli::TestRocketCollision(CVector *rocketPos)
 	bool hit = false;
 
 	for(i = 0; i < NUM_HELIS; i++){
-		if(pHelis[i] && !pHelis[i]->bExplosionProof && (*rocketPos - pHelis[i]->GetPosition()).MagnitudeSqr() < sq(8.0f)){
-			pHelis[i]->m_fAngularSpeed = CGeneral::GetRandomTrueFalse() ? 0.05f : -0.05f;
+		if(pHelis[i] && !pHelis[i]->bExplosionProof && (*rocketPos - pHelis[i]->GetPosition()).MagnitudeSqr() < SqrWide(8.0f)){
+			pHelis[i]->m_fAngularSpeed = CGeneral::GetRandomTrueFalse() ? Real(0.05f) : Real(-0.05f);
 			pHelis[i]->m_heliStatus = HELI_STATUS_SHOT_DOWN;
 			pHelis[i]->m_nExplosionTimer = CTimer::GetTimeInMilliseconds() + 10000;
 			hit = true;
@@ -1026,16 +1026,16 @@ CHeli::TestBulletCollision(CVector *line0, CVector *line1, CVector *bulletPos, i
 	for(i = 0; i < NUM_HELIS; i++)
 		if(pHelis[i] && !pHelis[i]->bBulletProof && CCollision::DistToLine(line0, line1, &pHelis[i]->GetPosition()) < 5.0f){
 			// Find bullet position
-			float distToHeli = (pHelis[i]->GetPosition() - *line0).Magnitude();
+			Real distToHeli = (pHelis[i]->GetPosition() - *line0).Magnitude();
 			CVector line = (*line1 - *line0);
-			float lineLength = line.Magnitude();
+			Real lineLength = line.Magnitude();
 			*bulletPos = *line0 + line*Max(1.0f, distToHeli-5.0f)/lineLength;
 
 			pHelis[i]->m_nBulletDamage += damage;
 
 			if(pHelis[i]->m_heliType == HELI_CATALINA && pHelis[i]->m_nBulletDamage > 400 ||
 			   pHelis[i]->m_heliType != HELI_CATALINA && pHelis[i]->m_nBulletDamage > 700){
-				pHelis[i]->m_fAngularSpeed = CGeneral::GetRandomTrueFalse() ? 0.05f : -0.05f;
+				pHelis[i]->m_fAngularSpeed = CGeneral::GetRandomTrueFalse() ? Real(0.05f) : Real(-0.05f);
 				pHelis[i]->m_heliStatus = HELI_STATUS_SHOT_DOWN;
 				pHelis[i]->m_nExplosionTimer = CTimer::GetTimeInMilliseconds() + 10000;
 			}

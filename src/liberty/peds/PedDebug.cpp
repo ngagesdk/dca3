@@ -187,7 +187,7 @@ CPed::DebugDrawPedDesiredHeading(CPed *, int, int)
 }
 
 void
-CPed::DebugDrawCollisionRadius(float, float, float, float, int)
+CPed::DebugDrawCollisionRadius(Real, Real, Real, Real, int)
 {
 #ifndef FINAL
 	// TODO: something was here
@@ -195,7 +195,7 @@ CPed::DebugDrawCollisionRadius(float, float, float, float, int)
 }
 
 void
-CPed::DebugDrawVisionRange(CVector a1, float)
+CPed::DebugDrawVisionRange(CVector a1, Real)
 {
 	for (int i = a1.x - 90; i < a1.x + 89; i += 30) {
 #ifndef FINAL
@@ -205,7 +205,7 @@ CPed::DebugDrawVisionRange(CVector a1, float)
 }
 
 void
-CPed::DebugDrawVisionSimple(CVector, float)
+CPed::DebugDrawVisionSimple(CVector, Real)
 {
 #ifndef FINAL
 	// TODO: something was here
@@ -260,22 +260,22 @@ CPed::DebugDrawLookAtPoints()
 void
 CPed::DebugRenderOnePedText(void)
 {
-	if ((GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < sq(30.0f)) {
-		float width, height;
+	if ((GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < SqrWide(30.0f)) {
+		Real width, height;
 		RwV3d screenCoords;
 		CVector bitAbove = GetPosition();
 		bitAbove.z += 2.0f;
 		if (CSprite::CalcScreenCoors(bitAbove, &screenCoords, &width, &height, true)) {
 
-			float lineHeight = SCREEN_SCALE_Y(Min(height / 100.0f, 0.7f) * 22.0f);
+			Real lineHeight = SCREEN_SCALE_Y(Min(height / 100.0f, 0.7f) * 22.0f);
 
 			DefinedState();
 			CFont::SetPropOn();
 			CFont::SetBackgroundOn();
 
 			// Originally both of them were being divided by 60.0f.
-			float xScale = Min(width / 240.0f, 0.7f);
-			float yScale = Min(height / 80.0f, 0.7f);
+			Real xScale = Min(width / 240.0f, 0.7f);
+			Real yScale = Min(height / 80.0f, 0.7f);
 
 			CFont::SetScale(SCREEN_SCALE_X(xScale), SCREEN_SCALE_Y(yScale));
 			CFont::SetCentreOn();

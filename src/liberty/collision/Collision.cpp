@@ -46,7 +46,7 @@ GetVUresult(void)
 }
 
 inline int
-GetVUresult(CVuVector &point, CVuVector &normal, float &dist)
+GetVUresult(CVuVector &point, CVuVector &normal, Real &dist)
 {
 #ifdef GTA_PS2
 	int ret;
@@ -338,8 +338,8 @@ CCollision::LoadCollisionScreen(eLevelName level)
 bool
 CCollision::TestSphereSphere(const CColSphere &s1, const CColSphere &s2)
 {
-	float d = s1.radius + s2.radius;
-	return (s1.center - s2.center).MagnitudeSqr() < d*d;
+	Real d = s1.radius + s2.radius;
+	return (s1.center - s2.center).MagnitudeSqr() < SqrWide(d);
 }
 
 bool
@@ -357,7 +357,7 @@ CCollision::TestSphereBox(const CColSphere &sph, const CColBox &box)
 bool
 CCollision::TestLineBox(const CColLine &line, const CColBox &box)
 {
-	float t, x, y, z;
+	Real t, x, y, z;
 	// If either line point is in the box, we have a collision
 	if(line.p0.x > box.min.x && line.p0.x < box.max.x &&
 	   line.p0.y > box.min.y && line.p0.y < box.max.y &&
@@ -369,7 +369,7 @@ CCollision::TestLineBox(const CColLine &line, const CColBox &box)
 		return true;
 
 	// check if points are on opposite sides of min x plane
-	if((box.min.x - line.p1.x) * (box.min.x - line.p0.x) < 0.0f){
+	if(SignsDiffer(box.min.x - line.p1.x, box.min.x - line.p0.x)){
 		// parameter along line where we intersect
 		t = (box.min.x - line.p0.x) / (line.p1.x - line.p0.x);
 		// y of intersection
@@ -383,7 +383,7 @@ CCollision::TestLineBox(const CColLine &line, const CColBox &box)
 	}
 
 	// same test with max x plane
-	if((line.p1.x - box.max.x) * (line.p0.x - box.max.x) < 0.0f){
+	if(SignsDiffer(line.p1.x - box.max.x, line.p0.x - box.max.x)){
 		t = (line.p0.x - box.max.x) / (line.p0.x - line.p1.x);
 		y = line.p0.y + (line.p1.y - line.p0.y)*t;
 		if(y > box.min.y && y < box.max.y){
@@ -394,7 +394,7 @@ CCollision::TestLineBox(const CColLine &line, const CColBox &box)
 	}
 
 	// min y plne
-	if((box.min.y - line.p0.y) * (box.min.y - line.p1.y) < 0.0f){
+	if(SignsDiffer(box.min.y - line.p0.y, box.min.y - line.p1.y)){
 		t = (box.min.y - line.p0.y) / (line.p1.y - line.p0.y);
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
 		if(x > box.min.x && x < box.max.x){
@@ -405,7 +405,7 @@ CCollision::TestLineBox(const CColLine &line, const CColBox &box)
 	}
 
 	// max y plane
-	if((line.p0.y - box.max.y) * (line.p1.y - box.max.y) < 0.0f){
+	if(SignsDiffer(line.p0.y - box.max.y, line.p1.y - box.max.y)){
 		t = (line.p0.y - box.max.y) / (line.p0.y - line.p1.y);
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
 		if(x > box.min.x && x < box.max.x){
@@ -416,7 +416,7 @@ CCollision::TestLineBox(const CColLine &line, const CColBox &box)
 	}
 
 	// min z plne
-	if((box.min.z - line.p0.z) * (box.min.z - line.p1.z) < 0.0f){
+	if(SignsDiffer(box.min.z - line.p0.z, box.min.z - line.p1.z)){
 		t = (box.min.z - line.p0.z) / (line.p1.z - line.p0.z);
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
 		if(x > box.min.x && x < box.max.x){
@@ -427,7 +427,7 @@ CCollision::TestLineBox(const CColLine &line, const CColBox &box)
 	}
 
 	// max z plane
-	if((line.p0.z - box.max.z) * (line.p1.z - box.max.z) < 0.0f){
+	if(SignsDiffer(line.p0.z - box.max.z, line.p1.z - box.max.z)){
 		t = (line.p0.z - box.max.z) / (line.p0.z - line.p1.z);
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
 		if(x > box.min.x && x < box.max.x){
@@ -473,15 +473,15 @@ CCollision::TestLineTriangle(const CColLine &line, const CompressedVector *verts
 		return true;
 	return false;
 #else
-	float t;
+	Real t;
 	CVector normal;
 	plane.GetNormal(normal);
 
 	// if points are on the same side, no collision
-	if(plane.CalcPoint(line.p0) * plane.CalcPoint(line.p1) > 0.0f)
+	if(SignsMatch(plane.CalcPoint(line.p0), plane.CalcPoint(line.p1)))
 		return false;
 
-	float p0dist = DotProduct(line.p1 - line.p0, normal);
+	Real p0dist = DotProduct(line.p1 - line.p0, normal);
 
 #ifdef FIX_BUGS
 	// line lines in the plane, assume no collision
@@ -561,29 +561,33 @@ CCollision::TestLineTriangle(const CColLine &line, const CompressedVector *verts
 // If the first point is inside the sphere this test does not register a collision!
 // The code is reversed from the original code and rather ugly, see Process for a clear version.
 // TODO: actually rewrite this mess
+// First intersection of the line p0 + t*v01 with a sphere (t in units of
+// v01). Same result as the original quadratic, but worked out from the
+// closest point on the line, so nothing larger than a squared distance is
+// formed (the quadratic needs 4th powers, which overflow fixed point).
+// Like the original, a p0 inside the sphere gives t < 0.
+static bool
+LineSphereFirstHit(const CVector &p0, const CVector &v01, const CColSphere &sph, Real &t)
+{
+	CVector v0c = sph.center - p0;
+	Wide linesq = v01.MagnitudeSqr();
+	if(linesq <= 0.0f)
+		return false;
+	Real tmid = Ratio(DotProductWide(v01, v0c), linesq);	// closest approach
+	CVector off = v0c - v01*tmid;				// centre relative to it
+	Wide diff = SqrWide(sph.radius) - off.MagnitudeSqr();
+	if(diff < 0.0f)
+		return false;
+	t = tmid - Sqrt(diff) / v01.Magnitude();
+	return true;
+}
+
 bool
 CCollision::TestLineSphere(const CColLine &line, const CColSphere &sph)
 {
-	CVector v01 = line.p1 - line.p0;	// vector from p0 to p1
-	CVector v0c = sph.center - line.p0;	// vector from p0 to center
-	float linesq = v01.MagnitudeSqr();
-	// I leave in the strange -2 factors even though they serve no real purpose
-	float projline = -2.0f * DotProduct(v01, v0c);	// project v0c onto line
-	// Square of tangent from p0 multiplied by line length so we can compare with projline.
-	// The length of the tangent would be this: Sqrt((c-p0)^2 - r^2).
-	// Negative if p0 is inside the sphere! This breaks the test!
-	float tansq = 4.0f * linesq *
-		(sph.center.MagnitudeSqr() - 2.0f*DotProduct(sph.center, line.p0) + line.p0.MagnitudeSqr() - sph.radius*sph.radius);
-	float diffsq = projline*projline - tansq;
-	// if diffsq < 0 that means the line is a passant, so no intersection
-	if(diffsq < 0.0f)
+	Real f;
+	if(!LineSphereFirstHit(line.p0, line.p1 - line.p0, sph, f))
 		return false;
-	// projline (negative in GTA for some reason) is the point on the line
-	// in the middle of the two intersection points (startin from p0).
-	// Sqrt(diffsq) somehow works out to be the distance from that
-	// midpoint to the intersection points.
-	// So subtract that and get rid of the awkward scaling:
-	float f = (-projline - Sqrt(diffsq)) / (2.0f*linesq);
 	// f should now be in range [0, 1] for [p0, p1]
 	return f >= 0.0f && f <= 1.0f;
 }
@@ -607,7 +611,7 @@ CCollision::TestSphereTriangle(const CColSphere &sphere,
 	return false;
 #else
 	// If sphere and plane don't intersect, no collision
-	float planedist = plane.CalcPoint(sphere.center);
+	Real planedist = plane.CalcPoint(sphere.center);
 	if(Abs(planedist) > sphere.radius)
 		return false;
 
@@ -617,8 +621,8 @@ CCollision::TestSphereTriangle(const CColSphere &sphere,
 
 	// calculate two orthogonal basis vectors for the triangle
 	CVector vec2 = vb - va;
-	float len = vec2.Magnitude();
-	vec2 = vec2 * (1.0f/len);
+	Real len = vec2.Magnitude();
+	vec2 = vec2 / len;	// not *(1/len): a fixed-point 1/len loses precision
 	CVector normal;
 	plane.GetNormal(normal);
 	CVector vec1 = CrossProduct(vec2, normal);
@@ -638,7 +642,7 @@ CCollision::TestSphereTriangle(const CColSphere &sphere,
 	int insideBC = CrossProduct2D(s-b, c-b) >= 0.0f;
 
 	int testcase = insideAB + insideAC + insideBC;
-	float dist = 0.0f;
+	Real dist = 0.0f;
 	switch(testcase){
 	case 1:
 		// closest to a vertex
@@ -784,14 +788,14 @@ CCollision::TestLineOfSight(const CColLine &line, const CMatrix &matrix, CColMod
 // For Lines mindist is between [0,1]
 
 bool
-CCollision::ProcessSphereSphere(const CColSphere &s1, const CColSphere &s2, CColPoint &point, float &mindistsq)
+CCollision::ProcessSphereSphere(const CColSphere &s1, const CColSphere &s2, CColPoint &point, Wide &mindistsq)
 {
 	CVector dist = s1.center - s2.center;
-	float d = dist.Magnitude() - s2.radius;	// distance from s1's center to s2
-	float depth = s1.radius - d;	// sphere overlap
+	Real d = dist.Magnitude() - s2.radius;	// distance from s1's center to s2
+	Real depth = s1.radius - d;	// sphere overlap
 	if(d < 0.0f) d = 0.0f;		// clamp to zero, i.e. if s1's center is inside s2
 	// no collision if sphere is not close enough
-	if(d*d < mindistsq && d < s1.radius){
+	if(SqrWide(d) < mindistsq && d < s1.radius){
 		dist.Normalise();
 		point.point = s1.center - dist*d;
 		point.normal = dist;
@@ -802,14 +806,14 @@ CCollision::ProcessSphereSphere(const CColSphere &s1, const CColSphere &s2, CCol
 		point.pieceB = s2.piece;
 #endif
 		point.depth = depth;	
-		mindistsq = d*d;		// collision radius
+		mindistsq = SqrWide(d);		// collision radius
 		return true;
 	}
 	return false;
 }
 
 bool
-CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoint &point, float &mindistsq)
+CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoint &point, Wide &mindistsq)
 {
 	CVector p;
 	CVector dist;
@@ -841,9 +845,9 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 		p = (box.min + box.max)*0.5f;
 
 		dist = sph.center - p;
-		float lensq = dist.MagnitudeSqr();
+		Wide lensq = dist.MagnitudeSqr();
 		if(lensq < mindistsq){
-			point.normal = dist * (1.0f/Sqrt(lensq));
+			point.normal = dist / Sqrt(lensq);
 			point.point = sph.center - point.normal;
 #ifndef VU_COLLISION
 			point.surfaceA = sph.surface;
@@ -853,13 +857,13 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 #endif
 
 			// find absolute distance to the closer side in each dimension
-			float dx = dist.x > 0.0f ?
+			Real dx = dist.x > 0.0f ?
 				box.max.x - sph.center.x :
 				sph.center.x - box.min.x;
-			float dy = dist.y > 0.0f ?
+			Real dy = dist.y > 0.0f ?
 				box.max.y - sph.center.y :
 				sph.center.y - box.min.y;
-			float dz = dist.z > 0.0f ?
+			Real dz = dist.z > 0.0f ?
 				box.max.z - sph.center.z :
 				sph.center.z - box.min.z;
 			// collision depth is maximum of that:
@@ -885,11 +889,11 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 		      sph.center.z;
 
 		dist = sph.center - p;
-		float lensq = dist.MagnitudeSqr();
+		Wide lensq = dist.MagnitudeSqr();
 		if(lensq < mindistsq){
-			float len = Sqrt(lensq);
+			Real len = Sqrt(lensq);
 			point.point = p;
-			point.normal = dist * (1.0f/len);
+			point.normal = dist / len;
 #ifndef VU_COLLISION
 			point.surfaceA = sph.surface;
 			point.pieceA = sph.piece;
@@ -905,15 +909,15 @@ CCollision::ProcessSphereBox(const CColSphere &sph, const CColBox &box, CColPoin
 }
 
 bool
-CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &point, float &mindist)
+CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &point, Real &mindist)
 {
-	float mint, t, x, y, z;
+	Real mint, t, x, y, z;
 	CVector normal;
 	CVector p;
 
 	mint = 1.0f;
 	// check if points are on opposite sides of min x plane
-	if((box.min.x - line.p1.x) * (box.min.x - line.p0.x) < 0.0f){
+	if(SignsDiffer(box.min.x - line.p1.x, box.min.x - line.p0.x)){
 		// parameter along line where we intersect
 		t = (box.min.x - line.p0.x) / (line.p1.x - line.p0.x);
 		// y of intersection
@@ -931,7 +935,7 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 	}
 
 	// max x plane
-	if((line.p1.x - box.max.x) * (line.p0.x - box.max.x) < 0.0f){
+	if(SignsDiffer(line.p1.x - box.max.x, line.p0.x - box.max.x)){
 		t = (line.p0.x - box.max.x) / (line.p0.x - line.p1.x);
 		y = line.p0.y + (line.p1.y - line.p0.y)*t;
 		if(y > box.min.y && y < box.max.y){
@@ -946,7 +950,7 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 	}
 
 	// min y plne
-	if((box.min.y - line.p0.y) * (box.min.y - line.p1.y) < 0.0f){
+	if(SignsDiffer(box.min.y - line.p0.y, box.min.y - line.p1.y)){
 		t = (box.min.y - line.p0.y) / (line.p1.y - line.p0.y);
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
 		if(x > box.min.x && x < box.max.x){
@@ -961,7 +965,7 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 	}
 
 	// max y plane
-	if((line.p0.y - box.max.y) * (line.p1.y - box.max.y) < 0.0f){
+	if(SignsDiffer(line.p0.y - box.max.y, line.p1.y - box.max.y)){
 		t = (line.p0.y - box.max.y) / (line.p0.y - line.p1.y);
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
 		if(x > box.min.x && x < box.max.x){
@@ -976,7 +980,7 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 	}
 
 	// min z plne
-	if((box.min.z - line.p0.z) * (box.min.z - line.p1.z) < 0.0f){
+	if(SignsDiffer(box.min.z - line.p0.z, box.min.z - line.p1.z)){
 		t = (box.min.z - line.p0.z) / (line.p1.z - line.p0.z);
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
 		if(x > box.min.x && x < box.max.x){
@@ -991,7 +995,7 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 	}
 
 	// max z plane
-	if((line.p0.z - box.max.z) * (line.p1.z - box.max.z) < 0.0f){
+	if(SignsDiffer(line.p0.z - box.max.z, line.p1.z - box.max.z)){
 		t = (line.p0.z - box.max.z) / (line.p0.z - line.p1.z);
 		x = line.p0.x + (line.p1.x - line.p0.x)*t;
 		if(x > box.min.x && x < box.max.x){
@@ -1023,22 +1027,13 @@ CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &
 
 // If line.p0 lies inside sphere, no collision is registered.
 bool
-CCollision::ProcessLineSphere(const CColLine &line, const CColSphere &sphere, CColPoint &point, float &mindist)
+CCollision::ProcessLineSphere(const CColLine &line, const CColSphere &sphere, CColPoint &point, Real &mindist)
 {
 	CVector v01 = line.p1 - line.p0;
-	CVector v0c = sphere.center - line.p0;
-	float linesq = v01.MagnitudeSqr();
-	// project v0c onto v01, scaled by |v01| this is the midpoint of the two intersections
-	float projline = DotProduct(v01, v0c);
-	// tangent of p0 to sphere, scaled by linesq just like projline^2
-	float tansq = (v0c.MagnitudeSqr() - sphere.radius*sphere.radius) * linesq;
-	// this works out to be the square of the distance between the midpoint and the intersections
-	float diffsq = projline*projline - tansq;
-	// no intersection
-	if(diffsq < 0.0f)
-		return false;
 	// point of first intersection, in range [0,1] between p0 and p1
-	float t = (projline - Sqrt(diffsq)) / linesq;
+	Real t;
+	if(!LineSphereFirstHit(line.p0, v01, sphere, t))
+		return false;
 	// if not on line or beyond mindist, no intersection
 	if(t < 0.0f || t > 1.0f || t >= mindist)
 		return false;
@@ -1058,7 +1053,7 @@ CCollision::ProcessLineSphere(const CColLine &line, const CColSphere &sphere, CC
 bool
 CCollision::ProcessVerticalLineTriangle(const CColLine &line,
 	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane,
-	CColPoint &point, float &mindist, CStoredCollPoly *poly)
+	CColPoint &point, Real &mindist, CStoredCollPoly *poly)
 {
 #ifdef VU_COLLISION
 	// not used in favour of optimized loops
@@ -1071,7 +1066,7 @@ CCollision::ProcessVerticalLineTriangle(const CColLine &line,
 	}
 	return res;
 #else
-	float t;
+	Real t;
 	CVector normal;
 
 	const CVector &p0 = line.p0;
@@ -1087,11 +1082,11 @@ CCollision::ProcessVerticalLineTriangle(const CColLine &line,
 
 	plane.GetNormal(normal);
 	// if points are on the same side, no collision
-	if(plane.CalcPoint(p0) * plane.CalcPoint(line.p1) > 0.0f)
+	if(SignsMatch(plane.CalcPoint(p0), plane.CalcPoint(line.p1)))
 		return false;
 
 	// intersection parameter on line
-	float h = (line.p1 - p0).z;
+	Real h = (line.p1 - p0).z;
 	t = -plane.CalcPoint(p0) / (h * normal.z);
 	// early out if we're beyond the mindist
 	if(t >= mindist)
@@ -1161,7 +1156,7 @@ CCollision::ProcessVerticalLineTriangle(const CColLine &line,
 }
 
 bool
-CCollision::IsStoredPolyStillValidVerticalLine(const CVector &pos, float z, CColPoint &point, CStoredCollPoly *poly)
+CCollision::IsStoredPolyStillValidVerticalLine(const CVector &pos, Real z, CColPoint &point, CStoredCollPoly *poly)
 {
 #ifdef VU_COLLISION
 	if(!poly->valid)
@@ -1180,7 +1175,7 @@ CCollision::IsStoredPolyStillValidVerticalLine(const CVector &pos, float z, CCol
 	LineToTriangleCollision(p0, p1, poly->verts[0], poly->verts[1], poly->verts[2], plane);
 
 	CVuVector pnt;
-	float dist;
+	Real dist;
 	if(!GetVUresult(pnt, plane, dist))
 #ifdef FIX_BUGS
 		// perhaps not needed but be safe
@@ -1191,7 +1186,7 @@ CCollision::IsStoredPolyStillValidVerticalLine(const CVector &pos, float z, CCol
 	point.point = pnt;
 	return true;
 #else
-	float t;
+	Real t;
 
 	if(!poly->valid)
 		return false;
@@ -1209,7 +1204,7 @@ CCollision::IsStoredPolyStillValidVerticalLine(const CVector &pos, float z, CCol
 	// The rest is pretty much CCollision::ProcessLineTriangle
 
 	// if points are on the same side, no collision
-	if(plane.CalcPoint(p0) * plane.CalcPoint(p1) > 0.0f)
+	if(SignsMatch(plane.CalcPoint(p0), plane.CalcPoint(p1)))
 		return poly->valid = false;
 
 	// intersection parameter on line
@@ -1271,7 +1266,7 @@ CCollision::IsStoredPolyStillValidVerticalLine(const CVector &pos, float z, CCol
 bool
 CCollision::ProcessLineTriangle(const CColLine &line,
 	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane,
-	CColPoint &point, float &mindist)
+	CColPoint &point, Real &mindist)
 {
 #ifdef VU_COLLISION
 	// not used in favour of optimized loops
@@ -1284,7 +1279,7 @@ CCollision::ProcessLineTriangle(const CColLine &line,
 	LineToTriangleCollisionCompressed(*(CVuVector*)&line.p0, *(CVuVector*)&line.p1, vutri);
 
 	CVuVector pnt, normal;
-	float dist;
+	Real dist;
 	if(GetVUresult(pnt, normal, dist)){
 		if(dist < mindist){
 			point.point = pnt;
@@ -1295,15 +1290,15 @@ CCollision::ProcessLineTriangle(const CColLine &line,
 	}
 	return false;
 #else
-	float t;
+	Real t;
 	CVector normal;
 	plane.GetNormal(normal);
 
 	// if points are on the same side, no collision
-	if(plane.CalcPoint(line.p0) * plane.CalcPoint(line.p1) > 0.0f)
+	if(SignsMatch(plane.CalcPoint(line.p0), plane.CalcPoint(line.p1)))
 		return false;
 
-	float p0dist = DotProduct(line.p1 - line.p0, normal);
+	Real p0dist = DotProduct(line.p1 - line.p0, normal);
 
 #ifdef FIX_BUGS
 	// line lines in the plane, assume no collision
@@ -1383,7 +1378,7 @@ CCollision::ProcessLineTriangle(const CColLine &line,
 bool
 CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	const CompressedVector *verts, const CColTriangle &tri, const CColTrianglePlane &plane,
-	CColPoint &point, float &mindistsq)
+	CColPoint &point, Wide &mindistsq)
 {
 #ifdef VU_COLLISION
 	// not used in favour of optimized loops
@@ -1396,9 +1391,9 @@ CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	SphereToTriangleCollisionCompressed(*(CVuVector*)&sphere, vutri);
 
 	CVuVector pnt, normal;
-	float dist;
+	Real dist;
 	if(GetVUresult(pnt, normal, dist) && dist*dist < mindistsq){
-		float depth = sphere.radius - dist;
+		Real depth = sphere.radius - dist;
 		if(depth > point.depth){
 			point.point = pnt;
 			point.normal = normal;
@@ -1410,8 +1405,8 @@ CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	return false;
 #else
 	// If sphere and plane don't intersect, no collision
-	float planedist = plane.CalcPoint(sphere.center);
-	float distsq = planedist*planedist;
+	Real planedist = plane.CalcPoint(sphere.center);
+	Wide distsq = SqrWide(planedist);
 	if(Abs(planedist) > sphere.radius || distsq > mindistsq)
 		return false;
 
@@ -1423,8 +1418,8 @@ CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	CVector normal;
 	plane.GetNormal(normal);
 	CVector vec2 = vb - va;
-	float len = vec2.Magnitude();
-	vec2 = vec2 * (1.0f/len);
+	Real len = vec2.Magnitude();
+	vec2 = vec2 / len;	// not *(1/len): a fixed-point 1/len loses precision
 	CVector vec1 = CrossProduct(vec2, normal);
 
 	// We know A has local coordinate [0,0] and B has [0,len].
@@ -1442,7 +1437,7 @@ CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	int insideBC = CrossProduct2D(s-b, c-b) >= 0.0f;
 
 	int testcase = insideAB + insideAC + insideBC;
-	float dist = 0.0f;
+	Real dist = 0.0f;
 	CVector p;
 	switch(testcase){
 	case 1:
@@ -1470,7 +1465,7 @@ CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 		assert(0);
 	}
 
-	if(dist >= sphere.radius || dist*dist >= mindistsq)
+	if(dist >= sphere.radius || SqrWide(dist) >= mindistsq)
 		return false;
 
 	point.point = p;
@@ -1483,7 +1478,7 @@ CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 	point.pieceB = 0;
 #endif
 	point.depth = sphere.radius - dist;
-	mindistsq = dist*dist;
+	mindistsq = SqrWide(dist);
 	return true;
 #endif
 }
@@ -1491,7 +1486,7 @@ CCollision::ProcessSphereTriangle(const CColSphere &sphere,
 bool
 CCollision::ProcessLineOfSight(const CColLine &line,
 	const CMatrix &matrix, CColModel &model,
-	CColPoint &point, float &mindist, bool ignoreSeeThrough)
+	CColPoint &point, Real &mindist, bool ignoreSeeThrough)
 {
 #ifdef VU_COLLISION
 	CMatrix matTransform;
@@ -1509,7 +1504,7 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 	if(!TestLineBox(*(CColLine*)newline, model.boundingBox))
 		return false;
 
-	float coldist = 1.0f;
+	Real coldist = 1.0f;
 	for(i = 0; i < model.numSpheres; i++){
 		if(ignoreSeeThrough && IsSeeThrough(model.spheres[i].surface)) continue;
 		if(ProcessLineSphere(*(CColLine*)newline, model.spheres[i], point, coldist))
@@ -1543,7 +1538,7 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 	i++;
 #endif
 	CVuVector pnt, normal;
-	float dist;
+	Real dist;
 	for(; i < model.numTriangles; i++){
 		if(ignoreSeeThrough && IsSeeThrough(model.triangles[i].surface)) continue;
 
@@ -1597,7 +1592,7 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 	if(!TestLineBox(newline, model.boundingBox))
 		return false;
 
-	float coldist = mindist;
+	Real coldist = mindist;
 	for(i = 0; i < model.numSpheres; i++){
 		if(ignoreSeeThrough && IsSeeThrough(model.spheres[i].surface)) continue;
 		ProcessLineSphere(newline, model.spheres[i], point, coldist);
@@ -1637,7 +1632,7 @@ CCollision::ProcessLineOfSight(const CColLine &line,
 bool
 CCollision::ProcessVerticalLine(const CColLine &line,
 	const CMatrix &matrix, CColModel &model,
-	CColPoint &point, float &mindist, bool ignoreSeeThrough, CStoredCollPoly *poly)
+	CColPoint &point, Real &mindist, bool ignoreSeeThrough, CStoredCollPoly *poly)
 {
 #ifdef VU_COLLISION
 	static CStoredCollPoly TempStoredPoly;
@@ -1655,7 +1650,7 @@ CCollision::ProcessVerticalLine(const CColLine &line,
 	if(!TestLineBox(*(CColLine*)newline, model.boundingBox))
 		return false;
 
-	float coldist = 1.0f;
+	Real coldist = 1.0f;
 	for(i = 0; i < model.numSpheres; i++){
 		if(ignoreSeeThrough && IsSeeThrough(model.spheres[i].surface)) continue;
 		if(ProcessLineSphere(*(CColLine*)newline, model.spheres[i], point, coldist))
@@ -1692,7 +1687,7 @@ CCollision::ProcessVerticalLine(const CColLine &line,
 		i++;
 #endif
 		CVuVector pnt, normal;
-		float dist;
+		Real dist;
 		for(; i < model.numTriangles; i++){
 			if(ignoreSeeThrough && IsSeeThrough(model.triangles[i].surface)) continue;
 
@@ -1775,7 +1770,7 @@ CCollision::ProcessVerticalLine(const CColLine &line,
 	if(!TestVerticalLineBox(newline, model.boundingBox))
 		return false;
 
-	float coldist = mindist;
+	Real coldist = mindist;
 	for(i = 0; i < model.numSpheres; i++){
 		if(ignoreSeeThrough && IsSeeThrough(model.spheres[i].surface)) continue;
 		ProcessLineSphere(newline, model.spheres[i], point, coldist);
@@ -1849,7 +1844,7 @@ static uint8 fakeSPR[16*1024];
 int32
 CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	const CMatrix &matrixB, CColModel &modelB,
-	CColPoint *spherepoints, CColPoint *linepoints, float *linedists)
+	CColPoint *spherepoints, CColPoint *linepoints, Real *linedists)
 {
 #ifdef VU_COLLISION
 	CVuVector *aSpheresA = (CVuVector*)SPR(0x0000);
@@ -1951,7 +1946,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	int numCollisions = 0;
 	spherepoints[numCollisions].depth = -1.0f;
 	for(i = 0; i < numSpheresA; i++){
-		float coldist = 1.0e24f;
+		Wide coldist = REAL_HUGE;
 		bool hasCollided = false;
 		CColSphere *sphA = &modelA.spheres[aSphereIndicesA[i]];
 		CVuVector *vusphA = &aSpheresA[aSphereIndicesA[i]];
@@ -1975,7 +1970,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 			}
 		if(numTrianglesB){
 			CVuVector point, normal;
-			float depth;
+			Real depth;
 			bool registeredCol;
 			CColTriangle *lasttri;
 
@@ -2080,7 +2075,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 			}
 		if(numTrianglesB){
 			CVuVector point, normal;
-			float dist;
+			Real dist;
 			bool registeredCol;
 			CColTriangle *lasttri;
 
@@ -2283,7 +2278,7 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 	// Process A's spheres against B's collision volumes
 	int numCollisions = 0;
 	for(i = 0; i < numSpheresA; i++){
-		float coldist = 1.0e24f;
+		Wide coldist = REAL_HUGE;
 		bool hasCollided = false;
 
 		for(j = 0; j < numSpheresB; j++)
@@ -2375,34 +2370,34 @@ CCollision::ProcessColModels(const CMatrix &matrixA, CColModel &modelA,
 // Misc
 //
 
-float
+Real
 CCollision::DistToLine(const CVector *l0, const CVector *l1, const CVector *point)
 {
-	float lensq = (*l1 - *l0).MagnitudeSqr();
-	float dot = DotProduct(*point - *l0, *l1 - *l0);
+	Wide lensq = (*l1 - *l0).MagnitudeSqr();
+	Wide dot = DotProductWide(*point - *l0, *l1 - *l0);
 	// Between 0 and len we're above the line.
 	// if not, calculate distance to endpoint
 	if(dot <= 0.0f) return (*point - *l0).Magnitude();
 	if(dot >= lensq) return (*point - *l1).Magnitude();
-	// distance to line
-	float distSqr = (*point - *l0).MagnitudeSqr() - dot * dot / lensq;
-	if(distSqr <= 0.f) return 0.f;
-	return Sqrt(distSqr);
+	// distance to the closest point on the line (|p-l0|^2 - dot^2/lensq
+	// cancels badly: ~1% off in float, worse in fixed point)
+	CVector closest = *l0 + (*l1 - *l0)*Ratio(dot, lensq);
+	return (*point - closest).Magnitude();
 }
 
 // same as above but also return the point on the line
-float
+Real
 CCollision::DistToLine(const CVector *l0, const CVector *l1, const CVector *point, CVector &closest)
 {
-	float lensq = (*l1 - *l0).MagnitudeSqr();
-	float dot = DotProduct(*point - *l0, *l1 - *l0);
+	Wide lensq = (*l1 - *l0).MagnitudeSqr();
+	Wide dot = DotProductWide(*point - *l0, *l1 - *l0);
 	// find out which point we're closest to
 	if(dot <= 0.0f)
 		closest = *l0;
 	else if(dot >= lensq)
 		closest = *l1;
 	else
-		closest = *l0 + (*l1 - *l0)*(dot/lensq);
+		closest = *l0 + (*l1 - *l0)*Ratio(dot, lensq);
 	// this is the distance
 	return (*point - closest).Magnitude();
 }
@@ -2454,7 +2449,7 @@ CCollision::DrawColModel(const CMatrix &mat, const CColModel &colModel)
 	CVector min, max;
 	CVector verts[8];
 	CVector c;
-	float r;
+	Real r;
 
 	RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
 	RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
@@ -2674,7 +2669,7 @@ CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel,
 {
 	int i;
 	int s;
-	float f;
+	Real f;
 	CVector verts[8];
 	CVector min, max;
 	int r, g, b;
@@ -2702,38 +2697,38 @@ CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel,
 		b = 0;
 
 		s = colModel.triangles[i].surface;
-		f = (s & 0xF)/32.0f + 0.5f;
+		f = Real(s & 0xF)/32.0f + 0.5f;
 		switch(CSurfaceTable::GetAdhesionGroup(s)){
 		case ADHESIVE_RUBBER:
-			r = f * 255.0f;
+			r = (int)(f * 255.0f);
 			g = 0;
 			b = 0;
 			break;
 		case ADHESIVE_HARD:
-			r = f*255.0f;
-			g = f*255.0f;
-			b = f*128.0f;
+			r = (int)(f*255.0f);
+			g = (int)(f*255.0f);
+			b = (int)(f*128.0f);
 			break;
 		case ADHESIVE_ROAD:
-			r = f*128.0f;
-			g = f*128.0f;
-			b = f*128.0f;
+			r = (int)(f*128.0f);
+			g = (int)(f*128.0f);
+			b = (int)(f*128.0f);
 			break;
 		case ADHESIVE_LOOSE:
 			r = 0;
-			g = f * 255.0f;
+			g = (int)(f * 255.0f);
 			b = 0;
 			break;
 		case ADHESIVE_WET:
 			r = 0;
 			g = 0;
-			b = f * 255.0f;
+			b = (int)(f * 255.0f);
 			break;
 		default:
 			// this doesn't make much sense
-			r *= f;
-			g *= f;
-			b *= f;
+			r = (int)(r * f);
+			g = (int)(g * f);
+			b = (int)(b * f);
 		}
 
 		if(s == SURFACE_TRANSPARENT_CLOTH || s == SURFACE_METAL_CHAIN_FENCE ||
@@ -2783,38 +2778,38 @@ CCollision::DrawColModel_Coloured(const CMatrix &mat, const CColModel &colModel,
 		verts[7] = mat * CVector(max.x, max.y, max.z);
 
 		s = colModel.boxes[i].surface;
-		f = (s & 0xF)/32.0f + 0.5f;
+		f = Real(s & 0xF)/32.0f + 0.5f;
 		switch(CSurfaceTable::GetAdhesionGroup(s)){
 		case ADHESIVE_RUBBER:
-			r = f * 255.0f;
+			r = (int)(f * 255.0f);
 			g = 0;
 			b = 0;
 			break;
 		case ADHESIVE_HARD:
-			r = f*255.0f;
-			g = f*255.0f;
-			b = f*128.0f;
+			r = (int)(f*255.0f);
+			g = (int)(f*255.0f);
+			b = (int)(f*128.0f);
 			break;
 		case ADHESIVE_ROAD:
-			r = f*128.0f;
-			g = f*128.0f;
-			b = f*128.0f;
+			r = (int)(f*128.0f);
+			g = (int)(f*128.0f);
+			b = (int)(f*128.0f);
 			break;
 		case ADHESIVE_LOOSE:
 			r = 0;
-			g = f * 255.0f;
+			g = (int)(f * 255.0f);
 			b = 0;
 			break;
 		case ADHESIVE_WET:
 			r = 0;
 			g = 0;
-			b = f * 255.0f;
+			b = (int)(f * 255.0f);
 			break;
 		default:
 			// this doesn't make much sense
-			r *= f;
-			g *= f;
-			b *= f;
+			r = (int)(r * f);
+			g = (int)(g * f);
+			b = (int)(b * f);
 		}
 
 		if(s == SURFACE_TRANSPARENT_CLOTH || s == SURFACE_METAL_CHAIN_FENCE ||

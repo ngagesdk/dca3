@@ -3,5 +3,5 @@
 class CLines
 {
 public:
-	static void RenderLineWithClipping(float x1, float y1, float z1, float x2, float y2, float z2, uint32 c1, uint32 c2);
+	static void RenderLineWithClipping(Real x1, Real y1, Real z1, Real x2, Real y2, Real z2, uint32 c1, uint32 c2);
 };

@@ -26,7 +26,9 @@
 #include "FileLoader.h"
 #include "MemoryHeap.h"
 
+#ifdef RW_DC
 #include <kos/dbglog.h>
+#endif
 
 void* re3StreamingAlloc(size_t size);
 
@@ -240,21 +242,38 @@ CFileLoader::LoadCollisionFile(const char *filename)
 	POP_MEMID();
 }
 
+// .col files store IEEE floats: convert them (RealFromFileFloat is a plain
+// reinterpretation on Dreamcast/PC, an integer conversion to Q16.16 on the N-Gage).
+// memcpy also keeps the reads safe on unaligned buffers.
+static Real
+FileReal(const uint8 *p)
+{
+	uint32 bits;
+	memcpy(&bits, p, 4);
+	return RealFromFileFloat(bits);
+}
+
+static CVector
+FileVector(const uint8 *p)
+{
+	return CVector(FileReal(p), FileReal(p+4), FileReal(p+8));
+}
+
 void
 CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 {
 	int i;
 
-	model.boundingSphere.radius = *(float*)(buf);
-	model.boundingSphere.center.x = *(float*)(buf+4);
-	model.boundingSphere.center.y = *(float*)(buf+8);
-	model.boundingSphere.center.z = *(float*)(buf+12);
-	model.boundingBox.min.x = *(float*)(buf+16);
-	model.boundingBox.min.y = *(float*)(buf+20);
-	model.boundingBox.min.z = *(float*)(buf+24);
-	model.boundingBox.max.x = *(float*)(buf+28);
-	model.boundingBox.max.y = *(float*)(buf+32);
-	model.boundingBox.max.z = *(float*)(buf+36);
+	model.boundingSphere.radius = FileReal(buf);
+	model.boundingSphere.center.x = FileReal(buf+4);
+	model.boundingSphere.center.y = FileReal(buf+8);
+	model.boundingSphere.center.z = FileReal(buf+12);
+	model.boundingBox.min.x = FileReal(buf+16);
+	model.boundingBox.min.y = FileReal(buf+20);
+	model.boundingBox.min.z = FileReal(buf+24);
+	model.boundingBox.max.x = FileReal(buf+28);
+	model.boundingBox.max.y = FileReal(buf+32);
+	model.boundingBox.max.z = FileReal(buf+36);
 	model.numSpheres = *(int16*)(buf+40);
 	buf += 44;
 	if (model.spheres) {
@@ -279,7 +298,7 @@ CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 		model.spheres = (CColSphere*)RwMalloc(model.numSpheres*sizeof(CColSphere));
 		REGISTER_MEMPTR(&model.spheres);
 		for(i = 0; i < model.numSpheres; i++){
-			model.spheres[i].Set(*(float*)buf, *(CVector*)(buf+4), buf[16], buf[17]);
+			model.spheres[i].Set(FileReal(buf), FileVector(buf+4), buf[16], buf[17]);
 			buf += 20;
 		}
 	}else
@@ -291,7 +310,7 @@ CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 		model.lines = (CColLine*)RwMalloc(model.numLines*sizeof(CColLine));
 		REGISTER_MEMPTR(&model.lines);
 		for(i = 0; i < model.numLines; i++){
-			model.lines[i].Set(*(CVector*)buf, *(CVector*)(buf+12));
+			model.lines[i].Set(FileVector(buf), FileVector(buf+12));
 			buf += 24;
 		}
 	}else
@@ -303,7 +322,7 @@ CFileLoader::LoadCollisionModel(uint8 *buf, CColModel &model, char *modelname)
 		model.boxes = (CColBox*)RwMalloc(model.numBoxes*sizeof(CColBox));
 		REGISTER_MEMPTR(&model.boxes);
 		for(i = 0; i < model.numBoxes; i++){
-			model.boxes[i].Set(*(CVector*)buf, *(CVector*)(buf+12), buf[24], buf[25]);
+			model.boxes[i].Set(FileVector(buf), FileVector(buf+12), buf[24], buf[25]);
 			buf += 28;
 		}
 	}else
@@ -1375,7 +1394,7 @@ CFileLoader::LoadObject(const char *line)
 {
 	int id, numObjs;
 	char model[24], txd[24];
-	float dist[3];
+	Real dist[3];
 	uint32 flags;
 	int damaged;
 	CSimpleModelInfo *mi;
@@ -1385,19 +1404,19 @@ CFileLoader::LoadObject(const char *line)
 
 	switch(numObjs){
 	case 1:
-		sscanf(line, "%d %s %s %d %f %d",
+		ScanReals(line, "%d %s %s %d %f %d",
 			&id, model, txd, &numObjs, &dist[0], &flags);
 		damaged = 0;
 		break;
 	case 2:
-		sscanf(line, "%d %s %s %d %f %f %d",
+		ScanReals(line, "%d %s %s %d %f %f %d",
 			&id, model, txd, &numObjs, &dist[0], &dist[1], &flags);
 		damaged = dist[0] < dist[1] ?	// Are distances increasing?
 			0 :	// Yes, no damage model
 			1;	// No, 1 is damaged
 		break;
 	case 3:
-		sscanf(line, "%d %s %s %d %f %f %f %d",
+		ScanReals(line, "%d %s %s %d %f %f %f %d",
 			&id, model, txd, &numObjs, &dist[0], &dist[1], &dist[2], &flags);
 		damaged = dist[0] < dist[1] ?	// Are distances increasing?
 				(dist[1] < dist[2] ? 0 : 2) :	// Yes, only 2 can still be a damage model
@@ -1421,9 +1440,9 @@ CFileLoader::LoadMLO(const char *line)
 	char smth[8];
 	char name[24];
 	int modelIndex;
-	float drawDist;
+	Real drawDist;
 
-	sscanf(line, "%s %s %d %f", smth, name, &modelIndex, &drawDist);
+	ScanReals(line, "%s %s %d %f", smth, name, &modelIndex, &drawDist);
 	CMloModelInfo *minfo = CModelInfo::AddMloModel(modelIndex);
 	minfo->SetModelName(name);
 	minfo->drawDist = drawDist;
@@ -1439,18 +1458,18 @@ CFileLoader::LoadMLOInstance(int id, const char *line)
 {
 	char name[24];
 	RwV3d pos, scale, rot;
-	float angle;
+	Real angle;
 	int modelIndex;
 
 	CMloModelInfo *minfo = (CMloModelInfo*)CModelInfo::GetModelInfo(id);
-	sscanf(line, "%d %s %f %f %f %f %f %f %f %f %f %f",
+	ScanReals(line, "%d %s %f %f %f %f %f %f %f %f %f %f",
 		&modelIndex,
 		name,
 		&pos.x, &pos.y, &pos.z,
 		&scale.x, &scale.y, &scale.z,
 		&rot.x, &rot.y, &rot.z,
 		&angle);
-	float rad = Acos(angle) * 2.0f;
+	Real rad = Acos(angle) * 2.0f;
 	CInstance *inst = CModelInfo::GetMloInstanceStore().Alloc();
 	minfo->lastInstance++;
 
@@ -1471,7 +1490,7 @@ CFileLoader::LoadTimeObject(const char *line)
 {
 	int id, numObjs;
 	char model[24], txd[24];
-	float dist[3];
+	Real dist[3];
 	uint32 flags;
 	int timeOn, timeOff;
 	int damaged;
@@ -1482,19 +1501,19 @@ CFileLoader::LoadTimeObject(const char *line)
 
 	switch(numObjs){
 	case 1:
-		sscanf(line, "%d %s %s %d %f %d %d %d",
+		ScanReals(line, "%d %s %s %d %f %d %d %d",
 			&id, model, txd, &numObjs, &dist[0], &flags, &timeOn, &timeOff);
 		damaged = 0;
 		break;
 	case 2:
-		sscanf(line, "%d %s %s %d %f %f %d %d %d",
+		ScanReals(line, "%d %s %s %d %f %f %d %d %d",
 			&id, model, txd, &numObjs, &dist[0], &dist[1], &flags, &timeOn, &timeOff);
 		damaged = dist[0] < dist[1] ?	// Are distances increasing?
 			0 :	// Yes, no damage model
 			1;	// No, 1 is damaged
 		break;
 	case 3:
-		sscanf(line, "%d %s %s %d %f %f %f %d %d %d",
+		ScanReals(line, "%d %s %s %d %f %f %f %d %d %d",
 			&id, model, txd, &numObjs, &dist[0], &dist[1], &dist[2], &flags, &timeOn, &timeOff);
 		damaged = dist[0] < dist[1] ?	// Are distances increasing?
 				(dist[1] < dist[2] ? 0 : 2) :	// Yes, only 2 can still be a damage model
@@ -1539,11 +1558,11 @@ CFileLoader::LoadVehicleObject(const char *line)
 	char type[8], handlingId[16], gamename[32], vehclass[12];
 	uint32 frequency, comprules;
 	int32 level, misc;
-	float wheelScale;
+	Real wheelScale;
 	CVehicleModelInfo *mi;
 	char *p;
 
-	sscanf(line, "%d %s %s %s %s %s %s %d %d %x %d %f",
+	ScanReals(line, "%d %s %s %s %s %s %s %d %d %x %d %f",
 		&id, model, txd,
 		type, handlingId, gamename, vehclass,
 		&frequency, &level, &comprules, &misc, &wheelScale);
@@ -1657,20 +1676,20 @@ void
 CFileLoader::LoadPedPathNode(const char *line, int id, int node)
 {
 	int type, next, cross;
-	float x, y, z, width;
+	Real x, y, z, width;
 
-	sscanf(line, "%d %d %d %f %f %f %f", &type, &next, &cross, &x, &y, &z, &width);
-	ThePaths.StoreNodeInfoPed(id, node, type, next, x, y, z, 0, !!cross);
+	ScanReals(line, "%d %d %d %f %f %f %f", &type, &next, &cross, &x, &y, &z, &width);
+	ThePaths.StoreNodeInfoPed(id, node, type, next, (int16)x, (int16)y, (int16)z, 0, !!cross);
 }
 
 void
 CFileLoader::LoadCarPathNode(const char *line, int id, int node)
 {
 	int type, next, cross, numLeft, numRight;
-	float x, y, z, width;
+	Real x, y, z, width;
 
-	sscanf(line, "%d %d %d %f %f %f %f %d %d", &type, &next, &cross, &x, &y, &z, &width, &numLeft, &numRight);
-	ThePaths.StoreNodeInfoCar(id, node, type, next, x, y, z, 0, numLeft, numRight);
+	ScanReals(line, "%d %d %d %f %f %f %f %d %d", &type, &next, &cross, &x, &y, &z, &width, &numLeft, &numRight);
+	ThePaths.StoreNodeInfoCar(id, node, type, next, (int16)x, (int16)y, (int16)z, 0, numLeft, numRight);
 }
 
 
@@ -1678,14 +1697,14 @@ void
 CFileLoader::Load2dEffect(const char *line)
 {
 	int id, r, g, b, a, type;
-	float x, y, z;
+	Real x, y, z;
 	char corona[32], shadow[32];
 	int shadowIntens, lightType, roadReflection, flare, flags, probability;
 	CBaseModelInfo *mi;
 	C2dEffect *effect;
 	char *p;
 
-	sscanf(line, "%d %f %f %f %d %d %d %d %d", &id, &x, &y, &z, &r, &g, &b, &a, &type);
+	ScanReals(line, "%d %f %f %f %d %d %d %d %d", &id, &x, &y, &z, &r, &g, &b, &a, &type);
 
 	CTxdStore::PushCurrentTxd();
 	CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("particle"));
@@ -1711,7 +1730,7 @@ CFileLoader::Load2dEffect(const char *line)
 		*p = '\0';
 		line++;
 
-		sscanf(line, "%f %f %f %f %d %d %d %d %d",
+		ScanReals(line, "%f %f %f %f %d %d %d %d %d",
 			&effect->light.dist,
 			&effect->light.range,
 			&effect->light.size,
@@ -1730,7 +1749,7 @@ CFileLoader::Load2dEffect(const char *line)
 		break;
 
 	case EFFECT_PARTICLE:
-		sscanf(line, "%d %f %f %f %d %d %d %d %d %d %f %f %f %f",
+		ScanReals(line, "%d %f %f %f %d %d %d %d %d %d %f %f %f %f",
 			&id, &x, &y, &z, &r, &g, &b, &a, &type,
 			&effect->particle.particleType,
 			&effect->particle.dir.x,
@@ -1740,7 +1759,7 @@ CFileLoader::Load2dEffect(const char *line)
 		break;
 
 	case EFFECT_ATTRACTOR:
-		sscanf(line, "%d %f %f %f %d %d %d %d %d %d %f %f %f %d",
+		ScanReals(line, "%d %f %f %f %d %d %d %d %d %d %f %f %f %d",
 			&id, &x, &y, &z, &r, &g, &b, &a, &type,
 			&flags,
 			&effect->attractor.dir.x,
@@ -1834,11 +1853,11 @@ CFileLoader::LoadObjectInstance(const char *line)
 	int id;
 	char name[24];
 	RwV3d trans, scale, axis;
-	float angle;
+	Real angle;
 	CSimpleModelInfo *mi;
 	RwMatrix *xform;
 	CEntity *entity;
-	if(sscanf(line, "%d %s %f %f %f %f %f %f %f %f %f %f",
+	if(ScanReals(line, "%d %s %f %f %f %f %f %f %f %f %f %f",
 	          &id, name,
 	          &trans.x, &trans.y, &trans.z,
 	          &scale.x, &scale.y, &scale.z,
@@ -1891,10 +1910,10 @@ CFileLoader::LoadZone(const char *line)
 {
 	char name[24];
 	int type, level;
-	float minx, miny, minz;
-	float maxx, maxy, maxz;
+	Real minx, miny, minz;
+	Real maxx, maxy, maxz;
 
-	if(sscanf(line, "%s %d %f %f %f %f %f %f %d", name, &type, &minx, &miny, &minz, &maxx, &maxy, &maxz, &level) == 9)
+	if(ScanReals(line, "%s %d %f %f %f %f %f %f %d", name, &type, &minx, &miny, &minz, &maxx, &maxy, &maxz, &level) == 9)
 		CTheZones::CreateZone(name, (eZoneType)type, minx, miny, minz, maxx, maxy, maxz, (eLevelName)level);
 }
 
@@ -1902,12 +1921,12 @@ void
 CFileLoader::LoadCullZone(const char *line)
 {
 	CVector pos;
-	float minx, miny, minz;
-	float maxx, maxy, maxz;
+	Real minx, miny, minz;
+	Real maxx, maxy, maxz;
 	int flags;
 	int wantedLevelDrop = 0;
 
-	sscanf(line, "%f %f %f %f %f %f %f %f %f %d %d",
+	ScanReals(line, "%f %f %f %f %f %f %f %f %f %d %d",
 		&pos.x, &pos.y, &pos.z,
 		&minx, &miny, &minz,
 		&maxx, &maxy, &maxz,
@@ -1920,9 +1939,9 @@ void
 CFileLoader::LoadPickup(const char *line)
 {
 	int id;
-	float x, y, z;
+	Real x, y, z;
 
-	sscanf(line, "%d %f %f %f", &id, &x, &y, &z);
+	ScanReals(line, "%d %f %f %f", &id, &x, &y, &z);
 }
 
 void
@@ -1956,9 +1975,9 @@ CFileLoader::LoadMapZones(const char *filename)
 		case ZONE: {
 			char name[24];
 			int type, level;
-			float minx, miny, minz;
-			float maxx, maxy, maxz;
-			if(sscanf(line, "%s %d %f %f %f %f %f %f %d",
+			Real minx, miny, minz;
+			Real maxx, maxy, maxz;
+			if(ScanReals(line, "%s %d %f %f %f %f %f %f %d",
 			          name, &type,
 			          &minx, &miny, &minz,
 			          &maxx, &maxy, &maxz,
@@ -2075,7 +2094,7 @@ CFileLoader::ReloadObject(const char *line)
 {
 	int id, numObjs;
 	char model[24], txd[24];
-	float dist[3];
+	Real dist[3];
 	uint32 flags;
 	CSimpleModelInfo *mi;
 
@@ -2084,15 +2103,15 @@ CFileLoader::ReloadObject(const char *line)
 
 	switch(numObjs){
 	case 1:
-		sscanf(line, "%d %s %s %d %f %d",
+		ScanReals(line, "%d %s %s %d %f %d",
 			&id, model, txd, &numObjs, &dist[0], &flags);
 		break;
 	case 2:
-		sscanf(line, "%d %s %s %d %f %f %d",
+		ScanReals(line, "%d %s %s %d %f %f %d",
 			&id, model, txd, &numObjs, &dist[0], &dist[1], &flags);
 		break;
 	case 3:
-		sscanf(line, "%d %s %s %d %f %f %f %d",
+		ScanReals(line, "%d %s %s %d %f %f %f %d",
 			&id, model, txd, &numObjs, &dist[0], &dist[1], &dist[2], &flags);
 		break;
 	}

@@ -101,7 +101,7 @@ CPhoneInfo::Update(void)
 						phoneRings = (CTimer::GetPreviousTimeInMilliseconds() / 1880) % 2 == 1;
 					}
 					if (scratchTheCabinet) {
-						m_aPhones[phoneId].m_pEntity->GetUp().z = (CGeneral::GetRandomNumber() % 1024) / 16000.0f + 1.0f;
+						m_aPhones[phoneId].m_pEntity->GetUp().z = RealFromRatio(CGeneral::GetRandomNumber() % 1024, 16000) + 1.0f;
 						if (!phoneRings)
 						    PlayOneShotScriptObject(SCRIPT_SOUND_PAYPHONE_RINGING, m_aPhones[phoneId].m_pEntity->GetPosition());
 					} else {
@@ -114,7 +114,7 @@ CPhoneInfo::Update(void)
 						if (Abs(distToPhone.x) < 1.0f && Abs(distToPhone.y) < 1.0f) {
 							if (DotProduct2D(distToPhone, m_aPhones[phoneId].m_pEntity->GetForward()) / distToPhone.Magnitude() < -0.85f) {
 								CVector2D distToPhoneObj = playerPos - m_aPhones[phoneId].m_pEntity->GetPosition();
-								float angleToFace = CGeneral::GetATanOfXY(distToPhoneObj.x, distToPhoneObj.y) + HALFPI;
+								Real angleToFace = CGeneral::GetATanOfXY(distToPhoneObj.x, distToPhoneObj.y) + HALFPI;
 								if (angleToFace > TWOPI)
 									angleToFace = angleToFace - TWOPI;
 								player->m_fRotationCur = angleToFace;
@@ -140,7 +140,7 @@ CPhoneInfo::Update(void)
 					scratchTheCabinet = (CTimer::GetTimeInMilliseconds() / 1880) % 2 == 1;
 					phoneRings = (CTimer::GetPreviousTimeInMilliseconds() / 1880) % 2 == 1;
 					if (scratchTheCabinet) {
-						m_aPhones[phoneId].m_pEntity->GetUp().z = (CGeneral::GetRandomNumber() % 1024) / 16000.0f + 1.0f;
+						m_aPhones[phoneId].m_pEntity->GetUp().z = RealFromRatio(CGeneral::GetRandomNumber() % 1024, 16000) + 1.0f;
 						if (!phoneRings)
 						    PlayOneShotScriptObject(SCRIPT_SOUND_PAYPHONE_RINGING, m_aPhones[phoneId].m_pEntity->GetPosition());
 					} else {
@@ -152,10 +152,10 @@ CPhoneInfo::Update(void)
 				default:
 					break;
 			}
-			if (CVector2D(TheCamera.GetPosition() - m_aPhones[phoneId].m_vecPos).MagnitudeSqr() > sq(100.0f))
+			if (CVector2D(TheCamera.GetPosition() - m_aPhones[phoneId].m_vecPos).MagnitudeSqr() > SqrWide(100.0f))
 				m_aPhones[phoneId].m_visibleToCam = false;
 		} else if (!((CTimer::GetFrameCounter() + m_aPhones[phoneId].m_pEntity->m_randomSeed) % 16)) {
-			if (CVector2D(TheCamera.GetPosition() - m_aPhones[phoneId].m_vecPos).MagnitudeSqr() < sq(60.0f))
+			if (CVector2D(TheCamera.GetPosition() - m_aPhones[phoneId].m_vecPos).MagnitudeSqr() < SqrWide(60.0f))
 				m_aPhones[phoneId].m_visibleToCam = true;
 		}
 	}
@@ -165,7 +165,7 @@ int
 CPhoneInfo::FindNearestFreePhone(CVector *pos)
 {
 	int nearestPhoneId = -1;
-	float nearestPhoneDist = 60.0f;
+	Real nearestPhoneDist = 60.0f;
 
  	for (int phoneId = 0; phoneId < m_nMax; phoneId++) {
 
@@ -175,7 +175,7 @@ CPhoneInfo::FindNearestFreePhone(CVector *pos)
 		if (gPhoneInfo.m_aPhones[phoneId].m_nState == PHONE_STATE_FREE)
 #endif
 		{
-			float phoneDist = (m_aPhones[phoneId].m_vecPos - *pos).Magnitude2D();
+			Real phoneDist = (m_aPhones[phoneId].m_vecPos - *pos).Magnitude2D();
 
 			if (phoneDist < nearestPhoneDist) {
 				nearestPhoneDist = phoneDist;
@@ -329,15 +329,15 @@ CPhoneInfo::SetPhoneMessage_Repeatedly(int phoneId, wchar *msg1, wchar *msg2, wc
 
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
 void
-CPhoneInfo::SwapPhone(float xPos, float yPos, int into)
+CPhoneInfo::SwapPhone(Real xPos, Real yPos, int into)
 {
 	// "into" should be in 0 - m_nScriptPhonesMax range
 	int nearestPhoneId = -1;
 	CVector pos(xPos, yPos, 0.0f);
-	float nearestPhoneDist = 1.0f;
+	Real nearestPhoneDist = 1.0f;
 
 	for (int phoneId = m_nScriptPhonesMax; phoneId < m_nMax; phoneId++) {
-		float phoneDistance = (m_aPhones[phoneId].m_vecPos - pos).Magnitude2D();
+		Real phoneDistance = (m_aPhones[phoneId].m_vecPos - pos).Magnitude2D();
 		if (phoneDistance < nearestPhoneDist) {
 			nearestPhoneDist = phoneDistance;
 			nearestPhoneId = phoneId;
@@ -353,7 +353,7 @@ CPhoneInfo::SwapPhone(float xPos, float yPos, int into)
 #endif
 
 int
-CPhoneInfo::GrabPhone(float xPos, float yPos)
+CPhoneInfo::GrabPhone(Real xPos, Real yPos)
 {
 	// "Grab" doesn't mean picking up the phone, it means allocating some particular phone to
 	// whoever called the 024A opcode first with the position parameters closest to phone.
@@ -361,10 +361,10 @@ CPhoneInfo::GrabPhone(float xPos, float yPos)
 
 	int nearestPhoneId = -1;
 	CVector pos(xPos, yPos, 0.0f);
-	float nearestPhoneDist = 100.0f;
+	Real nearestPhoneDist = 100.0f;
 
 	for (int phoneId = m_nScriptPhonesMax; phoneId < m_nMax; phoneId++) {
-		float phoneDistance = (m_aPhones[phoneId].m_vecPos - pos).Magnitude2D();
+		Real phoneDistance = (m_aPhones[phoneId].m_vecPos - pos).Magnitude2D();
 		if (phoneDistance < nearestPhoneDist) {
 			nearestPhoneDist = phoneDistance;
 			nearestPhoneId = phoneId;

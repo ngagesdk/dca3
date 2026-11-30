@@ -19,7 +19,7 @@ CAnimBlendAssociation *RpAnimBlendGetNextAssociation(CAnimBlendAssociation *asso
 CAnimBlendAssociation *RpAnimBlendGetNextAssociation(CAnimBlendAssociation *assoc, uint32 mask);
 void RpAnimBlendAllocateData(RpClump *clump);
 
-void RpAnimBlendClumpSetBlendDeltas(RpClump *clump, uint32 mask, float delta);
+void RpAnimBlendClumpSetBlendDeltas(RpClump *clump, uint32 mask, Real delta);
 void RpAnimBlendClumpRemoveAllAssociations(RpClump *clump);
 void RpAnimBlendClumpRemoveAssociations(RpClump *clump, uint32 mask);
 void RpAnimBlendClumpInit(RpClump *clump);
@@ -28,13 +28,13 @@ void RpAnimBlendClumpFillFrameArray(RpClump* clump, AnimBlendFrameData** frames)
 AnimBlendFrameData *RpAnimBlendClumpFindFrame(RpClump *clump, const char *name);
 void FillFrameArrayCallBack(AnimBlendFrameData *frame, void *arg);
 CAnimBlendAssociation *RpAnimBlendClumpGetAssociation(RpClump *clump, uint32 id);
-CAnimBlendAssociation *RpAnimBlendClumpGetMainAssociation(RpClump *clump, CAnimBlendAssociation **assocRet, float *blendRet);
+CAnimBlendAssociation *RpAnimBlendClumpGetMainAssociation(RpClump *clump, CAnimBlendAssociation **assocRet, Real *blendRet);
 CAnimBlendAssociation *RpAnimBlendClumpGetMainPartialAssociation(RpClump *clump);
 CAnimBlendAssociation *RpAnimBlendClumpGetMainAssociation_N(RpClump *clump, int n);
 CAnimBlendAssociation *RpAnimBlendClumpGetMainPartialAssociation_N(RpClump *clump, int n);
 CAnimBlendAssociation *RpAnimBlendClumpGetFirstAssociation(RpClump *clump, uint32 mask);
 CAnimBlendAssociation *RpAnimBlendClumpGetFirstAssociation(RpClump *clump);
-void RpAnimBlendClumpUpdateAnimations(RpClump* clump, float timeDelta);
+void RpAnimBlendClumpUpdateAnimations(RpClump* clump, Real timeDelta);
 
 
 extern CAnimBlendClumpData *gpAnimBlendClump;

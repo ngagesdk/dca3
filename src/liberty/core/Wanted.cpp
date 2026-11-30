@@ -208,7 +208,7 @@ CWanted::AddCrimeToQ(eCrimeType type, int32 id, const CVector &coors, bool repor
 void
 CWanted::ReportCrimeNow(eCrimeType type, const CVector &coors, bool policeDoesntCare)
 {
-	float sensitivity, chaos;
+	Real sensitivity, chaos;
 	int wantedLevelDrop;
 
 	if(CDarkel::FrenzyOnGoing())
@@ -218,59 +218,59 @@ CWanted::ReportCrimeNow(eCrimeType type, const CVector &coors, bool policeDoesnt
 
 	wantedLevelDrop = Min(CCullZones::GetWantedLevelDrop(), 100);
 
-	chaos = (1.0f - wantedLevelDrop/100.0f) * sensitivity;
+	chaos = (1.0f - Real(wantedLevelDrop)/100) * sensitivity;
 	if (policeDoesntCare)
 		chaos *= 0.333f;
 	switch(type){
 	case CRIME_POSSESSION_GUN:
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
-		m_nChaos += 5.0f*chaos;
+		m_nChaos += (int32)(5.0f*chaos);
 #endif
 		break;
 	case CRIME_HIT_PED:
-		m_nChaos += 5.0f*chaos;
+		m_nChaos += (int32)(5.0f*chaos);
 		break;
 	case CRIME_HIT_COP:
-		m_nChaos += 45.0f*chaos;
+		m_nChaos += (int32)(45.0f*chaos);
 		break;
 	case CRIME_SHOOT_PED:
-		m_nChaos += 30.0f*chaos;
+		m_nChaos += (int32)(30.0f*chaos);
 		break;
 	case CRIME_SHOOT_COP:
-		m_nChaos += 80.0f*chaos;
+		m_nChaos += (int32)(80.0f*chaos);
 		break;
 	case CRIME_STEAL_CAR:
-		m_nChaos += 15.0f*chaos;
+		m_nChaos += (int32)(15.0f*chaos);
 		break;
 	case CRIME_RUN_REDLIGHT:
-		m_nChaos += 10.0f*chaos;
+		m_nChaos += (int32)(10.0f*chaos);
 		break;
 	case CRIME_RECKLESS_DRIVING:
-		m_nChaos += 5.0f*chaos;
+		m_nChaos += (int32)(5.0f*chaos);
 		break;
 	case CRIME_SPEEDING:
-		m_nChaos += 5.0f*chaos;
+		m_nChaos += (int32)(5.0f*chaos);
 		break;
 	case CRIME_RUNOVER_PED:
-		m_nChaos += 18.0f*chaos;
+		m_nChaos += (int32)(18.0f*chaos);
 		break;
 	case CRIME_RUNOVER_COP:
-		m_nChaos += 80.0f*chaos;
+		m_nChaos += (int32)(80.0f*chaos);
 		break;
 	case CRIME_SHOOT_HELI:
-		m_nChaos += 400.0f*chaos;
+		m_nChaos += (int32)(400.0f*chaos);
 		break;
 	case CRIME_PED_BURNED:
-		m_nChaos += 20.0f*chaos;
+		m_nChaos += (int32)(20.0f*chaos);
 		break;
 	case CRIME_COP_BURNED:
-		m_nChaos += 80.0f*chaos;
+		m_nChaos += (int32)(80.0f*chaos);
 		break;
 	case CRIME_VEHICLE_BURNED:
-		m_nChaos += 20.0f*chaos;
+		m_nChaos += (int32)(20.0f*chaos);
 		break;
 	case CRIME_DESTROYED_CESSNA:
-		m_nChaos += 500.0f*chaos;
+		m_nChaos += (int32)(500.0f*chaos);
 		break;
 	default:
 	//	Error("Undefined crime type, RegisterCrime, Crime.cpp");	// different file for some reason
@@ -336,7 +336,7 @@ CWanted::UpdateWantedLevel()
 }
 
 int32
-CWanted::WorkOutPolicePresence(CVector posn, float radius)
+CWanted::WorkOutPolicePresence(CVector posn, Real radius)
 {
 	int i;
 	CPed *ped;
@@ -374,7 +374,7 @@ CWanted::Update(void)
 		if (m_nWantedLevel > 1) {
 			m_nLastUpdateTime = CTimer::GetTimeInMilliseconds();
 		} else {
-			float radius = 18.0f;
+			Real radius = 18.0f;
 			CVector playerPos = FindPlayerCoors();
 			if (WorkOutPolicePresence(playerPos, radius) == 0) {
 				m_nLastUpdateTime = CTimer::GetTimeInMilliseconds();
@@ -433,7 +433,7 @@ CWanted::ResetPolicePursuit(void)
 		cop->m_prevObjective = OBJECTIVE_NONE;
 		cop->m_nLastPedState = PED_NONE;
 		if (!cop->DyingOrDead()) {
-			cop->SetWanderPath(CGeneral::GetRandomNumberInRange(0.0f, 8.0f));
+			cop->SetWanderPath((int8)CGeneral::GetRandomNumberInRange(0.0f, 8.0f));
 		}
 		m_pCops[i] = nil;
 	}

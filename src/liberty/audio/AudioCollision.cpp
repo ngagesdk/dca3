@@ -9,13 +9,19 @@
 #include "sampman.h"
 
 void
-cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface1, uint8 surface2, float collisionPower,
-                               float velocity)
+cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface1, uint8 surface2, Real collisionPower,
+                               Real velocity)
 {
-	float distSquared;
+	Real distSquared;
 	CVector v1;
 	CVector v2;
 
+#ifdef GTA_NGAGE
+	// Impulses arrive in the 16 kg mass unit; every threshold and ratio below is
+	// kg-based. Sound saturates long before 32,000 kg*u/frame, so cap the
+	// conversion instead of letting a heavy crash overflow Real.
+	collisionPower = collisionPower >= Real(2000) ? Real(32000) : MassToKg(collisionPower);
+#endif
 	if(!m_bIsInitialised || m_nCollisionEntity < 0 || m_bIsPaused ||
 	   (velocity < 0.0016f && collisionPower < 0.01f))
 		return;
@@ -178,7 +184,7 @@ cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 	uint16 s2;
 
 	uint32 emittingVol;
-	float ratio;
+	Real ratio;
 
 	static uint16 counter = 28;
 
@@ -196,7 +202,7 @@ cAudioManager::SetUpOneShotCollisionSound(const cAudioCollision &col)
 			s1 = SURFACE_CAR_PANEL;
 			ratio = Min(1.f, 2.f * ratio);
 		}
-		emittingVol = 40 * ratio;
+		emittingVol = (uint32)(int32)(ratio * 40);
 		if(emittingVol) {
 			m_sQueueSample.m_fDistance = Sqrt(col.m_fDistance);
 			m_sQueueSample.m_nVolume =
@@ -310,39 +316,39 @@ cAudioManager::SetLoopingCollisionRequestedSfxFreqAndGetVol(const cAudioCollisio
 	uint8 surface1 = audioCollision.m_bSurface1;
 	uint8 surface2 = audioCollision.m_bSurface2;
 	int32 vol;
-	float ratio;
+	Real ratio;
 
 	if(surface1 == SURFACE_GRASS || surface2 == SURFACE_GRASS || surface1 == SURFACE_HEDGE ||
 	   surface2 == SURFACE_HEDGE) {
 		ratio = GetCollisionRatio(audioCollision.m_fIntensity2, 0.0001f, 0.09f, 0.0899f);
 		m_sQueueSample.m_nSampleIndex = SFX_RAIN;
-		m_sQueueSample.m_nFrequency = 13000.f * ratio + 35000;
-		vol = 50.f * ratio;
+		m_sQueueSample.m_nFrequency = (uint32)(int32)(13000.f * ratio) + 35000;
+		vol = (int32)(50.f * ratio);
 	} else if(surface1 == SURFACE_WATER || surface2 == SURFACE_WATER) {
 		ratio = GetCollisionRatio(audioCollision.m_fIntensity2, 0.0001f, 0.09f, 0.0899f);
 		m_sQueueSample.m_nSampleIndex = SFX_BOAT_WATER_LOOP;
-		m_sQueueSample.m_nFrequency = 6050.f * ratio + 16000;
-		vol = 30.f * ratio;
+		m_sQueueSample.m_nFrequency = (uint32)(int32)(6050.f * ratio) + 16000;
+		vol = (int32)(30.f * ratio);
 	} else if(surface1 == SURFACE_GRAVEL || surface2 == SURFACE_GRAVEL || surface1 == SURFACE_MUD_DRY ||
 		surface2 == SURFACE_MUD_DRY || surface1 == SURFACE_SAND || surface2 == SURFACE_SAND) {
 		ratio = GetCollisionRatio(audioCollision.m_fIntensity2, 0.0001f, 0.09f, 0.0899f);
 		m_sQueueSample.m_nSampleIndex = SFX_GRAVEL_SKID;
-		m_sQueueSample.m_nFrequency = 6000.f * ratio + 10000;
-		vol = 50.f * ratio;
+		m_sQueueSample.m_nFrequency = (uint32)(int32)(6000.f * ratio) + 10000;
+		vol = (int32)(50.f * ratio);
 	} else if(surface1 == SURFACE_PED || surface2 == SURFACE_PED) {
 		return 0;
 	} else {
 		ratio = GetCollisionRatio(audioCollision.m_fIntensity2, 0.0001f, 0.09f, 0.0899f);
 		m_sQueueSample.m_nSampleIndex = SFX_SCRAPE_CAR_1;
-		m_sQueueSample.m_nFrequency = 10000.f * ratio + 10000;
-		vol = 40.f * ratio;
+		m_sQueueSample.m_nFrequency = (uint32)(int32)(10000.f * ratio) + 10000;
+		vol = (int32)(40.f * ratio);
 	}
 	if(audioCollision.m_nBaseVolume < 2) vol = audioCollision.m_nBaseVolume * vol / 2;
 	return vol;
 }
 
-float
-cAudioManager::GetCollisionOneShotRatio(uint32 a, float b)
+Real
+cAudioManager::GetCollisionOneShotRatio(uint32 a, Real b)
 {
 	switch(a) {
 	case SURFACE_DEFAULT:
@@ -384,16 +390,16 @@ cAudioManager::GetCollisionOneShotRatio(uint32 a, float b)
 	return 0.f;
 }
 
-float
-cAudioManager::GetCollisionLoopingRatio(uint32 a, uint32 b, float c)
+Real
+cAudioManager::GetCollisionLoopingRatio(uint32 a, uint32 b, Real c)
 {
 	return GetCollisionRatio(c, 0.0f, 0.02f, 0.02f);
 }
 
-float
-cAudioManager::GetCollisionRatio(float a, float b, float c, float d)
+Real
+cAudioManager::GetCollisionRatio(Real a, Real b, Real c, Real d)
 {
-	float e;
+	Real e;
 	e = a;
 	if(a <= b) return 0.0f;
 	if(c <= a) e = c;

@@ -27,29 +27,29 @@ enum eTrainNodes
 struct CTrainNode
 {
 	CVector p;	// position
-	float t;	// xy-distance from start on track
+	Real t;	// xy-distance from start on track
 };
 
 struct CTrainInterpolationLine
 {
 	uint8 type;
-	float time;	// when does this keyframe start
+	Real time;	// when does this keyframe start
 	// initial values at start of frame
-	float position;
-	float speed;
-	float acceleration;
+	Real position;
+	Real speed;
+	Real acceleration;
 };
 
 class CTrain : public CVehicle
 {
 public:
 	// 0x288
-	float m_fWagonPosition;
+	Real m_fWagonPosition;
 	int16 m_nWagonId;
 	int16 m_isFarAway;	// don't update so often?
 	int16 m_nCurTrackNode;
 	int16 m_nWagonGroup;
-	float m_fSpeed;
+	Real m_fSpeed;
 	bool m_bProcessDoor;
 	bool m_bTrainStopping;
 	bool m_bIsFirstWagon;
@@ -73,13 +73,13 @@ public:
 	void Render(void);
 
 	void AddPassenger(CPed *ped);
-	void OpenTrainDoor(float ratio);
+	void OpenTrainDoor(Real ratio);
 	void TrainHitStuff(CPtrList &list);
 
 	static void InitTrains(void);
 	static void Shutdown(void);
-	static void ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int16 *numNodes, int32 numStations, float *stationDists,
-		float *totalLength, float *totalDuration, CTrainInterpolationLine *interpLines, bool rightRail);
+	static void ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int16 *numNodes, int32 numStations, Real *stationDists,
+		Real *totalLength, Real *totalDuration, CTrainInterpolationLine *interpLines, bool rightRail);
 	static void UpdateTrains(void);
 };
 

@@ -52,7 +52,7 @@ public:
 	static bool JoinCarWithRoadSystemGotoCoors(CVehicle*, CVector, bool);
 	static void JoinCarWithRoadSystem(CVehicle*);
 	static void UpdateCarOnRails(CVehicle*);
-	static bool MapCouldMoveInThisArea(float x, float y);
+	static bool MapCouldMoveInThisArea(Real x, Real y);
 	static void ScanForPedDanger(CVehicle *veh);
 	static void RemoveFromInterestingVehicleList(CVehicle*);
 	static void GenerateRandomCars(void);
@@ -69,50 +69,50 @@ public:
 	static void SlowCarOnRailsDownForTrafficAndLights(CVehicle*);
 	static bool PickNextNodeAccordingStrategy(CVehicle*);
 	static void DragCarToPoint(CVehicle*, CVector*);
-	static float FindMaximumSpeedForThisCarInTraffic(CVehicle*);
-	static void SlowCarDownForCarsSectorList(CPtrList&, CVehicle*, float, float, float, float, float*, float);
-	static void SlowCarDownForPedsSectorList(CPtrList&, CVehicle*, float, float, float, float, float*, float);
-	static void SlowCarDownForOtherCar(CEntity*, CVehicle*, float*, float);
-	static float TestCollisionBetween2MovingRects(CVehicle*, CVehicle*, float, float, CVector*, CVector*, uint8);
-	static float FindAngleToWeaveThroughTraffic(CVehicle*, CPhysical*, float, float);
-	static void WeaveThroughCarsSectorList(CPtrList&, CVehicle*, CPhysical*, float, float, float, float, float*, float*);
-	static void WeaveForOtherCar(CEntity*, CVehicle*, float*, float*);
-	static void WeaveThroughPedsSectorList(CPtrList&, CVehicle*, CPhysical*, float, float, float, float, float*, float*);
-	static void WeaveForPed(CEntity*, CVehicle*, float*, float*);
-	static void WeaveThroughObjectsSectorList(CPtrList&, CVehicle*, float, float, float, float, float*, float*);
-	static void WeaveForObject(CEntity*, CVehicle*, float*, float*);
+	static Real FindMaximumSpeedForThisCarInTraffic(CVehicle*);
+	static void SlowCarDownForCarsSectorList(CPtrList&, CVehicle*, Real, Real, Real, Real, Real*, Real);
+	static void SlowCarDownForPedsSectorList(CPtrList&, CVehicle*, Real, Real, Real, Real, Real*, Real);
+	static void SlowCarDownForOtherCar(CEntity*, CVehicle*, Real*, Real);
+	static Real TestCollisionBetween2MovingRects(CVehicle*, CVehicle*, Real, Real, CVector*, CVector*, uint8);
+	static Real FindAngleToWeaveThroughTraffic(CVehicle*, CPhysical*, Real, Real);
+	static void WeaveThroughCarsSectorList(CPtrList&, CVehicle*, CPhysical*, Real, Real, Real, Real, Real*, Real*);
+	static void WeaveForOtherCar(CEntity*, CVehicle*, Real*, Real*);
+	static void WeaveThroughPedsSectorList(CPtrList&, CVehicle*, CPhysical*, Real, Real, Real, Real, Real*, Real*);
+	static void WeaveForPed(CEntity*, CVehicle*, Real*, Real*);
+	static void WeaveThroughObjectsSectorList(CPtrList&, CVehicle*, Real, Real, Real, Real, Real*, Real*);
+	static void WeaveForObject(CEntity*, CVehicle*, Real*, Real*);
 #ifdef FIX_PATHFIND_BUG
-	static void PickNextNodeToChaseCar(CVehicle*, float, float, float, CVehicle*);
+	static void PickNextNodeToChaseCar(CVehicle*, Real, Real, Real, CVehicle*);
 #else
-	static void PickNextNodeToChaseCar(CVehicle*, float, float, CVehicle*);
+	static void PickNextNodeToChaseCar(CVehicle*, Real, Real, CVehicle*);
 #endif
 	static bool PickNextNodeToFollowPath(CVehicle*);
 	static void PickNextNodeRandomly(CVehicle*);
 	static uint8 FindPathDirection(int32, int32, int32);
 	static void Init(void);
 	static void ReInit(void);
-	static float FindSpeedMultiplier(float, float, float, float);
+	static Real FindSpeedMultiplier(Real, Real, Real, Real);
 	static void SteerAICarWithPhysics(CVehicle*);
-	static void SteerAICarWithPhysics_OnlyMission(CVehicle*, float*, float*, float*, bool*);
+	static void SteerAICarWithPhysics_OnlyMission(CVehicle*, Real*, Real*, Real*, bool*);
 	static void SteerAIBoatWithPhysics(CBoat*);
-	static float FindMaxSteerAngle(CVehicle*);
-	static void SteerAICarWithPhysicsFollowPath(CVehicle*, float*, float*, float*, bool*);
-	static void SteerAICarWithPhysicsHeadingForTarget(CVehicle*, CPhysical*, float, float, float*, float*, float*, bool*);
-	static void SteerAICarWithPhysicsTryingToBlockTarget(CVehicle*, float, float, float, float, float*, float*, float*, bool*);
-	static void SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle*, float, float, float, float, float*, float*, float*, bool*);
-	static void SteerAIBoatWithPhysicsHeadingForTarget(CBoat*, float, float, float*, float*, float*);
+	static Real FindMaxSteerAngle(CVehicle*);
+	static void SteerAICarWithPhysicsFollowPath(CVehicle*, Real*, Real*, Real*, bool*);
+	static void SteerAICarWithPhysicsHeadingForTarget(CVehicle*, CPhysical*, Real, Real, Real*, Real*, Real*, bool*);
+	static void SteerAICarWithPhysicsTryingToBlockTarget(CVehicle*, Real, Real, Real, Real, Real*, Real*, Real*, bool*);
+	static void SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle*, Real, Real, Real, Real, Real*, Real*, Real*, bool*);
+	static void SteerAIBoatWithPhysicsHeadingForTarget(CBoat*, Real, Real, Real*, Real*, Real*);
 	static bool ThisRoadObjectCouldMove(int16);
 	static void ClearInterestingVehicleList();
 	static void FindLinksToGoWithTheseNodes(CVehicle*);
 	static bool GenerateOneEmergencyServicesCar(uint32, CVector);
 
-	static float GetPositionAlongCurrentCurve(CVehicle* pVehicle)
+	static Real GetPositionAlongCurrentCurve(CVehicle* pVehicle)
 	{
 		uint32 timeInCurve = CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.m_nTimeEnteredCurve;
-		return (float)timeInCurve / pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve;
+		return RealFromRatio(timeInCurve, pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve);	// ms exceed the Real range
 	}
 
-	static float LimitRadianAngle(float angle)
+	static Real LimitRadianAngle(Real angle)
 	{
 		while (angle < -PI)
 			angle += TWOPI;
@@ -129,7 +129,7 @@ public:
 	static int32 NumParkedCars;
 	static int32 NumPermanentCars;
 	static bool bCarsGeneratedAroundCamera;
-	static float CarDensityMultiplier;
+	static Real CarDensityMultiplier;
 	static int8 CountDownToCarsAtStart;
 	static int32 MaxNumberOfCarsInUse;
 	static uint32 LastTimeLawEnforcerCreated;

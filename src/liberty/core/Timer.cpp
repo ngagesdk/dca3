@@ -11,9 +11,9 @@ uint32 CTimer::m_snTimeInMillisecondsPauseMode = 1;
 uint32 CTimer::m_snTimeInMillisecondsNonClipped;
 uint32 CTimer::m_snPreviousTimeInMilliseconds;
 uint32 CTimer::m_FrameCounter;
-float CTimer::ms_fTimeScale;
-float CTimer::ms_fTimeStep;
-float CTimer::ms_fTimeStepNonClipped;
+Real CTimer::ms_fTimeScale;
+Real CTimer::ms_fTimeStep;
+Real CTimer::ms_fTimeStepNonClipped;
 bool  CTimer::m_UserPause;
 bool  CTimer::m_CodePause;
 #ifdef FIX_BUGS
@@ -27,6 +27,8 @@ uint32 _nCyclesPerMS = 1;
 LARGE_INTEGER _oldPerfCounter;
 LARGE_INTEGER perfSuspendCounter;
 #define RsTimerType uint32
+#elif defined(GTA_NGAGE)
+#define RsTimerType uint32	// RsTimer() returns integer ms (15.625 ms system tick)
 #else
 #define RsTimerType double
 #endif
@@ -83,7 +85,72 @@ void CTimer::Shutdown(void)
 {
 	;
 }
-#ifdef FIX_BUGS
+#ifdef GTA_NGAGE
+// Integer form of the FIX_BUGS Update below: whole ms in uint32, the scaled
+// time's sub-ms fraction in a Real, logical 30 fps frames in thirds of a ms.
+void CTimer::Update(void)
+{
+	static uint32 frameTimeLogicalThirds = 0;	// 1000/30 ms = 100 thirds
+	static Real frameTimeFractionScaled = 0.0f;
+
+	m_snPreviousTimeInMilliseconds = m_snTimeInMilliseconds;
+
+	RsTimerType timer = RsTimer();
+	uint32 updInMs = timer - oldPcTimer;
+	oldPcTimer = timer;
+	// a gap longer than 10 s (suspend, debugger) would overflow the Real below;
+	// the game clamps each frame to 60 ms anyway
+	if(updInMs > 10000)
+		updInMs = 10000;
+
+	Real frameTime = GetIsPaused() ? Real(updInMs) : Real(updInMs) * ms_fTimeScale;
+
+	// count frames as if we're running at 30 fps
+	m_LogicalFramesPassed = 0;
+	frameTimeLogicalThirds += updInMs * 3;
+	while(frameTimeLogicalThirds >= 100) {
+		frameTimeLogicalThirds -= 100;
+		m_LogicalFramesPassed++;
+	}
+	m_LogicalFrameCounter += m_LogicalFramesPassed;
+
+	frameTimeFractionScaled += frameTime;
+
+	m_snTimeInMillisecondsPauseMode += updInMs;
+
+	uint32 wholeScaled = (uint32)frameTimeFractionScaled.ToInt();
+	if ( GetIsPaused() )
+		ms_fTimeStep = 0.0f;
+	else
+	{
+		m_snTimeInMilliseconds += wholeScaled;
+		m_snTimeInMillisecondsNonClipped += wholeScaled;
+		ms_fTimeStep = frameTime / Real(20);	// ms / 1000 * 50
+	}
+	frameTimeFractionScaled -= Real(wholeScaled);
+
+	if ( ms_fTimeStep < 0.01f && !GetIsPaused() )
+		ms_fTimeStep = 0.01f;
+
+	ms_fTimeStepNonClipped = ms_fTimeStep;
+
+	if ( !CRecordDataForGame::IsPlayingBack() )
+	{
+		ms_fTimeStep = Min(3.0f, ms_fTimeStep);
+
+		if ( (m_snTimeInMilliseconds - m_snPreviousTimeInMilliseconds) > 60 )
+			m_snTimeInMilliseconds = m_snPreviousTimeInMilliseconds + 60;
+	}
+
+	if ( CRecordDataForChase::IsRecording() )
+	{
+		ms_fTimeStep = 1.0f;
+		m_snTimeInMilliseconds = m_snPreviousTimeInMilliseconds + 16;
+	}
+
+	m_FrameCounter++;
+}
+#elif defined(FIX_BUGS)
 void CTimer::Update(void)
 {
 	static double frameTimeLogical = 0.0;

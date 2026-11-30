@@ -41,10 +41,10 @@ class CRecordDataForChase
 	static int PositionChanges;
 	static uint8 CurrentCar;
 	static CAutomobile*pChaseCars[NUM_CHASE_CARS];
-	static float AnimTime;
+	static Real AnimTime;
 	static uint32 AnimStartTime;
 	static CCarStateEachFrame* pBaseMemForCar[NUM_CHASE_CARS];
-	static float TimeMultiplier;
+	static Real TimeMultiplier;
 	static int FId2;
 public:
 
@@ -58,8 +58,8 @@ public:
 	static void RestoreInfoForCar(CAutomobile*, CCarStateEachFrame*, bool);
 	static void ProcessControlCars(void);
 	static bool ShouldThisPadBeLeftAlone(uint8 pad);
-	static void GiveUsACar(int32, CVector, float, CAutomobile**, uint8, uint8);
-	static void StartChaseScene(float);
+	static void GiveUsACar(int32, CVector, Real, CAutomobile**, uint8, uint8);
+	static void StartChaseScene(Real);
 	static void CleanUpChaseScene(void);
 	static void SetUpCarsForChaseScene(void);
 	static void CleanUpCarsForChaseScene(void);
@@ -70,7 +70,7 @@ public:
 
 struct tGameBuffer
 {
-	float m_fTimeStep;
+	Real m_fTimeStep;
 	uint32 m_nTimeInMilliseconds;
 	uint8 m_nSizeOfPads[2];
 	uint16 m_nChecksum;

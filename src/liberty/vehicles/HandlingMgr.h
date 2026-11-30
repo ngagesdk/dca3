@@ -93,30 +93,30 @@ enum
 struct tHandlingData
 {
 	tVehicleType nIdentifier;
-	float fMass;
-	float fInvMass;
-	float fTurnMass;
+	Real fMass;
+	Real fInvMass;
+	Real fTurnMass;
 	CVector Dimension;
 	CVector CentreOfMass;
 	int8 nPercentSubmerged;
-	float fBuoyancy;
-	float fTractionMultiplier;
+	Real fBuoyancy;
+	Real fTractionMultiplier;
 	cTransmission Transmission;
-	float fBrakeDeceleration;
-	float fBrakeBias;
+	Real fBrakeDeceleration;
+	Real fBrakeBias;
 	int8 bABS;
-	float fSteeringLock;
-	float fTractionLoss;
-	float fTractionBias;
-	float fUnused;
-	float fSuspensionForceLevel;
-	float fSuspensionDampingLevel;
-	float fSuspensionUpperLimit;
-	float fSuspensionLowerLimit;
-	float fSuspensionBias;
-	float fCollisionDamageMultiplier;
+	Real fSteeringLock;
+	Real fTractionLoss;
+	Real fTractionBias;
+	Real fUnused;
+	Real fSuspensionForceLevel;
+	Real fSuspensionDampingLevel;
+	Real fSuspensionUpperLimit;
+	Real fSuspensionLowerLimit;
+	Real fSuspensionBias;
+	Real fCollisionDamageMultiplier;
 	uint32 Flags;
-	float fSeatOffsetDistance;
+	Real fSeatOffsetDistance;
 	int32 nMonetaryValue;
 	int8 FrontLights;
 	int8 RearLights;
@@ -127,13 +127,13 @@ class CVehicle;
 
 class cHandlingDataMgr
 {
-	float field_0;	// unused it seems
+	Real field_0;	// unused it seems
 public:
-	float fWheelFriction;	// wheel related
+	Real fWheelFriction;	// wheel related
 private:
-	float field_8;	//
-	float field_C;	// unused it seems
-	float field_10;	//
+	Real field_8;	//
+	Real field_C;	// unused it seems
+	Real field_10;	//
 	tHandlingData HandlingData[NUMHANDLINGS];
 	uint32 field_302C;	// unused it seems
 

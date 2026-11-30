@@ -18,12 +18,12 @@ struct RegenerationPoint
 {
 	eLevelName srcLevel; // this and below one may need to be exchanged
 	eLevelName destLevel;
-	float x1;
-	float x2;
-	float y1;
-	float y2;
-	float z1;
-	float z2;
+	Real x1;
+	Real x2;
+	Real y1;
+	Real y2;
+	Real z1;
+	Real z2;
 	RwV3d destPosA;
 	RwV3d destPosB;
 	RwV3d srcPosA;
@@ -36,7 +36,7 @@ public:
 	static PedGroup ms_pPedGroups[NUMPEDGROUPS];
 	static bool ms_bGivePedsWeapons;
 	static int32 m_AllRandomPedsThisType;
-	static float PedDensityMultiplier;
+	static Real PedDensityMultiplier;
 	static uint32 ms_nTotalMissionPeds;
 	static int32 MaxNumberOfPedsInUse;
 	static uint32 ms_nNumCivMale;
@@ -76,9 +76,9 @@ public:
 	static void FindCollisionZoneForCoors(CVector*, int*, eLevelName*);
 	static void FindClosestZoneForCoors(CVector*, int*, eLevelName, eLevelName);
 	static void GeneratePedsAtStartOfGame();
-	static float PedCreationDistMultiplier();
+	static Real PedCreationDistMultiplier();
 	static CPed *AddPed(ePedType pedType, uint32 mi, CVector const &coors);
-	static void AddToPopulation(float, float, float, float);
+	static void AddToPopulation(Real, Real, Real, Real);
 	static void ManagePopulation(void);
 	static void MoveCarsAndPedsOutOfAbandonedZones(void);
 	static void ConvertToRealObject(CDummyObject*);

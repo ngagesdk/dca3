@@ -59,7 +59,7 @@ static PedOnGroundState
 CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 {
 	PedOnGroundState stateToReturn;
-	float angleToFace;
+	Real angleToFace;
 	CPed *currentPed = nil;
 	PedState currentPedState;
 	CPed *pedOnTheFloor = nil;
@@ -68,8 +68,8 @@ CheckForPedsOnGroundToAttack(CPed *attacker, CPed **pedOnGround)
 	bool foundDead = false;
 	bool foundOnTheFloor = false;
 	bool foundBelow = false;
-	float angleDiff;
-	float distance;
+	Real angleDiff;
+	Real distance;
 
 	if (!CGame::nastyGame)
 		return NO_PED;
@@ -366,7 +366,7 @@ CPed::SetAttack(CEntity *victim)
 			if (bCrouchWhenShooting) {
 				animAssoc = CAnimManager::BlendAnimation(GetClump(), ASSOCGRP_STD, ANIM_STD_RBLOCK_SHOOT, 4.0f);
 			} else {
-				float animDelta = 8.0f;
+				Real animDelta = 8.0f;
 				if (curWeapon->m_eWeaponFire == WEAPON_FIRE_MELEE)
 					animDelta = 1000.0f;
 
@@ -491,7 +491,7 @@ CPed::FinishedAttackCB(CAnimBlendAssociation *attackAssoc, void *arg)
 uint8
 CPed::CheckForPointBlankPeds(CPed *pedToVerify)
 {
-	float pbDistance = 1.1f;
+	Real pbDistance = 1.1f;
 	if (GetWeapon()->IsType2Handed())
 		pbDistance = 1.6f;
 
@@ -503,13 +503,13 @@ CPed::CheckForPointBlankPeds(CPed *pedToVerify)
 			CVector diff = nearPed->GetPosition() - GetPosition();
 			if (diff.Magnitude() < pbDistance) {
 
-				float neededAngle = CGeneral::GetRadianAngleBetweenPoints(
+				Real neededAngle = CGeneral::GetRadianAngleBetweenPoints(
 					nearPed->GetPosition().x, nearPed->GetPosition().y,
 					GetPosition().x, GetPosition().y);
 				neededAngle = CGeneral::LimitRadianAngle(neededAngle);
 				m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
 
-				float neededTurn = Abs(neededAngle - m_fRotationCur);
+				Real neededTurn = Abs(neededAngle - m_fRotationCur);
 
 				if (neededTurn > PI)
 					neededTurn = 2*PI - neededTurn;
@@ -534,14 +534,14 @@ CPed::Attack(void)
 {
 	CAnimBlendAssociation *weaponAnimAssoc;
 	int32 weaponAnim;
-	float animStart;
-	float weaponAnimTime;
-	float animLoopEnd;
+	Real animStart;
+	Real weaponAnimTime;
+	Real animLoopEnd;
 	CWeaponInfo *ourWeapon;
 	bool attackShouldContinue;
 	AnimationId reloadAnim;
 	CAnimBlendAssociation *reloadAnimAssoc;
-	float delayBetweenAnimAndFire;
+	Real delayBetweenAnimAndFire;
 	CVector firePos;
 
 	ourWeapon = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType);
@@ -701,7 +701,7 @@ CPed::Attack(void)
 	if (IsPlayer()) {
 		if (CPad::GetPad(0)->GetSprint()) {
 			// animBreakout is a member of WeaponInfo in VC, so it's me that added the below line.
-			float animBreakOut = ((GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER || GetWeapon()->m_eWeaponType == WEAPONTYPE_UZI || GetWeapon()->m_eWeaponType == WEAPONTYPE_SHOTGUN) ? 25 / 30.0f : 99 / 30.0f);
+			Real animBreakOut = ((GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER || GetWeapon()->m_eWeaponType == WEAPONTYPE_UZI || GetWeapon()->m_eWeaponType == WEAPONTYPE_SHOTGUN) ? Real(25 / 30.0f) : Real(99 / 30.0f));
 			if (!attackShouldContinue && weaponAnimAssoc->currentTime > animBreakOut) {
 				weaponAnimAssoc->blendDelta = -4.0f;
 				FinishedAttackCB(nil, this);
@@ -744,7 +744,7 @@ CPed::Attack(void)
 #endif
 #ifdef FREE_CAM
 		} else if (IsPlayer() && ((CPlayerPed*)this)->m_bFreeAimActive && GetWeapon()->m_eWeaponState != WEAPONSTATE_RELOADING) {
-			float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
+			Real limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
 			SetLookFlag(limitedCam, true);
 			SetAimFlag(limitedCam);
 			SetLookTimer(INT32_MAX);
@@ -1114,7 +1114,7 @@ CPed::Fight(void)
 {
 	CAnimBlendAssociation *currentAssoc, *animAssoc;
 	bool hasShoppingBags, punchOnly, canKick, canKneeHead, canRoundhouse;
-	float angleToFace, nextAngle;
+	Real angleToFace, nextAngle;
 	bool goForward = false;
 	int nextFightMove;
 
@@ -1148,7 +1148,7 @@ CPed::Fight(void)
 			EndFight(ENDFIGHT_FAST);
 
 	} else if (currentAssoc && m_fightState > FIGHTSTATE_MOVE_FINISHED) {
-		float animTime = currentAssoc->currentTime;
+		Real animTime = currentAssoc->currentTime;
 		FightMove &curMove = tFightMoves[m_curFightMove];
 		if (curMove.hitLevel != HITLEVEL_NULL && animTime > curMove.startFireTime && animTime <= curMove.endFireTime && m_fightState >= FIGHTSTATE_NO_MOVE) {
 
@@ -1224,7 +1224,7 @@ CPed::Fight(void)
 		bool canAffectMultiplePeople = true;
 		nextAngle = m_fRotationCur;
 		bool kickGround = false;
-		float angleForGroundKick = 0.0f;
+		Real angleForGroundKick = 0.0f;
 		CPed *pedOnGround = nil;
 
 		Say(SOUND_PED_ATTACK);
@@ -1253,16 +1253,16 @@ CPed::Fight(void)
 			for (int i = 0; i < m_numNearPeds; i++) {
 
 				CPed *nearPed = m_nearPeds[i];
-				float nearPedDist = (nearPed->GetPosition() - GetPosition()).Magnitude();
+				Real nearPedDist = (nearPed->GetPosition() - GetPosition()).Magnitude();
 				if (nearPedDist < 3.0f) {
-					float angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+					Real angleToFace = CGeneral::GetRadianAngleBetweenPoints(
 						nearPed->GetPosition().x, nearPed->GetPosition().y,
 						GetPosition().x, GetPosition().y);
 
 					nextAngle = CGeneral::LimitRadianAngle(angleToFace);
 					m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
 
-					float neededTurn = Abs(nextAngle - m_fRotationCur);
+					Real neededTurn = Abs(nextAngle - m_fRotationCur);
 					if (neededTurn > PI)
 						neededTurn = TWOPI - neededTurn;
 
@@ -1335,7 +1335,7 @@ CPed::Fight(void)
 			// Because we're in a scripted fight with some particular ped.
 			canAffectMultiplePeople = false;
 
-			float fightingPedDist = (m_pedInObjective->GetPosition() - GetPosition()).Magnitude();
+			Real fightingPedDist = (m_pedInObjective->GetPosition() - GetPosition()).Magnitude();
 			if (hasShoppingBags) {
 				if (fightingPedDist >= 1.7f)
 					nextFightMove = FIGHTMOVE_SHUFFLE_F;
@@ -1554,7 +1554,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 	CColModel *ourCol;
 	CVector attackDistance;
 	ePedPieceTypes closestPedPiece = PEDPIECE_TORSO;
-	float maxDistanceToBeBeaten;
+	Real maxDistanceToBeBeaten;
 	CPed *nearPed;
 	int state = m_fightState;
 	bool pedFound = false;
@@ -1602,7 +1602,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 					attackDistance = nearPed->GetPosition() + ourCol->spheres[j].center;
 					attackDistance -= touchedNodePos;
 					CColSphere *ourPieces = ourCol->spheres;
-					float maxDistanceToBeat = ourPieces[j].radius + tFightMoves[m_curFightMove].strikeRadius;
+					Real maxDistanceToBeat = ourPieces[j].radius + tFightMoves[m_curFightMove].strikeRadius;
 
 					// We can beat him too
 					if (sq(maxDistanceToBeat) > attackDistance.MagnitudeSqr()) {
@@ -1621,7 +1621,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 		if (nearPed->IsPlayer() && nearPed->m_nPedState == PED_GETUP)
 			return false;
 
-		float oldVictimHealth = nearPed->m_fHealth;
+		Real oldVictimHealth = nearPed->m_fHealth;
 		CVector bloodPos = 0.5f * attackDistance + touchedNodePos;
 		int damageMult = tFightMoves[m_curFightMove].damage * ((CGeneral::GetRandomNumber() & 1) + 2) + 1;
 
@@ -1631,7 +1631,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 			if (((CPlayerPed*)this)->m_bAdrenalineActive)
 				damageMult = 20;
 		} else {
-			damageMult *= m_pedStats->m_attackStrength;
+			damageMult = (int32)(Real(damageMult) * m_pedStats->m_attackStrength);
 		}
 
 		// Change direction if we used kick.
@@ -1656,7 +1656,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 		m_fightState = FIGHTSTATE_JUST_ATTACKED;
 		RpAnimBlendClumpGetAssociation(GetClump(), tFightMoves[m_curFightMove].animId)->speed = 0.6f;
 		if (!nearPed->DyingOrDead()) {
-			nearPed->InflictDamage(this, WEAPONTYPE_UNARMED, damageMult * 3.0f, closestPedPiece, direction);
+			nearPed->InflictDamage(this, WEAPONTYPE_UNARMED, Real(damageMult) * 3.0f, closestPedPiece, direction);
 		}
 
 		if (CGame::nastyGame
@@ -1671,7 +1671,7 @@ CPed::FightStrike(CVector &touchedNodePos)
 			}
 		}
 		if (!nearPed->OnGround()) {
-			float curVictimHealth = nearPed->m_fHealth;
+			Real curVictimHealth = nearPed->m_fHealth;
 			if (curVictimHealth > 0.0f
 				&& (curVictimHealth < 40.0f && oldVictimHealth > 40.0f && !nearPed->IsPlayer()
 					|| nearPed->m_fHealth < 20.0f && oldVictimHealth > 20.0f
@@ -1689,18 +1689,18 @@ CPed::FightStrike(CVector &touchedNodePos)
 			attackDistance.z = 1.0f;
 			nearPed->bIsStanding = false;
 
-			float moveMult;
+			Real moveMult;
 			if (m_curFightMove == FIGHTMOVE_GROUNDKICK) {
-				moveMult = Min(damageMult * 0.6f, 4.0f);
+				moveMult = Min(Real(damageMult) * 0.6f, Real(4.0f));
 			} else {
 				if (nearPed->m_nPedState != PED_DIE || damageMult >= 20) {
 					moveMult = damageMult;
 				} else {
-					moveMult = Min(damageMult * 2.0f, 14.0f);
+					moveMult = Min(Real(damageMult) * 2.0f, Real(14.0f));
 				}
 			}
 
-			nearPed->ApplyMoveForce(moveMult * 0.6f * attackDistance);
+			nearPed->ApplyMoveForce(MassFromKg(moveMult * 0.6f) * attackDistance);	// kg impulse, then the mass unit: KG(0.6) alone rounds
 		}
 		CEventList::RegisterEvent(nearPed->m_nPedType == PEDTYPE_COP ? EVENT_ASSAULT_POLICE : EVENT_ASSAULT, EVENT_ENTITY_PED, nearPed, this, 2000);
 	}
@@ -1726,7 +1726,7 @@ CPed::FinishFightMoveCB(CAnimBlendAssociation *animAssoc, void *arg)
 void
 CPed::LoadFightData(void)
 {
-	float startFireTime, endFireTime, comboFollowOnTime, strikeRadius;
+	Real startFireTime, endFireTime, comboFollowOnTime, strikeRadius;
 	int damage, flags;
 	char line[256], moveName[32], animName[32], hitLevel;
 	int moveId = 0;
@@ -1753,7 +1753,7 @@ CPed::LoadFightData(void)
 			line[lp] == '#')
 			continue;
 
-		sscanf(
+		ScanReals(
 			&line[lp],
 			"%s %f %f %f %f %c %s %d %d",
 			moveName,
@@ -1807,7 +1807,7 @@ CPed::LoadFightData(void)
 }
 
 void
-CPed::SetInvestigateEvent(eEventType event, CVector2D pos, float distanceToCountDone, uint16 time, float angle)
+CPed::SetInvestigateEvent(eEventType event, CVector2D pos, Real distanceToCountDone, uint16 time, Real angle)
 {
 	if (!IsPedInControl() || CharCreatedBy == MISSION_CHAR)
 		return;
@@ -1852,7 +1852,7 @@ CPed::InvestigateEvent(void)
 	}
 
 	CVector2D vecDist = m_eventOrThreat - GetPosition();
-	float distSqr = vecDist.MagnitudeSqr();
+	Wide distSqr = vecDist.MagnitudeSqr();
 	if (sq(m_distanceToCountSeekDone) >= distSqr) {
 
 		m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(vecDist.x, vecDist.y, 0.0f, 0.0f);
@@ -2018,7 +2018,7 @@ CPed::InvestigateEvent(void)
 		}
 
 		for (int i = 0; i < m_numNearPeds; i++) {
-			if ((m_eventOrThreat - m_nearPeds[i]->GetPosition()).MagnitudeSqr() < sq(0.4f)) {
+			if ((m_eventOrThreat - m_nearPeds[i]->GetPosition()).MagnitudeSqr() < SqrWide(0.4f)) {
 				SetMoveState(PEDMOVE_STILL);
 				return;
 			}
@@ -2054,11 +2054,11 @@ CPed::ClearInvestigateEvent(void)
 }
 
 bool
-CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPieceTypes pedPiece, uint8 direction)
+CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, Real damage, ePedPieceTypes pedPiece, uint8 direction)
 {
 	CPlayerPed *player = FindPlayerPed();
-	float dieDelta = 4.0f;
-	float dieSpeed = 0.0f;
+	Real dieDelta = 4.0f;
+	Real dieSpeed = 0.0f;
 	AnimationId dieAnim = ANIM_STD_KO_FRONT;
 	bool headShot = false;
 	bool willLinger = false;
@@ -2081,7 +2081,7 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 		method != WEAPONTYPE_DROWNING && method != WEAPONTYPE_EXPLOSION)
 		return false;
 
-	float healthImpact;
+	Real healthImpact;
 	if (IsPlayer())
 		healthImpact = damage * 0.33f;
 	else
@@ -2365,10 +2365,10 @@ CPed::InflictDamage(CEntity *damagedBy, eWeaponType method, float damage, ePedPi
 				if (damagedBy) {
 					CVehicle *vehicle = (CVehicle*)damagedBy;
 					if (method == WEAPONTYPE_RAMMEDBYCAR) {
-						float vehSpeed = vehicle->m_vecMoveSpeed.Magnitude();
+						Real vehSpeed = vehicle->m_vecMoveSpeed.Magnitude();
 						dieDelta = 8.0f * vehSpeed + 4.0f;
 					} else {
-						float vehSpeed = vehicle->m_vecMoveSpeed.Magnitude();
+						Real vehSpeed = vehicle->m_vecMoveSpeed.Magnitude();
 						dieDelta = 12.0f * vehSpeed + 4.0f;
 						dieSpeed = 16.0f * vehSpeed + 1.0f;
 					}
@@ -2631,8 +2631,8 @@ CPed::SpawnFlyingComponent(int pedNode, int8 direction)
 	}
 	obj->RefModelInfo(GetModelIndex());
 	obj->AttachToRwObject((RwObject*)clump);
-	obj->m_fMass = 15.0f;
-	obj->m_fTurnMass = 5.0f;
+	obj->m_fMass = KG(15.0f);
+	obj->m_fTurnMass = KG(5.0f);
 	obj->m_fAirResistance = 0.99f;
 	obj->m_fElasticity = 0.03f;
 	obj->m_fBuoyancy = m_fMass*GRAVITY/0.75f;
@@ -2654,18 +2654,18 @@ CPed::SpawnFlyingComponent(int pedNode, int8 direction)
 
 	if (direction == 2) {
 		obj->m_vecMoveSpeed = 0.03f * GetForward();
-		obj->m_vecMoveSpeed.z = (CGeneral::GetRandomNumber() & 0x3F) * 0.001f;
+		obj->m_vecMoveSpeed.z = Real(CGeneral::GetRandomNumber() & 0x3F) / 1000;
 		obj->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
 		localForcePos = CVector(0.0f, 0.0f, 0.0f);
 		forceDir = GetForward();
 	} else {
 		obj->m_vecMoveSpeed = -0.03f * GetForward();
-		obj->m_vecMoveSpeed.z = (CGeneral::GetRandomNumber() & 0x3F) * 0.001f;
+		obj->m_vecMoveSpeed.z = Real(CGeneral::GetRandomNumber() & 0x3F) / 1000;
 		obj->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
 		localForcePos = CVector(0.0f, 0.0f, 0.0f);
 		forceDir = -GetForward();
 	}
-	obj->ApplyTurnForce(forceDir, localForcePos);
+	obj->ApplyTurnForce(KG(1.0f) * forceDir, localForcePos);
 	CWorld::Add(obj);
 
 	return obj;
@@ -2719,12 +2719,12 @@ CPed::DoesLOSBulletHitPed(CColPoint &colPoint)
 #else
 	uint8 retVal = 2;
 
-	float headZ = GetNodePosition(PED_HEAD).z;
+	Real headZ = GetNodePosition(PED_HEAD).z;
 
 	if (m_nPedState == PED_FALL)
 		retVal = 1;
 
-	float colZ = colPoint.point.z;
+	Real colZ = colPoint.point.z;
 	if (colZ < headZ)
 		retVal = 1;
 
@@ -2736,7 +2736,7 @@ CPed::DoesLOSBulletHitPed(CColPoint &colPoint)
 }
 
 bool
-CPed::IsPedHeadAbovePos(float zOffset)
+CPed::IsPedHeadAbovePos(Real zOffset)
 {
 	return zOffset + GetPosition().z < GetNodePosition(PED_HEAD).z;
 }
@@ -2744,10 +2744,10 @@ CPed::IsPedHeadAbovePos(float zOffset)
 bool
 CPed::PlacePedOnDryLand(void)
 {
-	float waterLevel = 0.0f;
+	Real waterLevel = 0.0f;
 	CEntity *foundEnt = nil;
 	CColPoint foundCol;
-	float foundColZ;
+	Real foundColZ;
 
 	CWaterLevel::GetWaterLevelNoWaves(GetPosition().x, GetPosition().y, GetPosition().z, &waterLevel);
 
@@ -2827,8 +2827,8 @@ CPed::CollideWithPed(CPed *collideWith)
 
 								if (collideWith->m_nMoveState != PEDMOVE_STILL
 									&& (!collideWith->IsPlayer() || collideWith->IsPlayer() && CPad::GetPad(0)->ArePlayerControlsDisabled())) {
-									float seekPosDist = (GetPosition() - m_vecSeekPos).MagnitudeSqr2D();
-									float heAndSeekPosDist = (collideWith->GetPosition() - m_vecSeekPos).MagnitudeSqr2D();
+									Wide seekPosDist = (GetPosition() - m_vecSeekPos).MagnitudeSqr2D();
+									Wide heAndSeekPosDist = (collideWith->GetPosition() - m_vecSeekPos).MagnitudeSqr2D();
 
 									if (seekPosDist <= heAndSeekPosDist) {
 										waitTime = 1000;
@@ -2932,7 +2932,7 @@ CPed::CollideWithPed(CPed *collideWith)
 				if (heLooksToUs && DotProduct(posDiff,collideWith->GetRight()) > 0.0f) {
 					CVector moveForce = GetRight();
 					moveForce.z += 0.1f;
-					ApplyMoveForce(moveForce);
+					ApplyMoveForce(KG(1.0f) * moveForce);
 					if (collideWith->m_nMoveState != PEDMOVE_RUN && collideWith->m_nMoveState != PEDMOVE_SPRINT)
 						animToPlay = ANIM_STD_HIT_LEFT;
 					else
@@ -2940,7 +2940,7 @@ CPed::CollideWithPed(CPed *collideWith)
 				} else if (heLooksToUs) {
 					CVector moveForce = GetRight() * -1.0f;
 					moveForce.z += 0.1f;
-					ApplyMoveForce(moveForce);
+					ApplyMoveForce(KG(1.0f) * moveForce);
 					if (collideWith->m_nMoveState != PEDMOVE_RUN && collideWith->m_nMoveState != PEDMOVE_SPRINT)
 						animToPlay = ANIM_STD_HIT_RIGHT;
 					else
@@ -2964,7 +2964,7 @@ CPed::CollideWithPed(CPed *collideWith)
 				if (DotProduct(posDiff, collideWith->GetRight()) <= 0.0f) {
 					CVector moveForce = GetRight() * -1.0f;
 					moveForce.z += 0.1f;
-					ApplyMoveForce(moveForce);
+					ApplyMoveForce(KG(1.0f) * moveForce);
 					if (heLooksToUs)
 						animToPlay = ANIM_STD_HIGHIMPACT_RIGHT;
 					else
@@ -2972,7 +2972,7 @@ CPed::CollideWithPed(CPed *collideWith)
 				} else {
 					CVector moveForce = GetRight();
 					moveForce.z += 0.1f;
-					ApplyMoveForce(moveForce);
+					ApplyMoveForce(KG(1.0f) * moveForce);
 					if (heLooksToUs)
 						animToPlay = ANIM_STD_HIGHIMPACT_LEFT;
 					else
@@ -3024,7 +3024,7 @@ CPed::CollideWithPed(CPed *collideWith)
 }
 
 void
-CPed::KillPedWithCar(CVehicle *car, float impulse)
+CPed::KillPedWithCar(CVehicle *car, Real impulse)
 {
 	CVehicleModelInfo *vehModel;
 	CColModel *vehColModel;
@@ -3054,10 +3054,10 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		uint8 randVal = CGeneral::GetRandomNumber() & 3;
 
 		if (car == FindPlayerVehicle()) {
-			float carSpeed = car->m_vecMoveSpeed.Magnitude();
+			Real carSpeed = car->m_vecMoveSpeed.Magnitude();
 			uint8 shakeFreq;
-			if (100.0f * carSpeed * 2000.0f / car->m_fMass + 80.0f <= 250.0f) {
-				shakeFreq = 100.0f * carSpeed * 2000.0f / car->m_fMass + 80.0f;
+			if (carSpeed * KG(200000.0f) / car->m_fMass + 80.0f <= 250.0f) {
+				shakeFreq = (uint8)(int32)(carSpeed * KG(200000.0f) / car->m_fMass + 80.0f);
 			} else {
 				shakeFreq = 250.0f;
 			}
@@ -3067,7 +3067,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		damageDir = GetLocalDirection(-m_vecMoveSpeed);
 		vehModel = (CVehicleModelInfo *)CModelInfo::GetModelInfo(car->GetModelIndex());
 		vehColModel = vehModel->GetColModel();
-		float carRightAndDistDotProd = DotProduct(distVec, car->GetRight());
+		Real carRightAndDistDotProd = DotProduct(distVec, car->GetRight());
 
 		if (car->GetModelIndex() == MI_TRAIN) {
 			killMethod = WEAPONTYPE_RUNOVERBYCAR;
@@ -3101,7 +3101,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 
 				}
 			} else {
-				float carFrontAndDistDotProd = DotProduct(distVec, car->GetForward());
+				Real carFrontAndDistDotProd = DotProduct(distVec, car->GetForward());
 
 				// carFrontAndDistDotProd <= 0.0 car looks to us
 				if ((carFrontAndDistDotProd <= 0.1 || randVal == 1) && randVal != 0) {
@@ -3117,11 +3117,11 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 
 				} else {
 					nodeToDamage = PED_MID;
-					float vehColMaxY = vehColModel->boundingBox.max.y;
-					float vehColMinY = vehColModel->boundingBox.min.y;
-					float vehColMaxZ = vehColModel->boundingBox.max.z;
-					float carFrontZ = car->GetForward().z;
-					float carHighestZ, carLength;
+					Real vehColMaxY = vehColModel->boundingBox.max.y;
+					Real vehColMinY = vehColModel->boundingBox.min.y;
+					Real vehColMaxZ = vehColModel->boundingBox.max.z;
+					Real carFrontZ = car->GetForward().z;
+					Real carHighestZ, carLength;
 
 					if (carFrontZ < -0.2f) {
 						// Highest point of car's back
@@ -3131,7 +3131,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 					} else if (carFrontZ > 0.1f) {
 						// Highest point of car's front
 						carHighestZ = (car->GetMatrix() * CVector(0.0f, vehColMaxY, vehColMaxZ)).z;
-						float highestZDist = carHighestZ - GetPosition().z;
+						Real highestZDist = carHighestZ - GetPosition().z;
 						if (highestZDist > 0.0f) {
 							GetMatrix().GetPosition().z += 0.5f * highestZDist;
 							carHighestZ += highestZDist * 0.25f;
@@ -3144,10 +3144,10 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 						carLength = vehColMaxY;
 					}
 
-					float pedJumpSpeedToReachHighestZ = (carHighestZ - GetPosition().z) / (carLength / car->m_vecMoveSpeed.Magnitude());
+					Real pedJumpSpeedToReachHighestZ = (carHighestZ - GetPosition().z) / (carLength / car->m_vecMoveSpeed.Magnitude());
 
 					// TODO: What are we doing down here?
-					float unknown = ((CGeneral::GetRandomNumber() % 256) * 0.002 + 1.5) * pedJumpSpeedToReachHighestZ;
+					Real unknown = (Real(CGeneral::GetRandomNumber() % 256) * 0.002f + 1.5f) * pedJumpSpeedToReachHighestZ;
 
 					// After this point, distVec isn't distVec anymore.
 					distVec = car->m_vecMoveSpeed;
@@ -3173,7 +3173,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 							} else {
 								bonnet->m_vecMoveSpeed += Multiply3x3(car->GetMatrix(), CVector(-0.1f, 0.0f, 0.5f));
 							}
-							CVector forceDir = car->GetUp() * 10.0f;
+							CVector forceDir = car->GetUp() * KG(10.0f);
 							bonnet->ApplyTurnForce(forceDir, car->GetForward());
 						}
 					}
@@ -3214,9 +3214,9 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		distVec.Normalise();
 
 #ifdef VC_PED_PORTS
-		distVec *= Min(car->m_fMass / 1400.0f, 1.0f);
+		distVec *= Min(car->m_fMass / KG(1400.0f), Real(1.0f));
 #endif
-		car->ApplyMoveForce(distVec * -100.0f);
+		car->ApplyMoveForce(distVec * KG(-100.0f));
 		Say(SOUND_PED_DEFEND);
 
 	} else if (m_vecDamageNormal.z < -0.8f && impulse > 3.0f
@@ -3224,7 +3224,7 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 
 		bIsStanding = false;
 		uint8 fallDirection = GetLocalDirection(-car->m_vecMoveSpeed);
-		float damage;
+		Real damage;
 		if (IsPlayer() && car->GetModelIndex() == MI_TRAIN)
 			damage = 150.0f;
 		else
@@ -3246,9 +3246,9 @@ CPed::KillPedWithCar(CVehicle *car, float impulse)
 		m_vecMoveSpeed.z = 0.0f;
 		distVec.Normalise();
 #ifdef VC_PED_PORTS
-		distVec *= Min(car->m_fMass / 1400.0f, 1.0f);
+		distVec *= Min(car->m_fMass / KG(1400.0f), Real(1.0f));
 #endif
-		car->ApplyMoveForce(distVec * -60.0f);
+		car->ApplyMoveForce(distVec * KG(-60.0f));
 		Say(SOUND_PED_DEFEND);
 	}
 

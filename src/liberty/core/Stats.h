@@ -21,14 +21,14 @@ public:
 	static int32 TimesDied;
 	static int32 TimesArrested;
 	static int32 KillsSinceLastCheckpoint;
-	static float DistanceTravelledInVehicle;
-	static float DistanceTravelledOnFoot;
+	static RealAccum DistanceTravelledInVehicle;
+	static RealAccum DistanceTravelledOnFoot;
 	static int32 CarsExploded;
 	static int32 PeopleKilledByPlayer;
 	static int32 ProgressMade;
 	static int32 TotalProgressInGame;
-	static float MaximumJumpDistance;
-	static float MaximumJumpHeight;
+	static Real MaximumJumpDistance;
+	static Real MaximumJumpHeight;
 	static int32 MaximumJumpFlips;
 	static int32 MaximumJumpSpins;
 	static int32 BestStuntJump;

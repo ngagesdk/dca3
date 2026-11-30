@@ -7,12 +7,12 @@ class CVehicle;
 class CCarAI
 {
 public:
-	static float FindSwitchDistanceClose(CVehicle*);
-	static float FindSwitchDistanceFarNormalVehicle(CVehicle*);
-	static float FindSwitchDistanceFar(CVehicle*);
+	static Real FindSwitchDistanceClose(CVehicle*);
+	static Real FindSwitchDistanceFarNormalVehicle(CVehicle*);
+	static Real FindSwitchDistanceFar(CVehicle*);
 	static void UpdateCarAI(CVehicle*);
 	static void CarHasReasonToStop(CVehicle*);
-	static float GetCarToGoToCoors(CVehicle*, CVector*);
+	static Real GetCarToGoToCoors(CVehicle*, CVector*);
 	static void AddPoliceCarOccupants(CVehicle*);
 	static void AddAmbulanceOccupants(CVehicle*);
 	static void AddFiretruckOccupants(CVehicle*);

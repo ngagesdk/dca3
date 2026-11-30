@@ -7,34 +7,35 @@
 #include "PathFind.h"
 #include "SaveBuf.h"
 
-void CAutoPilot::ModifySpeed(float speed)
+void CAutoPilot::ModifySpeed(Real speed)
 {
 	m_fMaxTrafficSpeed = Max(0.01f, speed);
-	float positionBetweenNodes = (float)(CTimer::GetTimeInMilliseconds() - m_nTimeEnteredCurve) / m_nTimeToSpendOnCurrentCurve;
+	Real positionBetweenNodes = RealFromRatio(CTimer::GetTimeInMilliseconds() - m_nTimeEnteredCurve, m_nTimeToSpendOnCurrentCurve);
 	CCarPathLink* pCurrentLink = &ThePaths.m_carPathLinks[m_nCurrentPathNodeInfo];
 	CCarPathLink* pNextLink = &ThePaths.m_carPathLinks[m_nNextPathNodeInfo];
-	float currentPathLinkForwardX = m_nCurrentDirection * ThePaths.m_carPathLinks[m_nCurrentPathNodeInfo].GetDirX();
-	float currentPathLinkForwardY = m_nCurrentDirection * ThePaths.m_carPathLinks[m_nCurrentPathNodeInfo].GetDirY();
-	float nextPathLinkForwardX = m_nNextDirection * ThePaths.m_carPathLinks[m_nNextPathNodeInfo].GetDirX();
-	float nextPathLinkForwardY = m_nNextDirection * ThePaths.m_carPathLinks[m_nNextPathNodeInfo].GetDirY();
+	Real currentPathLinkForwardX = m_nCurrentDirection * ThePaths.m_carPathLinks[m_nCurrentPathNodeInfo].GetDirX();
+	Real currentPathLinkForwardY = m_nCurrentDirection * ThePaths.m_carPathLinks[m_nCurrentPathNodeInfo].GetDirY();
+	Real nextPathLinkForwardX = m_nNextDirection * ThePaths.m_carPathLinks[m_nNextPathNodeInfo].GetDirX();
+	Real nextPathLinkForwardY = m_nNextDirection * ThePaths.m_carPathLinks[m_nNextPathNodeInfo].GetDirY();
 	CVector positionOnCurrentLinkIncludingLane(
-		pCurrentLink->GetX() + ((m_nCurrentLane + 0.5f) * LANE_WIDTH) * currentPathLinkForwardY,
-		pCurrentLink->GetY() - ((m_nCurrentLane + 0.5f) * LANE_WIDTH) * currentPathLinkForwardX,
+		pCurrentLink->GetX() + ((Real(m_nCurrentLane) + 0.5f) * LANE_WIDTH) * currentPathLinkForwardY,
+		pCurrentLink->GetY() - ((Real(m_nCurrentLane) + 0.5f) * LANE_WIDTH) * currentPathLinkForwardX,
 		0.0f);
 	CVector positionOnNextLinkIncludingLane(
-		pNextLink->GetX() + ((m_nNextLane + 0.5f) * LANE_WIDTH) * nextPathLinkForwardY,
-		pNextLink->GetY() - ((m_nNextLane + 0.5f) * LANE_WIDTH) * nextPathLinkForwardX,
+		pNextLink->GetX() + ((Real(m_nNextLane) + 0.5f) * LANE_WIDTH) * nextPathLinkForwardY,
+		pNextLink->GetY() - ((Real(m_nNextLane) + 0.5f) * LANE_WIDTH) * nextPathLinkForwardX,
 		0.0f);
-	m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
+	// scale/speed first, then x1000 as an int: 1000/speed alone overflows Real at speed 0.01
+	m_nTimeToSpendOnCurrentCurve = RealMulToInt(CCurves::CalcSpeedScaleFactor(
 		&positionOnCurrentLinkIncludingLane,
 		&positionOnNextLinkIncludingLane,
 		currentPathLinkForwardX, currentPathLinkForwardY,
 		nextPathLinkForwardX, nextPathLinkForwardY
-	) * (1000.0f / m_fMaxTrafficSpeed);
+	) / m_fMaxTrafficSpeed, 1000);
 #ifdef FIX_BUGS
-	/* Casting timer to float is very unwanted, and in this case even causes crashes. */
+	/* Casting timer to Real is very unwanted, and in this case even causes crashes. */
 	m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() -
-		(uint32)(positionBetweenNodes * m_nTimeToSpendOnCurrentCurve);
+		(uint32)RealMulToInt(positionBetweenNodes, m_nTimeToSpendOnCurrentCurve);
 #else
 	m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() - positionBetweenNodes * m_nTimeToSpendOnCurrentCurve;
 #endif

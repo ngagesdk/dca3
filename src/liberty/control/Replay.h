@@ -130,7 +130,7 @@ class CReplay
 		uint8 type;
 		uint8 old_weather;
 		uint8 new_weather;
-		float interpolation;
+		Real interpolation;
 	};
 	VALIDATE_SIZE(tWeatherPacket, 8);
 
@@ -252,26 +252,26 @@ private:
 	static uint8 ClockMinutes;
 	static uint16 OldWeatherType;
 	static uint16 NewWeatherType;
-	static float WeatherInterpolationValue;
-	static float TimeStepNonClipped;
-	static float TimeStep;
-	static float TimeScale;
-	static float CameraFixedX;
-	static float CameraFixedY;
-	static float CameraFixedZ;
+	static Real WeatherInterpolationValue;
+	static Real TimeStepNonClipped;
+	static Real TimeStep;
+	static Real TimeScale;
+	static Real CameraFixedX;
+	static Real CameraFixedY;
+	static Real CameraFixedZ;
 	static int32 OldRadioStation;
 	static int8 CameraMode;
 	static bool bAllowLookAroundCam;
-	static float LoadSceneX;
-	static float LoadSceneY;
-	static float LoadSceneZ;
-	static float CameraFocusX;
-	static float CameraFocusY;
-	static float CameraFocusZ;
+	static Real LoadSceneX;
+	static Real LoadSceneY;
+	static Real LoadSceneZ;
+	static Real CameraFocusX;
+	static Real CameraFocusY;
+	static Real CameraFocusZ;
 	static bool bPlayerInRCBuggy;
-	static float fDistanceLookAroundCam;
-	static float fAlphaAngleLookAroundCam;
-	static float fBetaAngleLookAroundCam;
+	static Real fDistanceLookAroundCam;
+	static Real fAlphaAngleLookAroundCam;
+	static Real fBetaAngleLookAroundCam;
 #ifdef FIX_BUGS
 	static uint8* pGarages;
 	static CFire* FireArray;
@@ -289,7 +289,7 @@ public:
 	static void FinishPlayback(void) REPLAY_STUB;
 	static void EmptyReplayBuffer(void) REPLAY_STUB;
 	static void Display(void) REPLAY_STUB;
-	static void TriggerPlayback(uint8 cam_mode, float cam_x, float cam_y, float cam_z, bool load_scene) REPLAY_STUB;
+	static void TriggerPlayback(uint8 cam_mode, Real cam_x, Real cam_y, Real cam_z, bool load_scene) REPLAY_STUB;
 	static void StreamAllNecessaryCarsAndPeds(void) REPLAY_STUB;
 
 #ifndef GTA_REPLAY
@@ -305,15 +305,15 @@ private:
 	static void StorePedUpdate(CPed *ped, int id);
 	static void StorePedAnimation(CPed *ped, CStoredAnimationState *state);
 	static void StoreDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState *state);
-	static void ProcessPedUpdate(CPed *ped, float interpolation, CAddressInReplayBuffer *buffer);
+	static void ProcessPedUpdate(CPed *ped, Real interpolation, CAddressInReplayBuffer *buffer);
 	static void RetrievePedAnimation(CPed *ped, CStoredAnimationState *state);
 	static void RetrieveDetailedPedAnimation(CPed *ped, CStoredDetailedAnimationState *state);
 	static void PlaybackThisFrame(void);
-	static void TriggerPlaybackLastCoupleOfSeconds(uint32, uint8, float, float, float, uint32);
+	static void TriggerPlaybackLastCoupleOfSeconds(uint32, uint8, Real, Real, Real, uint32);
 	static bool FastForwardToTime(uint32);
 	static void StoreCarUpdate(CVehicle *vehicle, int id);
-	static void ProcessCarUpdate(CVehicle *vehicle, float interpolation, CAddressInReplayBuffer *buffer);
-	static bool PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, float interpolation, uint32 *pTimer);
+	static void ProcessCarUpdate(CVehicle *vehicle, Real interpolation, CAddressInReplayBuffer *buffer);
+	static bool PlayBackThisFrameInterpolation(CAddressInReplayBuffer *buffer, Real interpolation, uint32 *pTimer);
 	static void ProcessReplayCamera(void);
 	static void StoreStuffInMem(void);
 	static void RestoreStuffFromMem(void);

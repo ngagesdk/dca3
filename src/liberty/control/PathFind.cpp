@@ -44,10 +44,10 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 	CVector vecPos = (position + destination) * 0.5f;
 	CVector vecSectorStartPos (vecPos.x - 14.0f, vecPos.y - 14.0f, vecPos.z);
 	CVector2D vecSectorEndPos (vecPos.x + 28.0f, vecPos.x + 28.0f);
-	const int16 nodeStartX = (position.x - vecSectorStartPos.x) / 0.7f;
-	const int16 nodeStartY = (position.y - vecSectorStartPos.y) / 0.7f;
-	const int16 nodeEndX = (destination.x - vecSectorStartPos.x) / 0.7f;
-	const int16 nodeEndY = (destination.y - vecSectorStartPos.y) / 0.7f;
+	const int16 nodeStartX = (int16)((position.x - vecSectorStartPos.x) / 0.7f);
+	const int16 nodeStartY = (int16)((position.y - vecSectorStartPos.y) / 0.7f);
+	const int16 nodeEndX = (int16)((destination.x - vecSectorStartPos.x) / 0.7f);
+	const int16 nodeEndY = (int16)((destination.y - vecSectorStartPos.y) / 0.7f);
 	if (nodeStartX == nodeEndX && nodeStartY == nodeEndY)
 		return false;
 	CPedPathNode pathNodes[40][40]; 
@@ -144,8 +144,8 @@ CPedPath::CalcPedRoute(int8 pathType, CVector position, CVector destination, CVe
 		else if (nodeIdX < 39 && nodeIdY < 39 && pathNodes[nodeIdX + 1][nodeIdY + 1].id + 7 == pPathNode->id)
 			pPathNode = &pathNodes[nodeIdX + 1][nodeIdY + 1];
 		pointPoses[*pointsFound] = vecSectorStartPos;
-		pointPoses[*pointsFound].x += pPathNode->nodeIdX * 0.7f;
-		pointPoses[*pointsFound].y += pPathNode->nodeIdY * 0.7f;
+		pointPoses[*pointsFound].x += Real(pPathNode->nodeIdX) * 0.7f;
+		pointPoses[*pointsFound].y += Real(pPathNode->nodeIdY) * 0.7f;
 	}
 	return true;
 }
@@ -198,12 +198,12 @@ void
 CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode(*pathNodes)[40], CVector *pPosition)
 {
 	const CColBox& boundingBox = pEntity->GetColModel()->boundingBox;
-	const float fBoundMaxY = boundingBox.max.y + 0.3f;
-	const float fBoundMinY = boundingBox.min.y - 0.3f;
-	const float fBoundMaxX = boundingBox.max.x + 0.3f;
-	const float fDistanceX = pPosition->x - pEntity->GetMatrix().GetPosition().x;
-	const float fDistanceY = pPosition->y - pEntity->GetMatrix().GetPosition().y;
-	const float fBoundRadius = pEntity->GetBoundRadius();
+	const Real fBoundMaxY = boundingBox.max.y + 0.3f;
+	const Real fBoundMinY = boundingBox.min.y - 0.3f;
+	const Real fBoundMaxX = boundingBox.max.x + 0.3f;
+	const Real fDistanceX = pPosition->x - pEntity->GetMatrix().GetPosition().x;
+	const Real fDistanceY = pPosition->y - pEntity->GetMatrix().GetPosition().y;
+	const Real fBoundRadius = pEntity->GetBoundRadius();
 	CVector vecBoundCentre;
 	pEntity->GetBoundCentre(vecBoundCentre);
 	if (vecBoundCentre.x + fBoundRadius >= pPosition->x && 
@@ -211,13 +211,13 @@ CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode(*pathNodes)[40], CVector *p
 		vecBoundCentre.x - fBoundRadius <= pPosition->x + 28.0f &&
 		vecBoundCentre.y - fBoundRadius <= pPosition->y + 28.0f) {
 		for (int16 x = 0; x < 40; x++) {
-			const float pointX = x * 0.7f + fDistanceX;
+			const Real pointX = Real(x) * 0.7f + fDistanceX;
 			for (int16 y = 0; y < 40; y++) {
 				if (!pathNodes[x][y].bBlockade) {
-					const float pointY = y * 0.7f + fDistanceY;
+					const Real pointY = Real(y) * 0.7f + fDistanceY;
 					CVector2D point(pointX, pointY);
 					if (fBoundMaxX > Abs(DotProduct2D(point, pEntity->GetMatrix().GetRight()))) {
-						float fDotProduct = DotProduct2D(point, pEntity->GetMatrix().GetForward());
+						Real fDotProduct = DotProduct2D(point, pEntity->GetMatrix().GetForward());
 						if (fBoundMaxY > fDotProduct && fBoundMinY < fDotProduct)
 							pathNodes[x][y].bBlockade = true;
 					}
@@ -331,9 +331,9 @@ void
 CPathFind::CalcNodeCoors(int16 x, int16 y, int16 z, int32 id, CVector *out)
 {
 	CVector pos;
-	pos.x = x / 16.0f;
-	pos.y = y / 16.0f;
-	pos.z = z / 16.0f;
+	pos.x = Real(x) / 16;
+	pos.y = Real(y) / 16;
+	pos.z = Real(z) / 16;
 	*out = m_mapObjects[id]->GetMatrix() * pos;
 }
 
@@ -349,7 +349,7 @@ CPathFind::PreparePathData(void)
 {
 	int i, j, k;
 	int numExtern, numIntern, numLanes;
-	float maxX, maxY;
+	Real maxX, maxY;
 	CTempNode *tempNodes;
 
 	printf("PreparePathData\n");
@@ -524,19 +524,19 @@ int32 TempListLength;
 
 void
 CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoForObject *objectpathinfo,
-	float maxdist, CTempDetachedNode *detachednodes, int32 numDetached)
+	Real maxdist, CTempDetachedNode *detachednodes, int32 numDetached)
 {
 	static CVector CoorsXFormed;
 	int i, j, k, l;
 	int l1, l2;
 	int start;
-	float posx, posy;
-	float dx, dy, mag;
-	float nearestDist;
+	Real posx, posy;
+	Real dx, dy, mag;
+	Real nearestDist;
 	int nearestId;
 	int next;
 	int oldNumPathNodes, oldNumLinks;
-	float dist;
+	Real dist;
 	int iseg, jseg;
 	int istart, jstart;
 	int done, cont;
@@ -688,7 +688,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 				continue;
 
 			dist = (m_pathNodes[i].GetPosition() - m_pathNodes[ConnectedNode(m_numConnections)].GetPosition()).Magnitude();
-			m_distances[m_numConnections] = dist;
+			m_distances[m_numConnections] = (int16)dist;
 			m_connectionFlags[m_numConnections].flags = 0;
 
 			if(type == PATH_CAR){
@@ -744,7 +744,7 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 				// NB this clears the flags in MIAMI
 				m_connections[m_numConnections] = j;
 				dist = (m_pathNodes[i].GetPosition() - m_pathNodes[j].GetPosition()).Magnitude();
-				m_distances[m_numConnections] = dist;
+				m_distances[m_numConnections] = (int16)dist;
 
 				if(type == PATH_CAR){
 					posx = (m_pathNodes[i].GetX() + m_pathNodes[j].GetX())*0.5f;
@@ -906,11 +906,11 @@ CPathFind::PreparePathDataForType(uint8 type, CTempNode *tempnodes, CPathInfoFor
 		}
 }
 
-float
-CPathFind::CalcRoadDensity(float x, float y)
+Real
+CPathFind::CalcRoadDensity(Real x, Real y)
 {
 	int i, j;
-	float density = 0.0f;
+	Real density = 0.0f;
 
 	for(i = 0; i < m_numCarPathNodes; i++){
 		if(Abs(m_pathNodes[i].GetX() - x) < 80.0f &&
@@ -918,7 +918,7 @@ CPathFind::CalcRoadDensity(float x, float y)
 		   m_pathNodes[i].numLinks > 0){
 			for(j = 0; j < m_pathNodes[i].numLinks; j++){
 				int next = ConnectedNode(m_pathNodes[i].firstLink + j);
-				float dist = (m_pathNodes[i].GetPosition() - m_pathNodes[next].GetPosition()).Magnitude2D();
+				Real dist = (m_pathNodes[i].GetPosition() - m_pathNodes[next].GetPosition()).Magnitude2D();
 				next = m_carPathConnections[m_pathNodes[i].firstLink + j];
 				density += m_carPathLinks[next].numLeftLanes * dist;
 				density += m_carPathLinks[next].numRightLanes * dist;
@@ -991,7 +991,7 @@ CPathFind::RemoveBadStartNode(CVector pos, CPathNode **nodes, int16 *n)
 }
 
 void
-CPathFind::SetLinksBridgeLights(float x1, float x2, float y1, float y2, bool enable)
+CPathFind::SetLinksBridgeLights(Real x1, Real x2, Real y1, Real y2, bool enable)
 {
 	int i;
 	for(i = 0; i < m_numCarPathLinks; i++){
@@ -1018,7 +1018,7 @@ CPathFind::SwitchOffNodeAndNeighbours(int32 nodeId, bool disable)
 }
 
 void
-CPathFind::SwitchRoadsOffInArea(float x1, float x2, float y1, float y2, float z1, float z2, bool disable)
+CPathFind::SwitchRoadsOffInArea(Real x1, Real x2, Real y1, Real y2, Real z1, Real z2, bool disable)
 {
 	int i;
 
@@ -1033,7 +1033,7 @@ CPathFind::SwitchRoadsOffInArea(float x1, float x2, float y1, float y2, float z1
 }
 
 void
-CPathFind::SwitchPedRoadsOffInArea(float x1, float x2, float y1, float y2, float z1, float z2, bool disable)
+CPathFind::SwitchPedRoadsOffInArea(Real x1, Real x2, Real y1, Real y2, Real z1, Real z2, bool disable)
 {
 	int i;
 
@@ -1048,7 +1048,7 @@ CPathFind::SwitchPedRoadsOffInArea(float x1, float x2, float y1, float y2, float
 }
 
 void
-CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float y2, float z2, float length, uint8 type, uint8 mode)
+CPathFind::SwitchRoadsInAngledArea(Real x1, Real y1, Real z1, Real x2, Real y2, Real z2, Real length, uint8 type, uint8 mode)
 {
 	int i;
 	int firstNode, lastNode;
@@ -1063,18 +1063,18 @@ CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float
 	}
 
 	if(z1 > z2){
-		float tmp = z2;
+		Real tmp = z2;
 		z2 = z1;
 		z1 = tmp;
 	}
 
 	// angle of vector from p2 to p1
-	float angle = CGeneral::GetRadianAngleBetweenPoints(x1, y1, x2, y2) + HALFPI;
+	Real angle = CGeneral::GetRadianAngleBetweenPoints(x1, y1, x2, y2) + HALFPI;
 	while(angle < 0.0f) angle += TWOPI;
 	while(angle > TWOPI) angle -= TWOPI;
 	// vector from p1 to p2
 	CVector2D v12(x2 - x1, y2 - y1);
-	float len12 = v12.Magnitude();
+	Real len12 = v12.Magnitude();
 	v12 /= len12;
 
 	// vector from p2 to new point p3
@@ -1087,7 +1087,7 @@ CPathFind::SwitchRoadsInAngledArea(float x1, float y1, float z1, float x2, float
 		if(pos.z < z1 || pos.z > z2)
 			continue;
 		CVector2D d(pos.x - x1, pos.y - y1);
-		float dot = DotProduct2D(d, v12);
+		Real dot = DotProduct2D(d, v12);
 		if(dot < 0.0f || dot > len12)
 			continue;
 		dot = DotProduct2D(d, v23);
@@ -1114,7 +1114,7 @@ CPathFind::MarkRoadsBetweenLevelsNodeAndNeighbours(int32 nodeId)
 }
 
 void
-CPathFind::MarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y2, float z1, float z2)
+CPathFind::MarkRoadsBetweenLevelsInArea(Real x1, Real x2, Real y1, Real y2, Real z1, Real z2)
 {
 	int i;
 
@@ -1128,7 +1128,7 @@ CPathFind::MarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y2, 
 }
 
 void
-CPathFind::PedMarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y2, float z1, float z2)
+CPathFind::PedMarkRoadsBetweenLevelsInArea(Real x1, Real x2, Real y1, Real y2, Real z1, Real z2)
 {
 	int i;
 
@@ -1142,12 +1142,12 @@ CPathFind::PedMarkRoadsBetweenLevelsInArea(float x1, float x2, float y1, float y
 }
 
 int32
-CPathFind::FindNodeClosestToCoors(CVector coors, uint8 type, float distLimit, bool ignoreDisabled, bool ignoreBetweenLevels)
+CPathFind::FindNodeClosestToCoors(CVector coors, uint8 type, Real distLimit, bool ignoreDisabled, bool ignoreBetweenLevels)
 {
 	int i;
 	int firstNode, lastNode;
-	float dist;
-	float closestDist = 10000.0f;
+	Real dist;
+	Real closestDist = 10000.0f;
 	int closestNode = 0;
 
 	switch(type){
@@ -1181,13 +1181,13 @@ CPathFind::FindNodeClosestToCoors(CVector coors, uint8 type, float distLimit, bo
 }
 
 int32
-CPathFind::FindNodeClosestToCoorsFavourDirection(CVector coors, uint8 type, float dirX, float dirY)
+CPathFind::FindNodeClosestToCoorsFavourDirection(CVector coors, uint8 type, Real dirX, Real dirY)
 {
 	int i;
 	int firstNode, lastNode;
-	float dist, dX, dY;
+	Real dist, dX, dY;
 	NormalizeXY(dirX, dirY);
-	float closestDist = 10000.0f;
+	Real closestDist = 10000.0f;
 	int closestNode = 0;
 
 	switch(type){
@@ -1223,7 +1223,7 @@ CPathFind::FindNodeClosestToCoorsFavourDirection(CVector coors, uint8 type, floa
 	return closestNode;
 }
 
-float
+Real
 CPathFind::FindNodeOrientationForCarPlacement(int32 nodeId)
 {
 	if(m_pathNodes[nodeId].numLinks == 0)
@@ -1234,8 +1234,8 @@ CPathFind::FindNodeOrientationForCarPlacement(int32 nodeId)
 	return RADTODEG(dir.Heading());
 }
 
-float
-CPathFind::FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, float x, float y, bool towards)
+Real
+CPathFind::FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, Real x, Real y, bool towards)
 {
 	int i;
 
@@ -1248,7 +1248,7 @@ CPathFind::FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, flo
 
 	int bestNode = ConnectedNode(m_pathNodes[nodeId].firstLink);
 #ifdef FIX_BUGS
-	float bestDot = towards ? -2.0f : 2.0f;
+	Real bestDot = towards ? Real(-2.0f) : Real(2.0f);
 #else
 	int bestDot = towards ? -2 : 2;	// why int?
 #endif
@@ -1257,7 +1257,7 @@ CPathFind::FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, flo
 		dir = m_pathNodes[ConnectedNode(m_pathNodes[nodeId].firstLink + i)].GetPosition() - m_pathNodes[nodeId].GetPosition();
 		dir.z = 0.0f;
 		dir.Normalise();
-		float angle = DotProduct2D(dir, targetDir);
+		Real angle = DotProduct2D(dir, targetDir);
 		if(towards){
 			if(angle > bestDot){
 				bestDot = angle;
@@ -1278,11 +1278,11 @@ CPathFind::FindNodeOrientationForCarPlacementFacingDestination(int32 nodeId, flo
 }
 
 bool
-CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY, float spawnDist, float angleLimit, bool forward, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, bool ignoreDisabled)
+CPathFind::NewGenerateCarCreationCoors(Real x, Real y, Real dirX, Real dirY, Real spawnDist, Real angleLimit, bool forward, CVector *pPosition, int32 *pNode1, int32 *pNode2, Real *pPositionBetweenNodes, bool ignoreDisabled)
 {
 	int i, j;
 	int node1, node2;
-	float dist1, dist2, d1, d2;
+	Real dist1, dist2, d1, d2;
 
 	if(m_numCarPathNodes == 0)
 		return false;
@@ -1302,13 +1302,13 @@ CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY,
 				d2 = dist2 - spawnDist;
 				if(d1*d2 < 0.0f){
 					// nodes are on different sides of spawn distance
-					float f2 = Abs(d1)/(Abs(d1) + Abs(d2));
-					float f1 = 1.0f - f2;
+					Real f2 = Abs(d1)/(Abs(d1) + Abs(d2));
+					Real f1 = 1.0f - f2;
 					*pPositionBetweenNodes = f2;
 					CVector pos = m_pathNodes[node1].GetPosition()*f1 + m_pathNodes[node2].GetPosition()*f2;
 					CVector2D dist2d(pos.x - x, pos.y - y);
 					dist2d.Normalise();	// done manually in the game
-					float dot = DotProduct2D(dist2d, CVector2D(dirX, dirY));
+					Real dot = DotProduct2D(dist2d, CVector2D(dirX, dirY));
 					if(forward){
 						if(dot > angleLimit){
 							*pNode1 = node1;
@@ -1332,7 +1332,7 @@ CPathFind::NewGenerateCarCreationCoors(float x, float y, float dirX, float dirY,
 }
 
 bool
-CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDist, float minDistOffScreen, float maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, float *pPositionBetweenNodes, CMatrix *camMatrix)
+CPathFind::GeneratePedCreationCoors(Real x, Real y, Real minDist, Real maxDist, Real minDistOffScreen, Real maxDistOffScreen, CVector *pPosition, int32 *pNode1, int32 *pNode2, Real *pPositionBetweenNodes, CMatrix *camMatrix)
 {
 	int i;
 	int node1, node2;
@@ -1342,7 +1342,7 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 
 	for(i = 0; i < 400; i++){
 		node1 = m_numCarPathNodes + CGeneral::GetRandomNumber() % m_numPedPathNodes;
-		if(DistanceSqr2D(m_pathNodes[node1].GetPosition(), x, y) < sq(maxDist+30.0f)){
+		if(DistanceSqr2D(m_pathNodes[node1].GetPosition(), x, y) < SqrWide(maxDist+30.0f)){
 			if(m_pathNodes[node1].numLinks == 0)
 				continue;
 			int link = m_pathNodes[node1].firstLink + CGeneral::GetRandomNumber() % m_pathNodes[node1].numLinks;
@@ -1352,14 +1352,14 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 			if(m_pathNodes[node1].bDisabled || m_pathNodes[node2].bDisabled)
 				continue;
 
-			float f2 = (CGeneral::GetRandomNumber()&0xFF)/256.0f;
-			float f1 = 1.0f - f2;
+			Real f2 = RealFromRatio(CGeneral::GetRandomNumber()&0xFF, 256);
+			Real f1 = 1.0f - f2;
 			*pPositionBetweenNodes = f2;
 			CVector pos = m_pathNodes[node1].GetPosition()*f1 + m_pathNodes[node2].GetPosition()*f2;
 			if(Distance2D(pos, x, y) < maxDist+20.0f){
-				pos.x += ((CGeneral::GetRandomNumber()&0xFF)-128)*0.01f;
-				pos.y += ((CGeneral::GetRandomNumber()&0xFF)-128)*0.01f;
-				float dist = Distance2D(pos, x, y);
+				pos.x += Real((int)(CGeneral::GetRandomNumber()&0xFF)-128)*0.01f;
+				pos.y += Real((int)(CGeneral::GetRandomNumber()&0xFF)-128)*0.01f;
+				Real dist = Distance2D(pos, x, y);
 
 				bool visible;
 				if(camMatrix)
@@ -1376,7 +1376,7 @@ CPathFind::GeneratePedCreationCoors(float x, float y, float minDist, float maxDi
 					*pPosition = pos;
 
 					bool found;
-					float groundZ = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z+2.0f, &found);
+					Real groundZ = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z+2.0f, &found);
 					if(!found)
 						return false;
 					if(Abs(groundZ - pos.z) > 3.0f)
@@ -1396,14 +1396,14 @@ CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
 	int i, j, k;
 	int node1, node2;
 	CTreadable *closestMapObj = nil;
-	float closestDist = 10000.0f;
+	Real closestDist = 10000.0f;
 
 	for(i = 0; i < m_numMapObjects; i++){
 		CTreadable *mapObj = m_mapObjects[i];
 		if(mapObj->m_nodeIndices[type][0] < 0)
 			continue;
 		CVector vDist = mapObj->GetPosition() - coors;
-		float fDist = Abs(vDist.x) + Abs(vDist.y) + Abs(vDist.z);
+		Real fDist = Abs(vDist.x) + Abs(vDist.y) + Abs(vDist.z);
 		if(fDist < 200.0f || fDist < closestDist)
 			for(j = 0; j < 12; j++){
 				node1 = mapObj->m_nodeIndices[type][j];
@@ -1412,7 +1412,7 @@ CPathFind::FindRoadObjectClosestToCoors(CVector coors, uint8 type)
 				// FIX: game uses ThePaths here explicitly
 				for(k = 0; k < m_pathNodes[node1].numLinks; k++){
 					node2 = ConnectedNode(m_pathNodes[node1].firstLink + k);
-					float lineDist = CCollision::DistToLine(&m_pathNodes[node1].GetPosition(), &m_pathNodes[node2].GetPosition(), &coors);
+					Real lineDist = CCollision::DistToLine(&m_pathNodes[node1].GetPosition(), &m_pathNodes[node2].GetPosition(), &coors);
 					if(lineDist < closestDist){
 						closestDist = lineDist;
 						if((coors - m_pathNodes[node1].GetPosition()).MagnitudeSqr() < (coors - m_pathNodes[node2].GetPosition()).MagnitudeSqr())
@@ -1436,11 +1436,11 @@ CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode
 		// need to find the node we're coming from
 		node = nil;
 		CTreadable *obj = FindRoadObjectClosestToCoors(coors, type);
-		float nodeDist = 1000000000.0f;
+		Wide nodeDist = SqrWide(REAL_HUGE);
 		for(i = 0; i < 12; i++){
 			if(obj->m_nodeIndices[type][i] < 0)
 				break;
-			float dist = (coors - m_pathNodes[obj->m_nodeIndices[type][i]].GetPosition()).MagnitudeSqr();
+			Wide dist = (coors - m_pathNodes[obj->m_nodeIndices[type][i]].GetPosition()).MagnitudeSqr();
 			if(dist < nodeDist){
 				nodeDist = dist;
 				node = &m_pathNodes[obj->m_nodeIndices[type][i]];
@@ -1450,7 +1450,7 @@ CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode
 
 	CVector2D vCurDir(Sin(curDir*PI/4.0f), Cos(curDir * PI / 4.0f));
 	*nextNode = 0;
-	float bestDot = -999999.0f;
+	Real bestDot = -999999.0f;
 	for(i = 0; i < node->numLinks; i++){
 		int next = ConnectedNode(node->firstLink+i);
 		if(!node->bDisabled && m_pathNodes[next].bDisabled)
@@ -1463,7 +1463,7 @@ CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode
 			continue;
 		CVector2D nodeDir = m_pathNodes[next].GetPosition() - node->GetPosition();
 		nodeDir.Normalise();
-		float dot = DotProduct2D(nodeDir, vCurDir);
+		Real dot = DotProduct2D(nodeDir, vCurDir);
 		if(dot >= bestDot){
 			*nextNode = &m_pathNodes[next];
 			bestDot = dot;
@@ -1504,7 +1504,7 @@ CPathFind::FindNextNodeWandering(uint8 type, CVector coors, CPathNode **lastNode
 static CPathNode *apNodesToBeCleared[4995];
 
 void
-CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes, CVehicle *vehicle, float *pDist, float distLimit, int32 targetNodeId)
+CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector target, CPathNode **nodes, int16 *pNumNodes, int16 maxNumNodes, CVehicle *vehicle, Real *pDist, Real distLimit, int32 targetNodeId)
 {
 	int i, j;
 
@@ -1598,7 +1598,7 @@ CPathFind::DoPathSearch(uint8 type, CVector start, int32 startNodeId, CVector ta
 		for(i = 0; i < 12; i++){
 			if(startObj->m_nodeIndices[type][i] < 0)
 				break;
-			int dist = (m_pathNodes[startObj->m_nodeIndices[type][i]].GetPosition() - start).Magnitude();
+			int dist = (int)(m_pathNodes[startObj->m_nodeIndices[type][i]].GetPosition() - start).Magnitude();
 			if(m_pathNodes[startObj->m_nodeIndices[type][i]].distance + dist < minDist){
 				minDist = m_pathNodes[startObj->m_nodeIndices[type][i]].distance + dist;
 				curNode = &m_pathNodes[startObj->m_nodeIndices[type][i]];
@@ -1643,7 +1643,7 @@ static int16 DummyResult2;
 bool
 CPathFind::TestCoorsCloseness(CVector target, uint8 type, CVector start)
 {
-	float dist;
+	Real dist;
 
 	if(type == PATH_CAR)
 		DoPathSearch(type, start, -1, target, pNodeList, &DummyResult, 32, nil, &dist, 999999.88f, -1);
@@ -1711,12 +1711,12 @@ CPathFind::DisplayPathData(void)
 	int i, j, k;
 	// Draw 50 units around camera
 	CVector pos = TheCamera.GetPosition();
-	const float maxDist = 50.0f;
+	const Real maxDist = 50.0f;
 
 	// Render car path nodes
 	if(gbShowCarPaths)
 	for(i = 0; i < m_numCarPathNodes; i++){
-		if((m_pathNodes[i].GetPosition() - pos).MagnitudeSqr() > SQR(maxDist))
+		if((m_pathNodes[i].GetPosition() - pos).MagnitudeSqr() > SqrWide(maxDist))
 			continue;
 
 		CVector n1 = m_pathNodes[i].GetPosition();
@@ -1742,7 +1742,7 @@ CPathFind::DisplayPathData(void)
 	if(gbShowCarPathsLinks)
 	for(i = 0; i < m_numCarPathLinks; i++){
 		CVector2D n1_2d = m_carPathLinks[i].GetPosition();
-		if((n1_2d - pos).MagnitudeSqr() > SQR(maxDist))
+		if((n1_2d - pos).MagnitudeSqr() > SqrWide(maxDist))
 			continue;
 
 		int ni = m_carPathLinks[i].pathNodeIndex;
@@ -1795,7 +1795,7 @@ CPathFind::DisplayPathData(void)
 	// Render ped path nodes
 	if(gbShowPedPaths)
 	for(i = m_numCarPathNodes; i < m_numPathNodes; i++){
-		if((m_pathNodes[i].GetPosition() - pos).MagnitudeSqr() > SQR(maxDist))
+		if((m_pathNodes[i].GetPosition() - pos).MagnitudeSqr() > SqrWide(maxDist))
 			continue;
 
 		CVector n1 = m_pathNodes[i].GetPosition();

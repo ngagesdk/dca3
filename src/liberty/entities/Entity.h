@@ -144,9 +144,9 @@ public:
 
 	void GetBoundCentre(CVUVECTOR &out);
 	CVector GetBoundCentre(void);
-	float GetBoundRadius(void);
-	float GetDistanceFromCentreOfMassToBaseOfModel(void);
-	bool GetIsTouching(CVUVECTOR const &center, float r);
+	Real GetBoundRadius(void);
+	Real GetDistanceFromCentreOfMassToBaseOfModel(void);
+	bool GetIsTouching(CVUVECTOR const &center, Real r);
 	bool GetIsOnScreen(void);
 	bool GetIsOnScreenComplex(void);
 	bool IsVisible(void);

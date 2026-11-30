@@ -19,17 +19,17 @@ DistanceBetweenSphereAndLine(const CVuVector &center, const CVuVector &p0, const
 	CVuVector p1 = p0+line;
 	CVuVector dist0 = center - p0;	// VF20
 	CVuVector dist1 = center - p1;	// VF25
-	float lenSq = line.MagnitudeSqr();	// VF21
-	float distSq0 = dist0.MagnitudeSqr();	// VF22
-	float distSq1 = dist1.MagnitudeSqr();
-	float dot = DotProduct(dist0, line);	// VF23
+	Real lenSq = line.MagnitudeSqr();	// VF21
+	Real distSq0 = dist0.MagnitudeSqr();	// VF22
+	Real distSq1 = dist1.MagnitudeSqr();
+	Real dot = DotProduct(dist0, line);	// VF23
 	if(dot < 0.0f){
 		// not above line, closest to p0
 		ret = p0;
 		ret.w = distSq0;
 		return ret;
 	}
-	float t = dot/lenSq;	// param of nearest point on infinite line
+	Real t = dot/lenSq;	// param of nearest point on infinite line
 	if(t > 1.0f){
 		// not above line, closest to p1
 		ret = p1;
@@ -71,10 +71,10 @@ LineToTriangleCollision(const CVuVector &p0, const CVuVector &p1,
 		: "r" (&p0), "r" (&p1), "r" (&v0), "r" (&v1), "r" (&v2), "r" (&plane)
 	);
 #else
-	float dot0 = DotProduct(plane, p0);
-	float dot1 = DotProduct(plane, p1);
-	float dist0 = plane.w - dot0;
-	float dist1 = plane.w - dot1;
+	Real dot0 = DotProduct(plane, p0);
+	Real dot1 = DotProduct(plane, p1);
+	Real dist0 = plane.w - dot0;
+	Real dist1 = plane.w - dot1;
 
 	// if points are on the same side, no collision
 	if(dist0 * dist1 > 0.0f){
@@ -83,7 +83,7 @@ LineToTriangleCollision(const CVuVector &p0, const CVuVector &p1,
 	}
 
 	CVuVector diff = p1 - p0;
-	float t = dist0/(dot1 - dot0);
+	Real t = dist0/(dot1 - dot0);
 	CVuVector p = p0 + diff*t;
 	p.w = 0.0f;
 	vf01 = p;
@@ -170,7 +170,7 @@ SphereToTriangleCollision(const CVuVector &sph,
 		: "r" (&sph), "r" (&v0), "r" (&v1), "r" (&v2), "r" (&plane)
 	);
 #else
-	float planedist = DotProduct(plane, sph) - plane.w;	// VF02
+	Real planedist = DotProduct(plane, sph) - plane.w;	// VF02
 	if(Abs(planedist) > sph.w){
 		vi01 = 0;
 		return;
@@ -221,7 +221,7 @@ SphereToTriangleCollision(const CVuVector &sph,
 		// outside two sides - closest to point opposide inside edge
 		vf01 = closest;
 		vf02 = sph - closest;
-		float distSq = vf02.MagnitudeSqr();
+		Real distSq = vf02.MagnitudeSqr();
 		vi01 = sph.w*sph.w > distSq;
 		vf03.x = Sqrt(distSq);
 		vf02 *= 1.0f/vf03.x;

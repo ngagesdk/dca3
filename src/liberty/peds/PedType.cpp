@@ -50,7 +50,7 @@ CPedType::LoadPedData(void)
 	int lp, linelen;
 	int type;
 	uint32 flags;
-	float f1, f2, f3, f4, f5;
+	Real f1, f2, f3, f4, f5;
 
 	type = NUM_PEDTYPES;
 	buf = new char[16 * 1024];
@@ -107,7 +107,7 @@ CPedType::LoadPedData(void)
 			}
 			ms_apPedType[type]->m_avoid = flags;
 		}else{
-			sscanf(line, "%s %f %f %f %f %f", word, &f1, &f2, &f3, &f4, &f5);
+			ScanReals(line, "%s %f %f %f %f %f", word, &f1, &f2, &f3, &f4, &f5);
 			type = FindPedType(word);
 			ms_apPedType[type]->m_flag = FindPedFlag(word);
 			// unknown values
@@ -250,7 +250,7 @@ CPedStats::LoadPedStats(void)
 	ssize_t bp, buflen;
 	int lp, linelen;
 	int type;
-	float fleeDist, headingChangeRate, attackStrength, defendWeakness;
+	Real fleeDist, headingChangeRate, attackStrength, defendWeakness;
 	int fear, temper, lawfullness, sexiness, flags;
 
 	type = 0;
@@ -278,7 +278,7 @@ CPedStats::LoadPedStats(void)
 		   line[lp] == '#')
 			continue;
 
-		sscanf(&line[lp], "%s %f %f %d %d %d %d %f %f %d",
+		ScanReals(&line[lp], "%s %f %f %d %d %d %d %f %f %d",
 			name,
 			&fleeDist,
 			&headingChangeRate,

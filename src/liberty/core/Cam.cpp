@@ -86,8 +86,8 @@ void
 CCam::Process(void)
 {
 	CVector CameraTarget;
-	float TargetSpeedVar = 0.0f;
-	float TargetOrientation = 0.0f;
+	Real TargetSpeedVar = 0.0f;
+	Real TargetOrientation = 0.0f;
 
 	if(CamTargetEntity == nil)
 		CamTargetEntity = TheCamera.pTargetEntity;
@@ -111,14 +111,14 @@ CCam::Process(void)
 		Fwd.x = CamTargetEntity->GetForward().x;
 		Fwd.y = CamTargetEntity->GetForward().y;
 		Fwd.Normalise();
-		float FwdLength = Fwd.Magnitude2D();
+		Real FwdLength = Fwd.Magnitude2D();
 		if(FwdLength != 0.0f){
 			Fwd.x /= FwdLength;
 			Fwd.y /= FwdLength;
 		}
 
-		float FwdSpeedX = ((CVehicle*)CamTargetEntity)->GetMoveSpeed().x * Fwd.x;
-		float FwdSpeedY = ((CVehicle*)CamTargetEntity)->GetMoveSpeed().y * Fwd.y;
+		Real FwdSpeedX = ((CVehicle*)CamTargetEntity)->GetMoveSpeed().x * Fwd.x;
+		Real FwdSpeedY = ((CVehicle*)CamTargetEntity)->GetMoveSpeed().y * Fwd.y;
 		if(FwdSpeedX + FwdSpeedY > 0.0f)
 			TargetSpeedVar = Min(Sqrt(SQR(FwdSpeedX) + SQR(FwdSpeedY))/0.9f, 1.0f);
 		else
@@ -280,7 +280,7 @@ CCam::Process(void)
 	nPreviousMode = Mode;
 #endif
 	CVector TargetToCam = Source - m_cvecTargetCoorsForFudgeInter;
-	float DistOnGround = TargetToCam.Magnitude2D();
+	Real DistOnGround = TargetToCam.Magnitude2D();
 	m_fTrueBeta = CGeneral::GetATanOfXY(TargetToCam.x, TargetToCam.y);
 	m_fTrueAlpha = CGeneral::GetATanOfXY(DistOnGround, TargetToCam.z);
 	if(TheCamera.m_uiTransitionState == 0)
@@ -334,16 +334,16 @@ CCam::Process(void)
 // MaxSpeed is a limit of how fast the value is allowed to change. 1.0 = to Target in up to 1ms
 // Acceleration is how fast the speed will change to MaxSpeed. 1.0 = to MaxSpeed in 1ms
 void
-WellBufferMe(float Target, float *CurrentValue, float *CurrentSpeed, float MaxSpeed, float Acceleration, bool IsAngle)
+WellBufferMe(Real Target, Real *CurrentValue, Real *CurrentSpeed, Real MaxSpeed, Real Acceleration, bool IsAngle)
 {
-	float Delta = Target - *CurrentValue;
+	Real Delta = Target - *CurrentValue;
 
 	if(IsAngle){
 		while(Delta >= PI) Delta -= 2*PI;
 		while(Delta < -PI) Delta += 2*PI;
 	}
 
-	float TargetSpeed = Delta * MaxSpeed;
+	Real TargetSpeed = Delta * MaxSpeed;
 	// Add or subtract absolute depending on sign, genius!
 //	if(TargetSpeed - *CurrentSpeed > 0.0f)
 //		*CurrentSpeed += Acceleration * Abs(TargetSpeed - *CurrentSpeed) * CTimer::GetTimeStep();
@@ -362,7 +362,7 @@ WellBufferMe(float Target, float *CurrentValue, float *CurrentSpeed, float MaxSp
 }
 
 void
-MakeAngleLessThan180(float &Angle)
+MakeAngleLessThan180(Real &Angle)
 {
 	while(Angle >= PI) Angle -= 2*PI;
 	while(Angle < -PI) Angle += 2*PI;
@@ -375,11 +375,11 @@ CCam::ProcessSpecialHeightRoutines(void)
 	bool StandingOnBoat = false;
 	static bool PreviouslyFailedRoadHeightCheck = false;
 	CVector CamToTarget, CamToPed;
-	float DistOnGround, BetaAngle;
+	Real DistOnGround, BetaAngle;
 	CPed *Player;
 	int ClosestPed = 0;
 	bool FoundPed = false;
-	float ClosestPedDist, PedZDist;
+	Real ClosestPedDist, PedZDist;
 	CColPoint colPoint;
 
 	CamToTarget = TheCamera.pTargetEntity->GetPosition() - TheCamera.GetGameCamPosition();
@@ -419,11 +419,11 @@ CCam::ProcessSpecialHeightRoutines(void)
 			}
 
 			if(FoundPed){
-				float Offset = 0.0f;
+				Real Offset = 0.0f;
 				CPed *Ped = Player->m_nearPeds[ClosestPed];
 				CamToPed = Ped->GetPosition() - TheCamera.GetGameCamPosition();
 				PedZDist = 0.0f;
-				float dist = CamToPed.Magnitude2D();	// should be same as ClosestPedDist
+				Real dist = CamToPed.Magnitude2D();	// should be same as ClosestPedDist
 				if(dist < 2.1f){
 					// Ped is close to camera, move up
 
@@ -435,7 +435,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 					if(PedZDist > 1.2f || PedZDist < -1.2f)
 						PedZDist = 0.0f;
 
-					float DistScale = (2.1f - dist)/2.1f;
+					Real DistScale = (2.1f - dist)/2.1f;
 					if(Mode == MODE_FOLLOWPED){
 						if(TheCamera.PedZoomIndicator == CAM_ZOOM_1)
 							Offset = 0.45f*DistScale + PedZDist;
@@ -463,8 +463,8 @@ CCam::ProcessSpecialHeightRoutines(void)
 		if(m_bCollisionChecksOn && (Mode == MODE_FOLLOWPED || Mode == MODE_FIGHT_CAM)){
 			bool FoundCar = false;
 			CEntity *vehicle = nil;
-			float TestDist = DistOnGround + 1.25f;
-			float HighestCar = 0.0f;
+			Real TestDist = DistOnGround + 1.25f;
+			Real HighestCar = 0.0f;
 			CVector TestBase = CamTargetEntity->GetPosition();
 			CVector TestPoint;
 			TestBase.z -= 0.15f;
@@ -472,7 +472,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 			TestPoint = TestBase - TestDist * CVector(Cos(BetaAngle), Sin(BetaAngle), 0.0f);
 			if(CWorld::ProcessLineOfSight(CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
 			   vehicle->IsVehicle()){
-				float height = vehicle->GetColModel()->boundingBox.GetSize().z;
+				Real height = vehicle->GetColModel()->boundingBox.GetSize().z;
 				FoundCar = true;
 				HighestCar = height;
 				if(((CVehicle*)vehicle)->IsTrain())
@@ -482,7 +482,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 			TestPoint = TestBase - TestDist * CVector(Cos(BetaAngle+DEGTORAD(28.0f)), Sin(BetaAngle+DEGTORAD(28.0f)), 0.0f);
 			if(CWorld::ProcessLineOfSight(CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
 			   vehicle->IsVehicle()){
-				float height = vehicle->GetColModel()->boundingBox.GetSize().z;
+				Real height = vehicle->GetColModel()->boundingBox.GetSize().z;
 				if(FoundCar){
 					HighestCar = Max(HighestCar, height);
 				}else{
@@ -496,7 +496,7 @@ CCam::ProcessSpecialHeightRoutines(void)
 			TestPoint = TestBase - TestDist * CVector(Cos(BetaAngle-DEGTORAD(28.0f)), Sin(BetaAngle-DEGTORAD(28.0f)), 0.0f);
 			if(CWorld::ProcessLineOfSight(CamTargetEntity->GetPosition(), TestPoint, colPoint, vehicle, false, true, false, false, false, false) &&
 			   vehicle->IsVehicle()){
-				float height = vehicle->GetColModel()->boundingBox.GetSize().z;
+				Real height = vehicle->GetColModel()->boundingBox.GetSize().z;
 				if(FoundCar){
 					HighestCar = Max(HighestCar, height);
 				}else{
@@ -537,11 +537,11 @@ CCam::ProcessSpecialHeightRoutines(void)
 			   m_fCloseInPedHeightOffset < 0.0001f && !Inside){
 				CVector TestPoint;
 				CEntity *road;
-				float GroundZ = 0.0f;
+				Real GroundZ = 0.0f;
 				bool FoundGround = false;
-				float RoofZ = 0.0f;
+				Real RoofZ = 0.0f;
 				bool FoundRoof = false;
-				static float MinHeightAboveRoad = 0.9f;
+				static Real MinHeightAboveRoad = 0.9f;
 
 				TestPoint = CamTargetEntity->GetPosition() - DistOnGround * CVector(Cos(BetaAngle), Sin(BetaAngle), 0.0f);
 				m_fRoadOffSet = 0.0f;
@@ -627,7 +627,7 @@ CCam::GetVectorsReadyForRW(void)
 void
 CCam::LookBehind(void)
 {
-	float Dist, DeltaBeta, TargetOrientation, Angle;
+	Real Dist, DeltaBeta, TargetOrientation, Angle;
 	CVector TargetCoors, TargetFwd, TestCoors;
 	CColPoint colPoint;
 	CEntity *entity;
@@ -694,7 +694,7 @@ CCam::LookBehind(void)
 void
 CCam::LookLeft(void)
 {
-	float Dist, TargetOrientation;
+	Real Dist, TargetOrientation;
 	CVector TargetCoors, TargetFwd;
 	CColPoint colPoint;
 	CEntity *entity;
@@ -743,7 +743,7 @@ CCam::LookLeft(void)
 void
 CCam::LookRight(void)
 {
-	float Dist, TargetOrientation;
+	Real Dist, TargetOrientation;
 	CVector TargetCoors, TargetFwd;
 	CColPoint colPoint;
 	CEntity *entity;
@@ -792,7 +792,7 @@ CCam::LookRight(void)
 void
 CCam::ClipIfPedInFrontOfPlayer(void)
 {
-	float FwdAngle, PedAngle, DeltaAngle, fDist, Near;
+	Real FwdAngle, PedAngle, DeltaAngle, fDist, Near;
 	CVector vDist;
 	CPed *Player;
 	bool found = false;
@@ -826,14 +826,14 @@ CCam::ClipIfPedInFrontOfPlayer(void)
 }
 
 void
-CCam::KeepTrackOfTheSpeed(const CVector &source, const CVector &target, const CVector &up, const float &alpha, const float &beta, const float &fov)
+CCam::KeepTrackOfTheSpeed(const CVector &source, const CVector &target, const CVector &up, const Real &alpha, const Real &beta, const Real &fov)
 {
 	static CVector PreviousSource = source;
 	static CVector PreviousTarget = target;
 	static CVector PreviousUp = up;
-	static float PreviousBeta = beta;
-	static float PreviousAlpha = alpha;
-	static float PreviousFov = fov;
+	static Real PreviousBeta = beta;
+	static Real PreviousAlpha = alpha;
+	static Real PreviousFov = fov;
 
 	if(TheCamera.m_bJust_Switched){
 		PreviousSource = source;
@@ -978,13 +978,13 @@ CCam::DoAverageOnVector(const CVector &vec)
 // Return the first angle for which Beta + BetaOffset + Angle has a clear view.
 // i.e. BetaOffset is a safe zone so that Beta + Angle is really clear.
 // If BetaOffset == 0, try both directions.
-float
-CCam::GetPedBetaAngleForClearView(const CVector &Target, float Dist, float BetaOffset, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies)
+Real
+CCam::GetPedBetaAngleForClearView(const CVector &Target, Real Dist, Real BetaOffset, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies)
 {
 	CColPoint point;
 	CEntity *ent = nil;
 	CVector ToSource;
-	float a;
+	Real a;
 
 	// This would be so much nicer if we just got the step variable before the loop...R*
 
@@ -1007,43 +1007,43 @@ CCam::GetPedBetaAngleForClearView(const CVector &Target, float Dist, float BetaO
 	return 0.0f;
 }
 
-float DefaultAcceleration = 0.045f;
-float DefaultMaxStep = 0.15f;
+Real DefaultAcceleration = 0.045f;
+Real DefaultMaxStep = 0.15f;
 
 void
-CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_FollowPed(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
 	if(!CamTargetEntity->IsPed())
 		return;
 
-	const float GroundDist = 1.85f;
+	const Real GroundDist = 1.85f;
 
 	CVector TargetCoors, Dist, IdealSource;
-	float Length = 0.0f;
-	float LateralLeft = 0.0f;
-	float LateralRight = 0.0f;
-	float Center = 0.0f;
+	Real Length = 0.0f;
+	Real LateralLeft = 0.0f;
+	Real LateralRight = 0.0f;
+	Real Center = 0.0f;
 	static bool PreviouslyObscured;
 	static bool PickedASide;
-	static float FixedTargetOrientation = 0.0f;
-	float AngleToGoTo = 0.0f;
-	float BetaOffsetAvoidBuildings = 0.45f;		// ~25 deg
-	float BetaOffsetGoingBehind = 0.45f;
+	static Real FixedTargetOrientation = 0.0f;
+	Real AngleToGoTo = 0.0f;
+	Real BetaOffsetAvoidBuildings = 0.45f;		// ~25 deg
+	Real BetaOffsetGoingBehind = 0.45f;
 	bool GoingBehind = false;
 	bool Obscured = false;
 	bool BuildingCheckObscured = false;
 	bool StandingInTrain = false;
 	static int TimeIndicatedWantedToGoDown = 0;
 	static bool StartedCountingForGoDown = false;
-	float DeltaBeta;
+	Real DeltaBeta;
 
 	m_bFixingBeta = false;
 	bBelowMinDist = false;
 	bBehindPlayerDesired = false;
 
 	// CenterDist should be > LateralDist because we don't have an angle for safety in this case
-	float CenterDist, LateralDist;
-	float AngleToGoToSpeed;
+	Real CenterDist, LateralDist;
+	Real AngleToGoToSpeed;
 	if(m_fCloseInPedHeightOffset > 0.00001f){
 		LateralDist = 0.55f;
 		CenterDist = 1.25f;
@@ -1125,7 +1125,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		if(TheCamera.PedZoomIndicator == CAM_ZOOM_TOPDOWN) m_fRealGroundDist = 2.090556f;
 	}
 	// And what is this? It's only used for collision and rotation it seems
-	float RealGroundDist;
+	Real RealGroundDist;
 	if(TheCamera.PedZoomIndicator == CAM_ZOOM_1) RealGroundDist = 2.090556f;
 	if(TheCamera.PedZoomIndicator == CAM_ZOOM_2) RealGroundDist = 3.34973f;
 	if(TheCamera.PedZoomIndicator == CAM_ZOOM_3) RealGroundDist = 4.704914f;
@@ -1155,7 +1155,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 		GoingBehind = true;
 		m_bCollisionChecksOn = true;
-		float OriginalBeta = Beta;
+		Real OriginalBeta = Beta;
 		// Set Beta behind player
 		Beta = TargetOrientation + PI;
 		TargetCoors.z -= 0.1f;
@@ -1167,8 +1167,8 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 			else
 				AngleToGoTo += AngleToGoToSpeed;
 		}else{
-			float LateralLeft = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, BetaOffsetGoingBehind, true, false, false, true, false);
-			float LateralRight = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, -BetaOffsetGoingBehind, true, false, false, true, false);
+			Real LateralLeft = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, BetaOffsetGoingBehind, true, false, false, true, false);
+			Real LateralRight = GetPedBetaAngleForClearView(TargetCoors, LateralDist * RealGroundDist, -BetaOffsetGoingBehind, true, false, false, true, false);
 			if(LateralLeft == 0.0f && LateralRight != 0.0f)
 				AngleToGoTo += LateralRight;
 			else if(LateralLeft != 0.0f && LateralRight == 0.0f)
@@ -1236,7 +1236,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 		m_fAmountFractionObscured = 1.0f;
 		CVector PlayerPos = FindPlayerPed()->GetPosition();
-		float RotationDist = (AngleToGoTo == Center ? CenterDist : LateralDist) * RealGroundDist;
+		Real RotationDist = (AngleToGoTo == Center ? CenterDist : LateralDist) * RealGroundDist;
 		// What's going on here? - AngleToGoTo?
 		CVector RotatedSource = PlayerPos + CVector(Cos(Beta - AngleToGoTo), Sin(Beta - AngleToGoTo), 0.0f) * RotationDist;
 
@@ -1256,13 +1256,13 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 	// Figure out speed values for Beta rotation
 
-	float Acceleration, MaxSpeed;
-	static float AccelerationMult = 0.35f;
-	static float MaxSpeedMult = 0.85f;
-	static float AccelerationMultClose = 0.7f;
-	static float MaxSpeedMultClose = 1.6f;
-	float BaseAcceleration = 0.025f;
-	float BaseMaxSpeed = 0.09f;
+	Real Acceleration, MaxSpeed;
+	static Real AccelerationMult = 0.35f;
+	static Real MaxSpeedMult = 0.85f;
+	static Real AccelerationMultClose = 0.7f;
+	static Real MaxSpeedMultClose = 1.6f;
+	Real BaseAcceleration = 0.025f;
+	Real BaseMaxSpeed = 0.09f;
 	if(m_fCloseInPedHeightOffset > 0.00001f){
 		if(AngleToGoTo == 0.0f){
 			BaseAcceleration = 0.022f;
@@ -1285,8 +1285,8 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		Acceleration = DefaultAcceleration + AccelerationMult*sq(m_fAmountFractionObscured - 1.05f);
 		MaxSpeed = DefaultMaxStep + MaxSpeedMult*sq(m_fAmountFractionObscured - 1.05f);
 	}
-	static float AccelerationLimit = 0.3f;
-	static float MaxSpeedLimit = 0.65f;
+	static Real AccelerationLimit = 0.3f;
+	static Real MaxSpeedLimit = 0.65f;
 	if(Acceleration > AccelerationLimit) Acceleration = AccelerationLimit;
 	if(MaxSpeed > MaxSpeedLimit) MaxSpeed = MaxSpeedLimit;
 
@@ -1300,7 +1300,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 	// Now do the Beta rotation
 
-	float RotDistance = (IdealSource - TargetCoors).Magnitude2D();
+	Real RotDistance = (IdealSource - TargetCoors).Magnitude2D();
 	m_fDistanceBeforeChanges = RotDistance;
 
 	if(Rotating){
@@ -1319,7 +1319,7 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
 		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
 
-		float ReqSpeed = DeltaBeta * MaxSpeed;
+		Real ReqSpeed = DeltaBeta * MaxSpeed;
 		// Add or subtract absolute depending on sign, genius!
 		if(ReqSpeed - BetaSpeed > 0.0f)
 			BetaSpeed += SpeedStep * Abs(ReqSpeed - BetaSpeed) * CTimer::GetTimeStep();
@@ -1407,9 +1407,9 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 
 	// Process height offset to avoid peds and cars
 
-	float TargetZOffSet = m_fRoadOffSet + m_fDimensionOfHighestNearCar;
+	Real TargetZOffSet = m_fRoadOffSet + m_fDimensionOfHighestNearCar;
 	TargetZOffSet = Max(TargetZOffSet, m_fPedBetweenCameraHeightOffset);
-	float TargetHeight = CameraTarget.z + TargetZOffSet - Source.z;
+	Real TargetHeight = CameraTarget.z + TargetZOffSet - Source.z;
 
 	if(TargetHeight > m_fCamBufferedHeight){
 		// Have to go up
@@ -1479,17 +1479,17 @@ CCam::Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, fl
 	ResetStatics = false;
 }
 
-float fBaseDist = 1.7f;
-float fAngleDist = 2.0f;
-float fFalloff = 3.0f;
-float fStickSens = 0.01f;
-float fTweakFOV = 1.05f;
-float fTranslateCamUp = 0.8f;
+Real fBaseDist = 1.7f;
+Real fAngleDist = 2.0f;
+Real fFalloff = 3.0f;
+Real fStickSens = 0.01f;
+Real fTweakFOV = 1.05f;
+Real fTranslateCamUp = 0.8f;
 int16 nFadeControlThreshhold = 45;
-float fDefaultAlphaOrient = -0.22f;
+Real fDefaultAlphaOrient = -0.22f;
 
 void
-CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
 	FOV = DefaultFOV;
 
@@ -1497,7 +1497,7 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 		return;
 
 	CVector TargetCoors;
-	float CamDist;
+	Real CamDist;
 	CColPoint colPoint;
 	CEntity *entity;
 
@@ -1512,9 +1512,9 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 
 	// Look around
 	bool UseMouse = false;
-	float MouseX = CPad::GetPad(0)->GetMouseX();
-	float MouseY = CPad::GetPad(0)->GetMouseY();
-	float LookLeftRight, LookUpDown;
+	Real MouseX = CPad::GetPad(0)->GetMouseX();
+	Real MouseY = CPad::GetPad(0)->GetMouseY();
+	Real LookLeftRight, LookUpDown;
 	if((MouseX != 0.0f || MouseY != 0.0f) && !CPad::GetPad(0)->ArePlayerControlsDisabled()){
 		UseMouse = true;
 		LookLeftRight = -2.5f*MouseX;
@@ -1523,7 +1523,7 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 		LookLeftRight = -CPad::GetPad(0)->LookAroundLeftRight();
 		LookUpDown = CPad::GetPad(0)->LookAroundUpDown();
 	}
-	float AlphaOffset, BetaOffset;
+	Real AlphaOffset, BetaOffset;
 	if(UseMouse){
 		BetaOffset = LookLeftRight * TheCamera.m_fMouseAccelHorzntl * FOV/80.0f;
 		AlphaOffset = LookUpDown * TheCamera.m_fMouseAccelVertical * FOV/80.0f;
@@ -1587,8 +1587,8 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 	CWorld::pIgnoreEntity = CamTargetEntity;
 	entity = nil;
 	if(CWorld::ProcessLineOfSight(TargetCoors, Source, colPoint, entity, true, true, true, true, false, false, true)){
-		float PedColDist = (TargetCoors - colPoint.point).Magnitude();
-		float ColCamDist = CamDist - PedColDist;
+		Real PedColDist = (TargetCoors - colPoint.point).Magnitude();
+		Real ColCamDist = CamDist - PedColDist;
 		if(entity->IsPed() && ColCamDist > DEFAULT_NEAR + 0.1f){
 			// Ped in the way but not clipping through
 			if(CWorld::ProcessLineOfSight(colPoint.point, Source, colPoint, entity, true, true, true, true, false, false, true)){
@@ -1607,16 +1607,16 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 	}
 	CWorld::pIgnoreEntity = nil;
 
-	float ViewPlaneHeight = Tan(DEGTORAD(FOV) / 2.0f);
-	float ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
-	float Near = RwCameraGetNearClipPlane(Scene.camera);
-	float radius = ViewPlaneWidth*Near;
+	Real ViewPlaneHeight = Tan(DEGTORAD(FOV) / 2.0f);
+	Real ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
+	Real Near = RwCameraGetNearClipPlane(Scene.camera);
+	Real radius = ViewPlaneWidth*Near;
 	entity = CWorld::TestSphereAgainstWorld(Source + Front*Near, radius, nil, true, true, false, true, false, false);
 	int i = 0;
 	while(entity){
 		CVector CamToCol = gaTempSphereColPoints[0].point - Source;
-		float frontDist = DotProduct(CamToCol, Front);
-		float dist = (CamToCol - Front*frontDist).Magnitude() / ViewPlaneWidth;
+		Real frontDist = DotProduct(CamToCol, Front);
+		Real dist = (CamToCol - Front*frontDist).Magnitude() / ViewPlaneWidth;
 
 		// Try to decrease near clip
 		dist = Max(Min(Near, dist), 0.1f);
@@ -1649,7 +1649,7 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 		   RpAnimBlendClumpGetAssociation(CamTargetEntity->GetClump(), ANIM_STD_THROW_UNDER) ||
 		   RpAnimBlendClumpGetAssociation(CamTargetEntity->GetClump(), ANIM_STD_START_THROW)){
 			CPed *player = FindPlayerPed();
-			float PlayerDist = (Source - player->GetPosition()).Magnitude();
+			Real PlayerDist = (Source - player->GetPosition()).Magnitude();
 			if(PlayerDist < 2.75f)
 				Near = PlayerDist/2.75f * DEFAULT_NEAR - 0.3f;
 			RwCameraSetNearClipPlane(Scene.camera, Max(Near, 0.1f));
@@ -1663,7 +1663,7 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 
 	if(((CPed*)CamTargetEntity)->CanStrafeOrMouseControl() && CDraw::FadeValue < 250 &&
 	   (TheCamera.GetFadingDirection() != FADE_OUT || CDraw::FadeValue <= 100)){
-		float Heading = Front.Heading();
+		Real Heading = Front.Heading();
 		((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Heading;
 		((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Heading;
 		TheCamera.pTargetEntity->SetHeading(Heading);
@@ -1671,10 +1671,10 @@ CCam::Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrient
 	}
 }
 
-float fBillsBetaOffset;	// made up name, actually in CCam
+Real fBillsBetaOffset;	// made up name, actually in CCam
 
 void
-CCam::Process_BehindCar(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_BehindCar(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
 	FOV = DefaultFOV;
 
@@ -1687,7 +1687,7 @@ CCam::Process_BehindCar(const CVector &CameraTarget, float TargetOrientation, fl
 	CA_MIN_DISTANCE = 8.5f;
 
 	CVector Dist = Source - TargetCoors;
-	float Length = Dist.Magnitude2D();
+	Real Length = Dist.Magnitude2D();
 	m_fDistanceBeforeChanges = Length;
 	if(Length < 0.002f)
 		Length = 0.002f;
@@ -1721,14 +1721,14 @@ CCam::Process_BehindCar(const CVector &CameraTarget, float TargetOrientation, fl
 }
 
 void
-CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
+CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, Real TargetOrientation)
 {
 	CColPoint colpoint;
 	CEntity *ent;
-	float TargetZOffSet = 0.0f;
+	Real TargetZOffSet = 0.0f;
 	static bool PreviouslyFailedRoadHeightCheck = false;
-	static float RoadHeightFix = 0.0f;
-	static float RoadHeightFixSpeed = 0.0f;
+	static Real RoadHeightFix = 0.0f;
+	static Real RoadHeightFixSpeed = 0.0f;
 
 	if(ResetStatics){
 		RoadHeightFix = 0.0f;
@@ -1736,7 +1736,7 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 		Alpha = DEGTORAD(25.0f);
 		AlphaSpeed = 0.0f;
 	}
-	float AlphaTarget = DEGTORAD(25.0f);
+	Real AlphaTarget = DEGTORAD(25.0f);
 	if(CCullZones::CamNoRain() || CCullZones::PlayerNoRain())
 		AlphaTarget = DEGTORAD(14.0f);
 	WellBufferMe(AlphaTarget, &Alpha, &AlphaSpeed, 0.1f, 0.05f, true);
@@ -1746,8 +1746,8 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 		m_fRoadOffSet = 0.0f;
 		bool FoundRoad = false;
 		bool FoundRoof = false;
-		float RoadZ = 0.0f;
-		float RoofZ = 0.0f;
+		Real RoadZ = 0.0f;
+		Real RoofZ = 0.0f;
 
 		if(CWorld::ProcessVerticalLine(Source, -1000.0f, colpoint, ent, true, false, false, false, false, false, nil) &&
 		   ent->IsBuilding()){
@@ -1804,14 +1804,14 @@ CCam::WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation)
 }
 
 void
-CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, float TargetHeight)
+CCam::WorkOutCamHeight(const CVector &TargetCoors, Real TargetOrientation, Real TargetHeight)
 {
-	float AlphaOffset = 0.0f;
+	Real AlphaOffset = 0.0f;
 	bool CamClear = true;
 
-	static float LastTargetAlphaWithCollisionOn = 0.0f;
-	static float LastTopAlphaSpeed = 0.0f;
-	static float LastAlphaSpeedStep = 0.0f;
+	static Real LastTargetAlphaWithCollisionOn = 0.0f;
+	static Real LastTopAlphaSpeed = 0.0f;
+	static Real LastAlphaSpeedStep = 0.0f;
 	static bool PreviousNearCheckNearClipSmall = false;
 
 	if(ResetStatics){
@@ -1821,10 +1821,10 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 		PreviousNearCheckNearClipSmall = false;
 	}
 
-	float TopAlphaSpeed = 0.15f;
-	float AlphaSpeedStep = 0.015f;
+	Real TopAlphaSpeed = 0.15f;
+	Real AlphaSpeedStep = 0.015f;
 
-	float zoomvalue = TheCamera.CarZoomValueSmooth;
+	Real zoomvalue = TheCamera.CarZoomValueSmooth;
 	if(zoomvalue < 0.1f)
 		zoomvalue = 0.1f;
 	if(TheCamera.CarZoomIndicator == CAM_ZOOM_1)
@@ -1835,9 +1835,9 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 		AlphaOffset = CGeneral::GetATanOfXY(7.0f, zoomvalue);	// far
 
 
-	float Length = (Source - TargetCoors).Magnitude2D();
+	Real Length = (Source - TargetCoors).Magnitude2D();
 	if(m_bCollisionChecksOn){	// there's another variable (on PC) but it's uninitialised
-		float CarAlpha = CGeneral::GetATanOfXY(CamTargetEntity->GetForward().Magnitude2D(), CamTargetEntity->GetForward().z);
+		Real CarAlpha = CGeneral::GetATanOfXY(CamTargetEntity->GetForward().Magnitude2D(), CamTargetEntity->GetForward().z);
 		// this shouldn't be necessary....
 		while(CarAlpha >= PI) CarAlpha -= 2*PI;
 		while(CarAlpha < -PI) CarAlpha += 2*PI;
@@ -1845,20 +1845,20 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 		while(Beta >= PI) Beta -= 2*PI;
 		while(Beta < -PI) Beta += 2*PI;
 
-		float DeltaBeta = Beta - TargetOrientation;
+		Real DeltaBeta = Beta - TargetOrientation;
 		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
 		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
 
-		float BehindCarNess = Cos(DeltaBeta);	// 1 if behind car, 0 if side, -1 if in front
+		Real BehindCarNess = Cos(DeltaBeta);	// 1 if behind car, 0 if side, -1 if in front
 		CarAlpha = -CarAlpha * BehindCarNess;
 		if(CarAlpha < -0.01f)
 			CarAlpha = -0.01f;
 
-		float DeltaAlpha = CarAlpha - Alpha;
+		Real DeltaAlpha = CarAlpha - Alpha;
 		while(DeltaAlpha >= PI) DeltaAlpha -= 2*PI;
 		while(DeltaAlpha < -PI) DeltaAlpha += 2*PI;
 		// What's this?? wouldn't it make more sense to clamp?
-		float AngleLimit = DEGTORAD(1.8f);
+		Real AngleLimit = DEGTORAD(1.8f);
 		if(DeltaAlpha > AngleLimit)
 			DeltaAlpha -= AngleLimit;
 		else if(DeltaAlpha < -AngleLimit)
@@ -1868,30 +1868,30 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 
 		// Now the collision
 
-		float TargetAlpha = 0.0f;
+		Real TargetAlpha = 0.0f;
 		bool FoundRoofCenter = false;
 		bool FoundRoofSide1 = false;
 		bool FoundRoofSide2 = false;
 		bool FoundCamRoof = false;
 		bool FoundCamGround = false;
-		float CamRoof = 0.0f;
-		float CarBottom = TargetCoors.z - TargetHeight/2.0f;
+		Real CamRoof = 0.0f;
+		Real CarBottom = TargetCoors.z - TargetHeight/2.0f;
 
 		// Check car center
-		float CarRoof = CWorld::FindRoofZFor3DCoord(TargetCoors.x, TargetCoors.y, CarBottom, &FoundRoofCenter);
+		Real CarRoof = CWorld::FindRoofZFor3DCoord(TargetCoors.x, TargetCoors.y, CarBottom, &FoundRoofCenter);
 
 		// Check sides of the car
 		CVector Forward = CamTargetEntity->GetForward();
 		Forward.Normalise();	// shouldn't be necessary
-		float CarSideAngle = CGeneral::GetATanOfXY(Forward.x, Forward.y) + PI/2.0f;
-		float SideX = 2.5f * Cos(CarSideAngle);
-		float SideY = 2.5f * Sin(CarSideAngle);
+		Real CarSideAngle = CGeneral::GetATanOfXY(Forward.x, Forward.y) + PI/2.0f;
+		Real SideX = 2.5f * Cos(CarSideAngle);
+		Real SideY = 2.5f * Sin(CarSideAngle);
 		CWorld::FindRoofZFor3DCoord(TargetCoors.x + SideX, TargetCoors.y + SideY, CarBottom, &FoundRoofSide1);
 		CWorld::FindRoofZFor3DCoord(TargetCoors.x - SideX, TargetCoors.y - SideY, CarBottom, &FoundRoofSide2);
 
 		// Now find out at what height we'd like to place the camera
-		float CamGround = CWorld::FindGroundZFor3DCoord(Source.x, Source.y, TargetCoors.z + Length*Sin(Alpha + AlphaOffset) + m_fCloseInCarHeightOffset, &FoundCamGround);
-		float CamTargetZ = 0.0f;
+		Real CamGround = CWorld::FindGroundZFor3DCoord(Source.x, Source.y, TargetCoors.z + Length*Sin(Alpha + AlphaOffset) + m_fCloseInCarHeightOffset, &FoundCamGround);
+		Real CamTargetZ = 0.0f;
 		if(FoundCamGround){
 			// This is the normal case
 			CamRoof = CWorld::FindRoofZFor3DCoord(Source.x, Source.y, CamGround + TargetHeight, &FoundCamRoof);
@@ -1909,7 +1909,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 		}
 		if(FoundCamRoof){
 			// Camera is under something
-			float roof = FoundRoofCenter ? Min(CamRoof, CarRoof) : CamRoof;
+			Real roof = FoundRoofCenter ? Min(CamRoof, CarRoof) : CamRoof;
 			// Same weirdness again?
 			TargetAlpha = CGeneral::GetATanOfXY(CA_MAX_DISTANCE, roof - CamTargetZ - 1.5f);
 			CamClear = false;
@@ -1937,16 +1937,16 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 		}
 
 		// Now do things if CamClear...but what is that anyway?
-		float CamZ = TargetCoors.z + Length*Sin(Alpha + DeltaAlpha + AlphaOffset) + m_fCloseInCarHeightOffset;
+		Real CamZ = TargetCoors.z + Length*Sin(Alpha + DeltaAlpha + AlphaOffset) + m_fCloseInCarHeightOffset;
 		bool FoundGround, FoundRoof;
-		float CamGround2 = CWorld::FindGroundZFor3DCoord(Source.x, Source.y, CamZ, &FoundGround);
+		Real CamGround2 = CWorld::FindGroundZFor3DCoord(Source.x, Source.y, CamZ, &FoundGround);
 		if(FoundGround && CamClear){
 			if(CamZ - CamGround2 < 1.5f){
 				PreviousNearCheckNearClipSmall = true;
 				RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
 
-				float dz = CamGround2 + 1.5f - TargetCoors.z;
-				float a;
+				Real dz = CamGround2 + 1.5f - TargetCoors.z;
+				Real a;
 				if(Length == 0.0f || dz == 0.0f)
 					a = Alpha;
 				else
@@ -1956,7 +1956,7 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 				DeltaAlpha = a - Alpha;
 			}
 		}else if(CamClear){
-			float CamRoof2 = CWorld::FindRoofZFor3DCoord(Source.x, Source.y, CamZ, &FoundRoof);
+			Real CamRoof2 = CWorld::FindRoofZFor3DCoord(Source.x, Source.y, CamZ, &FoundRoof);
 			if(FoundRoof && CamZ - CamRoof2 < 1.5f){
 				PreviousNearCheckNearClipSmall = true;
 				RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
@@ -1964,8 +1964,8 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 				if(CamRoof2 > TargetCoors.z + 3.5f)
 					CamRoof2 = TargetCoors.z + 3.5f;
 
-				float dz = CamRoof2 + 1.5f - TargetCoors.z;
-				float a;
+				Real dz = CamRoof2 + 1.5f - TargetCoors.z;
+				Real a;
 				if(Length == 0.0f || dz == 0.0f)
 					a = Alpha;
 				else
@@ -1991,18 +1991,18 @@ CCam::WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, floa
 
 // Rotate cam behind the car when the car is moving forward
 bool
-CCam::RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation)
+CCam::RotCamIfInFrontCar(CVector &TargetCoors, Real TargetOrientation)
 {
 	bool MovingForward = false;
 	CPhysical *phys = (CPhysical*)CamTargetEntity;
 
-	float ForwardSpeed = DotProduct(phys->GetForward(), phys->GetSpeed(CVector(0.0f, 0.0f, 0.0f)));
+	Real ForwardSpeed = DotProduct(phys->GetForward(), phys->GetSpeed(CVector(0.0f, 0.0f, 0.0f)));
 	if(ForwardSpeed > 0.02f)
 		MovingForward = true;
 
-	float Dist = (Source - TargetCoors).Magnitude2D();
+	Real Dist = (Source - TargetCoors).Magnitude2D();
 
-	float DeltaBeta = TargetOrientation - Beta;
+	Real DeltaBeta = TargetOrientation - Beta;
 	while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
 	while(DeltaBeta < -PI) DeltaBeta += 2*PI;
 
@@ -2049,7 +2049,7 @@ CCam::RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation)
 
 // Move the cam to avoid clipping through buildings
 bool
-CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOrientation)
+CCam::FixCamIfObscured(CVector &TargetCoors, Real TargetHeight, Real TargetOrientation)
 {
 	CVector Target = TargetCoors;
 	bool UseEntityPos = false;
@@ -2070,8 +2070,8 @@ CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOri
 	bool Obscured1 = false;
 	bool Obscured2 = false;
 	bool Fix1 = false;
-	float Dist1 = 0.0f;
-	float Dist2 = 0.0f;
+	Real Dist1 = 0.0f;
+	Real Dist2 = 0.0f;
 	CEntity *ent;
 	if(m_bCollisionChecksOn || LastObscured){
 		Obscured1 = CWorld::ProcessLineOfSight(Target, TempSource, colPoint, ent, true, false, false, true, false, true, true);
@@ -2081,7 +2081,7 @@ CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOri
 			if(UseEntityPos)
 				Obscured1 = CWorld::ProcessLineOfSight(EntityPos, TempSource, colPoint, ent, true, false, false, true, false, true, true);
 		}else if(m_bFixingBeta){
-			float d = (TempSource - Target).Magnitude();
+			Real d = (TempSource - Target).Magnitude();
 			TempSource.x = Target.x - d*Cos(TargetOrientation);
 			TempSource.y = Target.y - d*Sin(TargetOrientation);
 
@@ -2121,7 +2121,7 @@ CCam::FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOri
 }
 
 void
-CCam::Process_Cam_On_A_String(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_Cam_On_A_String(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
 	if(!CamTargetEntity->IsVehicle())
 		return;
@@ -2137,7 +2137,7 @@ CCam::Process_Cam_On_A_String(const CVector &CameraTarget, float TargetOrientati
 	CBaseModelInfo *mi = CModelInfo::GetModelInfo(CamTargetEntity->GetModelIndex());
 	CVector Dimensions = mi->GetColModel()->boundingBox.max - mi->GetColModel()->boundingBox.min;
 	CVector TargetCoors = CameraTarget;
-	float BaseDist = Dimensions.Magnitude2D();
+	Real BaseDist = Dimensions.Magnitude2D();
 
 	TargetCoors.z += Dimensions.z - 0.1f;	// final
 	Beta = CGeneral::GetATanOfXY(TargetCoors.x - Source.x, TargetCoors.y - Source.y);
@@ -2163,7 +2163,7 @@ CCam::Process_Cam_On_A_String(const CVector &CameraTarget, float TargetOrientati
 
 // Basic Cam on a string algorithm
 void
-CCam::Cam_On_A_String_Unobscured(const CVector &TargetCoors, float BaseDist)
+CCam::Cam_On_A_String_Unobscured(const CVector &TargetCoors, Real BaseDist)
 {
 	CA_MAX_DISTANCE = BaseDist + 0.1f + TheCamera.CarZoomValueSmooth;
 	CA_MIN_DISTANCE = Min(BaseDist*0.6f, 3.5f);
@@ -2175,7 +2175,7 @@ CCam::Cam_On_A_String_Unobscured(const CVector &TargetCoors, float BaseDist)
 
 	Dist = Source - TargetCoors;
 
-	float Length = Dist.Magnitude2D();
+	Real Length = Dist.Magnitude2D();
 	if(Length < 0.001f){
 		// This probably shouldn't happen. reset view
 		CVector Forward = CamTargetEntity->GetForward();
@@ -2199,12 +2199,12 @@ void
 CCam::FixCamWhenObscuredByVehicle(const CVector &TargetCoors)
 {
 	// BUG? is this never reset
-	static float HeightFixerCarsObscuring = 0.0f;
-	static float HeightFixerCarsObscuringSpeed = 0.0f;
+	static Real HeightFixerCarsObscuring = 0.0f;
+	static Real HeightFixerCarsObscuringSpeed = 0.0f;
 	CColPoint colPoint;
 	CEntity *entity = nil;
 
-	float HeightTarget = 0.0f;
+	Real HeightTarget = 0.0f;
 	if(CWorld::ProcessLineOfSight(TargetCoors, Source, colPoint, entity, false, true, false, false, false, false, false)){
 		CBaseModelInfo *mi = CModelInfo::GetModelInfo(entity->GetModelIndex());
 		HeightTarget = mi->GetColModel()->boundingBox.max.z + 1.0f + TargetCoors.z - Source.z;
@@ -2216,19 +2216,19 @@ CCam::FixCamWhenObscuredByVehicle(const CVector &TargetCoors)
 }
 
 void
-CCam::Process_TopDown(const CVector &CameraTarget, float TargetOrientation, float SpeedVar, float TargetSpeedVar)
+CCam::Process_TopDown(const CVector &CameraTarget, Real TargetOrientation, Real SpeedVar, Real TargetSpeedVar)
 {
 	FOV = DefaultFOV;
 
 	if(!CamTargetEntity->IsVehicle())
 		return;
 
-	float Dist;
-	float HeightTarget = 0.0f;
-	static float AdjustHeightTargetMoveBuffer = 0.0f;
-	static float AdjustHeightTargetMoveSpeed = 0.0f;
-	static float NearClipDistance = 1.5f;
-	const float FarClipDistance = 200.0f;
+	Real Dist;
+	Real HeightTarget = 0.0f;
+	static Real AdjustHeightTargetMoveBuffer = 0.0f;
+	static Real AdjustHeightTargetMoveSpeed = 0.0f;
+	static Real NearClipDistance = 1.5f;
+	const Real FarClipDistance = 200.0f;
 	CVector TargetFront, Target;
 	CVector TestSource, TestTarget;
 	CColPoint colPoint;
@@ -2243,14 +2243,14 @@ CCam::Process_TopDown(const CVector &CameraTarget, float TargetOrientation, floa
 		AdjustHeightTargetMoveSpeed = 0.0f;
 	}
 
-	float f = Pow(0.8f, 4.0f);
+	Real f = Pow(0.8f, 4.0f);
 	Target = f*CameraTarget + (1.0f-f)*TargetFront;
 	if(Mode == MODE_GTACLASSIC)
 		SpeedVar = TargetSpeedVar;
 	Source = Target + CVector(0.0f, 0.0f, (40.0f*SpeedVar + 30.0f)*0.8f);
 	// What is this? looks horrible
 	if(Mode == MODE_GTACLASSIC)
-		Source.x += (uint8)(100.0f*CameraTarget.x)/500.0f;
+		Source.x += Real((uint8)(100.0f*CameraTarget.x))/500;
 
 	TestSource = Source;
 	TestTarget = TestSource;
@@ -2283,13 +2283,13 @@ CCam::Process_TopDown(const CVector &CameraTarget, float TargetOrientation, floa
 }
 
 void
-CCam::AvoidWallsTopDownPed(const CVector &TargetCoors, const CVector &Offset, float *Adjuster, float *AdjusterSpeed, float yDistLimit)
+CCam::AvoidWallsTopDownPed(const CVector &TargetCoors, const CVector &Offset, Real *Adjuster, Real *AdjusterSpeed, Real yDistLimit)
 {
-	float Target = 0.0f;
-	float MaxSpeed = 0.13f;
-	float Acceleration = 0.015f;
-	float SpeedMult;
-	float dy;
+	Real Target = 0.0f;
+	Real MaxSpeed = 0.13f;
+	Real Acceleration = 0.015f;
+	Real SpeedMult;
+	Real dy;
 	CVector TestPoint2;
 	CVector TestPoint1;
 	CColPoint colPoint;
@@ -2313,28 +2313,28 @@ CCam::AvoidWallsTopDownPed(const CVector &TargetCoors, const CVector &Offset, fl
 }
 
 void
-CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_TopDownPed(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
 	if(!CamTargetEntity->IsPed())
 		return;
 
-	float Dist;
-	float HeightTarget;
+	Real Dist;
+	Real HeightTarget;
 	static int NumPedPosCountsSoFar = 0;
-	static float PedAverageSpeed = 0.0f;
-	static float AdjustHeightTargetMoveBuffer = 0.0f;
-	static float AdjustHeightTargetMoveSpeed = 0.0f;
-	static float PedSpeedSoFar = 0.0f;
-	static float FarClipDistance = 200.0f;
-	static float NearClipDistance = 1.5f;
-	static float TargetAdjusterForSouth = 0.0f;
-	static float TargetAdjusterSpeedForSouth = 0.0f;
-	static float TargetAdjusterForNorth = 0.0f;
-	static float TargetAdjusterSpeedForNorth = 0.0f;
-	static float TargetAdjusterForEast = 0.0f;
-	static float TargetAdjusterSpeedForEast = 0.0f;
-	static float TargetAdjusterForWest = 0.0f;
-	static float TargetAdjusterSpeedForWest = 0.0f;
+	static Real PedAverageSpeed = 0.0f;
+	static Real AdjustHeightTargetMoveBuffer = 0.0f;
+	static Real AdjustHeightTargetMoveSpeed = 0.0f;
+	static Real PedSpeedSoFar = 0.0f;
+	static Real FarClipDistance = 200.0f;
+	static Real NearClipDistance = 1.5f;
+	static Real TargetAdjusterForSouth = 0.0f;
+	static Real TargetAdjusterSpeedForSouth = 0.0f;
+	static Real TargetAdjusterForNorth = 0.0f;
+	static Real TargetAdjusterSpeedForNorth = 0.0f;
+	static Real TargetAdjusterForEast = 0.0f;
+	static Real TargetAdjusterSpeedForEast = 0.0f;
+	static Real TargetAdjusterForWest = 0.0f;
+	static Real TargetAdjusterSpeedForWest = 0.0f;
 	static CVector PreviousPlayerMoveSpeedVec;
 	CVector TargetCoors, PlayerMoveSpeed;
 	CVector TestSource, TestTarget;
@@ -2451,7 +2451,7 @@ CCam::Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, f
 
 // Identical to M16
 void
-CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
+CCam::Process_Rocket(const CVector &CameraTarget, Real, Real, Real)
 {
 	if(!CamTargetEntity->IsPed())
 		return;
@@ -2482,9 +2482,9 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 
 	// Look around
 	bool UseMouse = false;
-	float MouseX = CPad::GetPad(0)->GetMouseX();
-	float MouseY = CPad::GetPad(0)->GetMouseY();
-	float LookLeftRight, LookUpDown;
+	Real MouseX = CPad::GetPad(0)->GetMouseX();
+	Real MouseY = CPad::GetPad(0)->GetMouseY();
+	Real LookLeftRight, LookUpDown;
 	if(MouseX != 0.0f || MouseY != 0.0f){
 		UseMouse = true;
 		LookLeftRight = -3.0f*MouseX;
@@ -2497,8 +2497,8 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 		Beta += TheCamera.m_fMouseAccelHorzntl * LookLeftRight * FOV/80.0f;
 		Alpha += TheCamera.m_fMouseAccelVertical * LookUpDown * FOV/80.0f;
 	}else{
-		float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-		float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
+		Real xdir = LookLeftRight < 0.0f ? Real(-1.0f) : Real(1.0f);
+		Real ydir = LookUpDown < 0.0f ? Real(-1.0f) : Real(1.0f);
 		Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
 		Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
 	}
@@ -2544,14 +2544,14 @@ CCam::Process_Rocket(const CVector &CameraTarget, float, float, float)
 	Source -= Front*0.4f;
 
 	GetVectorsReadyForRW();
-	float Rotation = CGeneral::GetATanOfXY(Front.x, Front.y) - HALFPI;
+	Real Rotation = CGeneral::GetATanOfXY(Front.x, Front.y) - HALFPI;
 	((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Rotation;
 	((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Rotation;
 }
 
 // Identical to Rocket
 void
-CCam::Process_M16_1stPerson(const CVector &CameraTarget, float, float, float)
+CCam::Process_M16_1stPerson(const CVector &CameraTarget, Real, Real, Real)
 {
 	if(!CamTargetEntity->IsPed())
 		return;
@@ -2584,9 +2584,9 @@ CCam::Process_M16_1stPerson(const CVector &CameraTarget, float, float, float)
 
 	// Look around
 	bool UseMouse = false;
-	float MouseX = CPad::GetPad(0)->GetMouseX();
-	float MouseY = CPad::GetPad(0)->GetMouseY();
-	float LookLeftRight, LookUpDown;
+	Real MouseX = CPad::GetPad(0)->GetMouseX();
+	Real MouseY = CPad::GetPad(0)->GetMouseY();
+	Real LookLeftRight, LookUpDown;
 	if(MouseX != 0.0f || MouseY != 0.0f){
 		UseMouse = true;
 		LookLeftRight = -3.0f*MouseX;
@@ -2599,8 +2599,8 @@ CCam::Process_M16_1stPerson(const CVector &CameraTarget, float, float, float)
 		Beta += TheCamera.m_fMouseAccelHorzntl * LookLeftRight * FOV/80.0f;
 		Alpha += TheCamera.m_fMouseAccelVertical * LookUpDown * FOV/80.0f;
 	}else{
-		float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-		float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
+		Real xdir = LookLeftRight < 0.0f ? Real(-1.0f) : Real(1.0f);
+		Real ydir = LookUpDown < 0.0f ? Real(-1.0f) : Real(1.0f);
 		Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
 		Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
 	}
@@ -2657,15 +2657,15 @@ CCam::Process_M16_1stPerson(const CVector &CameraTarget, float, float, float)
 	Source -= Front*0.4f;
 
 	GetVectorsReadyForRW();
-	float Rotation = CGeneral::GetATanOfXY(Front.x, Front.y) - HALFPI;
+	Real Rotation = CGeneral::GetATanOfXY(Front.x, Front.y) - HALFPI;
 	((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Rotation;
 	((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Rotation;
 }
 
 void
-CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_1stPerson(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
-	static float DontLookThroughWorldFixer = 0.0f;
+	static Real DontLookThroughWorldFixer = 0.0f;
 	CVector TargetCoors;
 
 	FOV = DefaultFOV;
@@ -2708,11 +2708,11 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 		Source.x -= 0.19f*Cos(m_fInitialPlayerOrientation);
 		Source.y -= 0.19f*Sin(m_fInitialPlayerOrientation);
 
-		float LookLeftRight, LookUpDown;
+		Real LookLeftRight, LookUpDown;
 		LookLeftRight = -CPad::GetPad(0)->LookAroundLeftRight();
 		LookUpDown = CPad::GetPad(0)->LookAroundUpDown();
-		float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-		float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
+		Real xdir = LookLeftRight < 0.0f ? Real(-1.0f) : Real(1.0f);
+		Real ydir = LookUpDown < 0.0f ? Real(-1.0f) : Real(1.0f);
 		Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
 		Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
 		while(Beta >= PI) Beta -= 2*PI;
@@ -2757,7 +2757,7 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 		Source -= Front*0.4f;
 
 		GetVectorsReadyForRW();
-		float Rotation = CGeneral::GetATanOfXY(Front.x, Front.y) - HALFPI;
+		Real Rotation = CGeneral::GetATanOfXY(Front.x, Front.y) - HALFPI;
 		((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Rotation;
 		((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Rotation;
 	}else{
@@ -2805,7 +2805,7 @@ CCam::Process_1stPerson(const CVector &CameraTarget, float TargetOrientation, fl
 static CVector vecHeadCamOffset(0.06f, 0.05f, 0.0f);
 
 void
-CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, float)
+CCam::Process_1rstPersonPedOnPC(const CVector&, Real TargetOrientation, Real, Real)
 {
 	// static int DontLookThroughWorldFixer = 0;	// unused
 	static CVector InitialHeadPos;
@@ -2860,7 +2860,7 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 				(1.0f-TheCamera.m_fGaitSwayBuffer) * HeadPos.z;
 			HeadPos = (CamTargetEntity->GetMatrix() * m_vecBufferedPlayerBodyOffset);
 		}else{
-			float HeadDelta = (HeadPos - InitialHeadPos).Magnitude2D();
+			Real HeadDelta = (HeadPos - InitialHeadPos).Magnitude2D();
 			CVector Fwd = CamTargetEntity->GetForward();
 			Fwd.z = 0.0f;
 			Fwd.Normalise();
@@ -2875,9 +2875,9 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 
 		// Look around
 		bool UseMouse = false;
-		float MouseX = CPad::GetPad(0)->GetMouseX();
-		float MouseY = CPad::GetPad(0)->GetMouseY();
-		float LookLeftRight, LookUpDown;
+		Real MouseX = CPad::GetPad(0)->GetMouseX();
+		Real MouseY = CPad::GetPad(0)->GetMouseY();
+		Real LookLeftRight, LookUpDown;
 		if(MouseX != 0.0f || MouseY != 0.0f){
 			UseMouse = true;
 			LookLeftRight = -3.0f*MouseX;
@@ -2890,8 +2890,8 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 			Beta += TheCamera.m_fMouseAccelHorzntl * LookLeftRight * FOV/80.0f;
 			Alpha += TheCamera.m_fMouseAccelVertical * LookUpDown * FOV/80.0f;
 		}else{
-			float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-			float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
+			Real xdir = LookLeftRight < 0.0f ? Real(-1.0f) : Real(1.0f);
+			Real ydir = LookUpDown < 0.0f ? Real(-1.0f) : Real(1.0f);
 			Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
 			Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
 		}
@@ -2911,7 +2911,7 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 
 		GetVectorsReadyForRW();
 
-		float Heading = Front.Heading();
+		Real Heading = Front.Heading();
 		((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Heading;
 		((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Heading;
 		TheCamera.pTargetEntity->SetHeading(Heading);
@@ -2940,7 +2940,7 @@ CCam::Process_1rstPersonPedOnPC(const CVector&, float TargetOrientation, float, 
 }
 
 void
-CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_Sniper(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
 	if(!CamTargetEntity->IsPed())
 		return;
@@ -2950,7 +2950,7 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 	CVector TargetCoors;
 	TargetCoors = CameraTarget;
 
-	static float TargetFOV = 0.0f;
+	static Real TargetFOV = 0.0f;
 
 	if(ResetStatics){
 		Beta = ((CPed*)CamTargetEntity)->m_fRotationCur + HALFPI;
@@ -2973,9 +2973,9 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 
 	// Look around
 	bool UseMouse = false;
-	float MouseX = CPad::GetPad(0)->GetMouseX();
-	float MouseY = CPad::GetPad(0)->GetMouseY();
-	float LookLeftRight, LookUpDown;
+	Real MouseX = CPad::GetPad(0)->GetMouseX();
+	Real MouseY = CPad::GetPad(0)->GetMouseY();
+	Real LookLeftRight, LookUpDown;
 	if(MouseX != 0.0f || MouseY != 0.0f){
 		UseMouse = true;
 		LookLeftRight = -3.0f*MouseX;
@@ -2988,8 +2988,8 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 		Beta += TheCamera.m_fMouseAccelHorzntl * LookLeftRight * FOV/80.0f;
 		Alpha += TheCamera.m_fMouseAccelVertical * LookUpDown * FOV/80.0f;
 	}else{
-		float xdir = LookLeftRight < 0.0f ? -1.0f : 1.0f;
-		float ydir = LookUpDown < 0.0f ? -1.0f : 1.0f;
+		Real xdir = LookLeftRight < 0.0f ? Real(-1.0f) : Real(1.0f);
+		Real ydir = LookUpDown < 0.0f ? Real(-1.0f) : Real(1.0f);
 		Beta += SQR(LookLeftRight/100.0f)*xdir*0.8f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
 		Alpha += SQR(LookUpDown/150.0f)*ydir*1.0f/14.0f * FOV/80.0f * CTimer::GetTimeStep();
 	}
@@ -3075,13 +3075,13 @@ CCam::Process_Sniper(const CVector &CameraTarget, float TargetOrientation, float
 	Source -= Front*0.4f;
 
 	GetVectorsReadyForRW();
-	float Rotation = CGeneral::GetATanOfXY(Front.x, Front.y) - HALFPI;
+	Real Rotation = CGeneral::GetATanOfXY(Front.x, Front.y) - HALFPI;
 	((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Rotation;
 	((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Rotation;
 }
 
 void
-CCam::Process_Syphon(const CVector &CameraTarget, float, float, float)
+CCam::Process_Syphon(const CVector &CameraTarget, Real, Real, Real)
 {
 	FOV = DefaultFOV;
 
@@ -3090,16 +3090,16 @@ CCam::Process_Syphon(const CVector &CameraTarget, float, float, float)
 
 	static bool CameraObscured = false;
 	// unused FailedClippingTestPrevously
-	static float BetaOffset = DEGTORAD(18.0f);
+	static Real BetaOffset = DEGTORAD(18.0f);
 	// unused AngleToGoTo
 	// unused AngleToGoToSpeed
 	// unused DistBetweenPedAndPlayerPreviouslyOn
-	static float HeightDown = -0.5f;
-	static float PreviousDistForInter;
+	static Real HeightDown = -0.5f;
+	static Real PreviousDistForInter;
 	CVector TargetCoors;
 	CVector2D vDist;
-	float fDist, fAimingDist;
-	float TargetAlpha;
+	Real fDist, fAimingDist;
+	Real TargetAlpha;
 	CColPoint colPoint;
 	CEntity *entity;
 
@@ -3121,11 +3121,11 @@ CCam::Process_Syphon(const CVector &CameraTarget, float, float, float)
 	while(Beta >= PI) Beta -= 2*PI;
 	while(Beta < -PI) Beta += 2*PI;
 
-	float NewBeta = CGeneral::GetATanOfXY(TheCamera.m_cvecAimingTargetCoors.x - TargetCoors.x, TheCamera.m_cvecAimingTargetCoors.y - TargetCoors.y) + PI;
+	Real NewBeta = CGeneral::GetATanOfXY(TheCamera.m_cvecAimingTargetCoors.x - TargetCoors.x, TheCamera.m_cvecAimingTargetCoors.y - TargetCoors.y) + PI;
 	if(ResetStatics){
 		CameraObscured = false;
-		float TestBeta1 = NewBeta - BetaOffset - Beta;
-		float TestBeta2 = NewBeta + BetaOffset - Beta;
+		Real TestBeta1 = NewBeta - BetaOffset - Beta;
+		Real TestBeta2 = NewBeta + BetaOffset - Beta;
 		MakeAngleLessThan180(TestBeta1);
 		MakeAngleLessThan180(TestBeta2);
 		if(Abs(TestBeta1) < Abs(TestBeta2))
@@ -3170,7 +3170,7 @@ CCam::Process_Syphon(const CVector &CameraTarget, float, float, float)
 }
 
 void
-CCam::Process_Syphon_Crim_In_Front(const CVector &CameraTarget, float, float, float)
+CCam::Process_Syphon_Crim_In_Front(const CVector &CameraTarget, Real, Real, Real)
 {
 	FOV = DefaultFOV;
 
@@ -3179,9 +3179,9 @@ CCam::Process_Syphon_Crim_In_Front(const CVector &CameraTarget, float, float, fl
 
 	CVector TargetCoors = CameraTarget;
 	CVector vDist;
-	float fDist, TargetDist;
-	float zOffset;
-	float AimingAngle;
+	Real fDist, TargetDist;
+	Real zOffset;
+	Real AimingAngle;
 	CColPoint colPoint;
 	CEntity *entity;
 
@@ -3231,7 +3231,7 @@ CCam::Process_Syphon_Crim_In_Front(const CVector &CameraTarget, float, float, fl
 }
 
 void
-CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_BehindBoat(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
 	if(!CamTargetEntity->IsVehicle()){
 		ResetStatics = false;
@@ -3239,14 +3239,14 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 	}
 
 	CVector TargetCoors = CameraTarget;
-	float DeltaBeta = 0.0f;
+	Real DeltaBeta = 0.0f;
 	static CColPoint colPoint;
 	CEntity *entity;
-	static float TargetWhenChecksWereOn = 0.0f;
-	static float CenterObscuredWhenChecksWereOn = 0.0f;
-	static float WaterZAddition = 2.75f;
-	float WaterLevel = 0.0f;
-	float s, c;
+	static Real TargetWhenChecksWereOn = 0.0f;
+	static Real CenterObscuredWhenChecksWereOn = 0.0f;
+	static Real WaterZAddition = 2.75f;
+	Real WaterLevel = 0.0f;
+	Real s, c;
 
 	Beta = CGeneral::GetATanOfXY(TargetCoors.x - Source.x, TargetCoors.y - Source.y);
 	FOV = DefaultFOV;
@@ -3259,21 +3259,21 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 
 	CWaterLevel::GetWaterLevelNoWaves(TargetCoors.x, TargetCoors.y, TargetCoors.z, &WaterLevel);
 	WaterLevel += WaterZAddition;
-	static float FixerForGoingBelowGround = 0.4f;
+	static Real FixerForGoingBelowGround = 0.4f;
 	if(-FixerForGoingBelowGround < TargetCoors.z-WaterLevel)
 		WaterLevel += TargetCoors.z-WaterLevel - FixerForGoingBelowGround;
 
 	bool Obscured;
 	if(m_bCollisionChecksOn || ResetStatics){
 		CVector TestPoint;
-		// Weird calculations here, also casting bool to float...
+		// Weird calculations here, also casting bool to Real...
 		c = Cos(TargetOrientation);
 		s = Sin(TargetOrientation);
 		TestPoint = TheCamera.CarZoomValueSmooth * CVector(-c, -s, 0.0f) +
 			(TheCamera.CarZoomValueSmooth+7.0f) * CVector(-c, -s, 0.0f) +
 			TargetCoors;
 		TestPoint.z = WaterLevel + TheCamera.CarZoomValueSmooth;
-		float Test1 = CWorld::GetIsLineOfSightClear(TestPoint, TargetCoors, true, false, false, true, false, true, true);
+		Real Test1 = CWorld::GetIsLineOfSightClear(TestPoint, TargetCoors, true, false, false, true, false, true, true);
 
 		c = Cos(TargetOrientation + 0.8f);
 		s = Sin(TargetOrientation + DEGTORAD(40.0f));
@@ -3281,7 +3281,7 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 			(TheCamera.CarZoomValueSmooth+7.0f) * CVector(-c, -s, 0.0f) +
 			TargetCoors;
 		TestPoint.z = WaterLevel + TheCamera.CarZoomValueSmooth;
-		float Test2 = CWorld::GetIsLineOfSightClear(TestPoint, TargetCoors, true, false, false, true, false, true, true);
+		Real Test2 = CWorld::GetIsLineOfSightClear(TestPoint, TargetCoors, true, false, false, true, false, true, true);
 
 		c = Cos(TargetOrientation - 0.8);
 		s = Sin(TargetOrientation - DEGTORAD(40.0f));
@@ -3289,7 +3289,7 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 			(TheCamera.CarZoomValueSmooth+7.0f) * CVector(-c, -s, 0.0f) +
 			TargetCoors;
 		TestPoint.z = WaterLevel + TheCamera.CarZoomValueSmooth;
-		float Test3 = CWorld::GetIsLineOfSightClear(TestPoint, TargetCoors, true, false, false, true, false, true, true);
+		Real Test3 = CWorld::GetIsLineOfSightClear(TestPoint, TargetCoors, true, false, false, true, false, true, true);
 
 		if(Test2 == 0.0f){
 			DeltaBeta = TargetOrientation - Beta - DEGTORAD(40.0f);
@@ -3342,7 +3342,7 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 	}
 
 	if(TheCamera.CarZoomValueSmooth < 0.05f){
-		static float AmountUp = 2.2f;
+		static Real AmountUp = 2.2f;
 		TargetCoors.z += AmountUp * (0.0f - TheCamera.CarZoomValueSmooth);
 	}
 	TargetCoors.z += TheCamera.CarZoomValueSmooth + 0.5f;
@@ -3353,19 +3353,19 @@ CCam::Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, f
 }
 
 void
-CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_Fight_Cam(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
 	if(!CamTargetEntity->IsPed())
 		return;
 
 	FOV = DefaultFOV;
-	float BetaLeft, BetaRight, DeltaBetaLeft, DeltaBetaRight;
-	float BetaFix;
-	float Dist;
-	float BetaMaxSpeed = 0.015f;
-	float BetaAcceleration = 0.007f;
+	Real BetaLeft, BetaRight, DeltaBetaLeft, DeltaBetaRight;
+	Real BetaFix;
+	Real Dist;
+	Real BetaMaxSpeed = 0.015f;
+	Real BetaAcceleration = 0.007f;
 	static bool PreviouslyFailedBuildingChecks = false;
-	float TargetCamHeight;
+	Real TargetCamHeight;
 	CVector TargetCoors;
 
 	m_fMinDistAwayFromCamWhenInterPolating = 4.0f;
@@ -3446,23 +3446,24 @@ CCam::Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, fl
 // Spline format is this, but game doesn't seem to use any kind of struct:
 struct Spline
 {
-	float numFrames;
+	Real numFrames;
 	struct {
-		float time;
-		float f[3];	// CVector for Vector spline
+		Real time;
+		Real f[3];	// CVector for Vector spline
 	} frames[1];	// numFrames
 };
 */
 
 // These two functions are pretty ugly
 
-#define MS(t) (uint32)((t)*1000.0f)
+// seconds -> ms in 64 bits: t*1000 overflows a Real past 32.7 s
+#define MS(t) (uint32)RealMulToInt((t), 1000)
 
 void
-FindSplinePathPositionFloat(float *out, float *spline, uint32 time, uint32 &marker)
+FindSplinePathPositionFloat(Real *out, Real *spline, uint32 time, uint32 &marker)
 {
 	// marker is at time
-	uint32 numFrames = spline[0];
+	uint32 numFrames = (uint32)spline[0];
 	uint32 timeDelta = MS(spline[marker] - spline[marker-4]);
 	uint32 endTime = MS(spline[4*(numFrames-1) + 1]);
 	if(time < endTime){
@@ -3478,12 +3479,18 @@ FindSplinePathPositionFloat(float *out, float *spline, uint32 time, uint32 &mark
 				canAdvance = false;
 				marker = 4*(numFrames-1) + 1;
 			}
-			timeDelta = (spline[marker] - spline[marker-4]) * 1000.0f;
+			timeDelta = MS(spline[marker] - spline[marker-4]);
 		}
 	}
-	float a = ((float)time - (float)MS(spline[marker-4])) / (float)MS(spline[marker] - spline[marker-4]);
+#ifdef GTA_NGAGE
+	// ms stay integers: (Real)time wraps past 32.7 s
+	int32 sinceKey = (int32)(time - MS(spline[marker-4]));
+	Real a = sinceKey <= 0 ? Real(0) : RealFromRatio(sinceKey, MS(spline[marker] - spline[marker-4]));
+#else
+	Real a = ((Real)time - (Real)MS(spline[marker-4])) / (Real)MS(spline[marker] - spline[marker-4]);
+#endif
 	a = Clamp(a, 0.0f, 1.0f);
-	float b = 1.0f - a;
+	Real b = 1.0f - a;
 	*out =	b*b*b * spline[marker-3] +
 		3.0f*a*b*b * spline[marker-1] +
 		3.0f*a*a*b * spline[marker+2] +
@@ -3491,10 +3498,10 @@ FindSplinePathPositionFloat(float *out, float *spline, uint32 time, uint32 &mark
 }
 
 void
-FindSplinePathPositionVector(CVector *out, float *spline, uint32 time, uint32 &marker)
+FindSplinePathPositionVector(CVector *out, Real *spline, uint32 time, uint32 &marker)
 {
 	// marker is at time
-	uint32 numFrames = spline[0];
+	uint32 numFrames = (uint32)spline[0];
 	uint32 timeDelta = MS(spline[marker] - spline[marker-10]);
 	uint32 endTime = MS(spline[10*(numFrames-1) + 1]);
 	if(time < endTime){
@@ -3510,7 +3517,7 @@ FindSplinePathPositionVector(CVector *out, float *spline, uint32 time, uint32 &m
 				canAdvance = false;
 				marker = 10*(numFrames-1) + 1;
 			}
-			timeDelta = (spline[marker] - spline[marker-10]) * 1000.0f;
+			timeDelta = MS(spline[marker] - spline[marker-10]);
 		}
 	}
 
@@ -3519,9 +3526,15 @@ FindSplinePathPositionVector(CVector *out, float *spline, uint32 time, uint32 &m
 		printf("Path zero %i \n", numFrames);
 	}
 
-	float a = ((float)time - (float)MS(spline[marker-10])) / (float)MS(spline[marker] - spline[marker-10]);
+#ifdef GTA_NGAGE
+	// ms stay integers: (Real)time wraps past 32.7 s
+	int32 sinceKey = (int32)(time - MS(spline[marker-10]));
+	Real a = sinceKey <= 0 ? Real(0) : RealFromRatio(sinceKey, MS(spline[marker] - spline[marker-10]));
+#else
+	Real a = ((Real)time - (Real)MS(spline[marker-10])) / (Real)MS(spline[marker] - spline[marker-10]);
+#endif
 	a = Clamp(a, 0.0f, 1.0f);
-	float b = 1.0f - a;
+	Real b = 1.0f - a;
 	out->x =
 		b*b*b * spline[marker-9] +
 		3.0f*a*b*b * spline[marker-3] +
@@ -3541,11 +3554,11 @@ FindSplinePathPositionVector(CVector *out, float *spline, uint32 time, uint32 &m
 }
 
 void
-CCam::Process_FlyBy(const CVector&, float, float, float)
+CCam::Process_FlyBy(const CVector&, Real, Real, Real)
 {
-	float UpAngle = 0.0f;
-	static float FirstFOVValue = 0.0f;
-	static float PsuedoFOV;
+	Real UpAngle = 0.0f;
+	static Real FirstFOVValue = 0.0f;
+	static Real PsuedoFOV;
 	static uint32 ArrayMarkerFOV;
 	static uint32 ArrayMarkerUp;
 	static uint32 ArrayMarkerSource;
@@ -3558,7 +3571,7 @@ CCam::Process_FlyBy(const CVector&, float, float, float)
 	if(TheCamera.m_bStartingSpline)
 		m_fTimeElapsedFloat += CTimer::GetTimeStepNonClippedInMilliseconds();
 	else{
-		m_fTimeElapsedFloat = 0.0f;
+		m_fTimeElapsedFloat = RealAccumFromInt(0);
 		m_uiFinishTime = MS(TheCamera.m_arrPathArray[2].m_arr_PathData[10*((int)TheCamera.m_arrPathArray[2].m_arr_PathData[0]-1) + 1]);
 		TheCamera.m_bStartingSpline = true;
 		FirstFOVValue = TheCamera.m_arrPathArray[0].m_arr_PathData[2];
@@ -3569,28 +3582,27 @@ CCam::Process_FlyBy(const CVector&, float, float, float)
 		ArrayMarkerFront = 11;
 	}
 
-	float fTime = m_fTimeElapsedFloat;
 	uint32 uiFinishTime = m_uiFinishTime;
-	uint32 uiTime = fTime;
+	uint32 uiTime = RealAccumToInt(m_fTimeElapsedFloat);
 	if(uiTime < uiFinishTime){
-		TheCamera.m_fPositionAlongSpline = (float) uiTime / uiFinishTime;
+		TheCamera.m_fPositionAlongSpline = RealFromRatio(uiTime, uiFinishTime);
 
-		while(uiTime >= (TheCamera.m_arrPathArray[2].m_arr_PathData[ArrayMarkerSource] - TheCamera.m_arrPathArray[2].m_arr_PathData[1])*1000.0f)
+		while(uiTime >= MS(TheCamera.m_arrPathArray[2].m_arr_PathData[ArrayMarkerSource] - TheCamera.m_arrPathArray[2].m_arr_PathData[1]))
 			ArrayMarkerSource += 10;
 		FindSplinePathPositionVector(&Source, TheCamera.m_arrPathArray[2].m_arr_PathData, uiTime, ArrayMarkerSource);
 
-		while(uiTime >= (TheCamera.m_arrPathArray[3].m_arr_PathData[ArrayMarkerFront] - TheCamera.m_arrPathArray[3].m_arr_PathData[1])*1000.0f)
+		while(uiTime >= MS(TheCamera.m_arrPathArray[3].m_arr_PathData[ArrayMarkerFront] - TheCamera.m_arrPathArray[3].m_arr_PathData[1]))
 			ArrayMarkerFront += 10;
 		FindSplinePathPositionVector(&Front, TheCamera.m_arrPathArray[3].m_arr_PathData, uiTime, ArrayMarkerFront);
 
-		while(uiTime >= (TheCamera.m_arrPathArray[1].m_arr_PathData[ArrayMarkerUp] - TheCamera.m_arrPathArray[1].m_arr_PathData[1])*1000.0f)
+		while(uiTime >= MS(TheCamera.m_arrPathArray[1].m_arr_PathData[ArrayMarkerUp] - TheCamera.m_arrPathArray[1].m_arr_PathData[1]))
 			ArrayMarkerUp += 4;
 		FindSplinePathPositionFloat(&UpAngle, TheCamera.m_arrPathArray[1].m_arr_PathData, uiTime, ArrayMarkerUp);
 		UpAngle = DEGTORAD(UpAngle) + HALFPI;
 		Up.x = Cos(UpAngle);
 		Up.z = Sin(UpAngle);
 
-		while(uiTime >= (TheCamera.m_arrPathArray[0].m_arr_PathData[ArrayMarkerFOV] - TheCamera.m_arrPathArray[0].m_arr_PathData[1])*1000.0f)
+		while(uiTime >= MS(TheCamera.m_arrPathArray[0].m_arr_PathData[ArrayMarkerFOV] - TheCamera.m_arrPathArray[0].m_arr_PathData[1]))
 			ArrayMarkerFOV += 4;
 		FindSplinePathPositionFloat(&PsuedoFOV, TheCamera.m_arrPathArray[0].m_arr_PathData, uiTime, ArrayMarkerFOV);
 
@@ -3602,10 +3614,10 @@ CCam::Process_FlyBy(const CVector&, float, float, float)
 		Up.Normalise();
 	}else if(uiTime >= uiFinishTime){
 		// end
-		ArrayMarkerSource = (TheCamera.m_arrPathArray[2].m_arr_PathData[0] - 1)*10 + 1;
-		ArrayMarkerFront = (TheCamera.m_arrPathArray[3].m_arr_PathData[0] - 1)*10 + 1;
-		ArrayMarkerUp = (TheCamera.m_arrPathArray[1].m_arr_PathData[0] - 1)*4 + 1;
-		ArrayMarkerFOV = (TheCamera.m_arrPathArray[0].m_arr_PathData[0] - 1)*4 + 1;
+		ArrayMarkerSource = (uint32)((TheCamera.m_arrPathArray[2].m_arr_PathData[0] - 1)*10 + 1);
+		ArrayMarkerFront = (uint32)((TheCamera.m_arrPathArray[3].m_arr_PathData[0] - 1)*10 + 1);
+		ArrayMarkerUp = (uint32)((TheCamera.m_arrPathArray[1].m_arr_PathData[0] - 1)*4 + 1);
+		ArrayMarkerFOV = (uint32)((TheCamera.m_arrPathArray[0].m_arr_PathData[0] - 1)*4 + 1);
 
 		FindSplinePathPositionVector(&Source, TheCamera.m_arrPathArray[2].m_arr_PathData, uiTime, ArrayMarkerSource);
 		FindSplinePathPositionVector(&Front, TheCamera.m_arrPathArray[3].m_arr_PathData, uiTime, ArrayMarkerFront);
@@ -3632,7 +3644,7 @@ CCam::Process_FlyBy(const CVector&, float, float, float)
 }
 
 void
-CCam::Process_WheelCam(const CVector&, float, float, float)
+CCam::Process_WheelCam(const CVector&, Real, Real, Real)
 {
 	FOV = DefaultFOV;
 
@@ -3653,12 +3665,12 @@ CCam::Process_WheelCam(const CVector&, float, float, float)
 	NewUp = CrossProduct(Right, Front);
 	NewUp.Normalise();
 
-	float Roll = Cos((CTimer::GetTimeInMilliseconds()&0x1FFFF)/(float)0x1FFFF * TWOPI);
+	Real Roll = Cos(RealFromRatio(CTimer::GetTimeInMilliseconds()&0x1FFFF, 0x1FFFF) * TWOPI);
 	Up = Cos(Roll*0.4f)*NewUp + Sin(Roll*0.4f)*Right;
 }
 
 void
-CCam::Process_Fixed(const CVector &CameraTarget, float, float, float)
+CCam::Process_Fixed(const CVector &CameraTarget, Real, Real, Real)
 {
 	Source = m_cvecCamFixedModeSource;
 	Front = CameraTarget - Source;
@@ -3679,7 +3691,7 @@ CCam::Process_Fixed(const CVector &CameraTarget, float, float, float)
 	if(CMenuManager::m_ControlMethod == CONTROL_STANDARD && Using3rdPersonMouseCam()){
 		CPed *player = FindPlayerPed();
 		if(player && player->CanStrafeOrMouseControl()){
-			float Heading = Front.Heading();
+			Real Heading = Front.Heading();
 			((CPed*)TheCamera.pTargetEntity)->m_fRotationCur = Heading;
 			((CPed*)TheCamera.pTargetEntity)->m_fRotationDest = Heading;
 			TheCamera.pTargetEntity->SetHeading(Heading);
@@ -3690,7 +3702,7 @@ CCam::Process_Fixed(const CVector &CameraTarget, float, float, float)
 }
 
 void
-CCam::Process_Player_Fallen_Water(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_Player_Fallen_Water(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
 	CColPoint colPoint;
 	CEntity *entity = nil;
@@ -3713,12 +3725,12 @@ CCam::Process_Player_Fallen_Water(const CVector &CameraTarget, float TargetOrien
 
 // unused
 void
-CCam::Process_Circle(const CVector &CameraTarget, float, float, float)
+CCam::Process_Circle(const CVector &CameraTarget, Real, Real, Real)
 {
 	FOV = DefaultFOV;
 
-	Front.x =  Cos(0.7f) * Cos((CTimer::GetTimeInMilliseconds()&0xFFF)/(float)0xFFF * TWOPI);
-	Front.y =  Cos(0.7f) * Sin((CTimer::GetTimeInMilliseconds()&0xFFF)/(float)0xFFF * TWOPI);
+	Front.x =  Cos(0.7f) * Cos((CTimer::GetTimeInMilliseconds()&0xFFF)/(Real)0xFFF * TWOPI);
+	Front.y =  Cos(0.7f) * Sin((CTimer::GetTimeInMilliseconds()&0xFFF)/(Real)0xFFF * TWOPI);
 	Front.z = -Sin(0.7f);
 	Source = CameraTarget - 4.0f*Front;
 	Source.z += 1.0f;
@@ -3726,7 +3738,7 @@ CCam::Process_Circle(const CVector &CameraTarget, float, float, float)
 }
 
 void
-CCam::Process_SpecialFixedForSyphon(const CVector &CameraTarget, float, float, float)
+CCam::Process_SpecialFixedForSyphon(const CVector &CameraTarget, Real, Real, Real)
 {
 	Source = m_cvecCamFixedModeSource;
 	m_cvecTargetCoorsForFudgeInter = CameraTarget;
@@ -3756,17 +3768,17 @@ CCam::Process_SpecialFixedForSyphon(const CVector &CameraTarget, float, float, f
 
 
 void
-CCam::Process_Debug(const CVector&, float, float, float)
+CCam::Process_Debug(const CVector&, Real, Real, Real)
 {
-	static float Speed = 0.0f;
-	static float PanSpeedX = 0.0f;
-	static float PanSpeedY = 0.0f;
+	static Real Speed = 0.0f;
+	static Real PanSpeedX = 0.0f;
+	static Real PanSpeedY = 0.0f;
 	CVector TargetCoors;
 
 	RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
 	FOV = DefaultFOV;
 	Alpha += DEGTORAD(CPad::GetPad(1)->GetLeftStickY()) / 50.0f;
-	Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
+	Beta  += DEGTORAD(Real(CPad::GetPad(1)->GetLeftStickX())*1.5f) / 19.0f;
 	if(CPad::GetPad(0)->GetLeftMouse()){
 		Alpha += DEGTORAD(CPad::GetPad(0)->GetMouseY()/2.0f);
 		Beta += DEGTORAD(CPad::GetPad(0)->GetMouseX()/2.0f);
@@ -3859,15 +3871,15 @@ CCam::Process_Debug(const CVector&, float, float, float)
 }
 #else
 void
-CCam::Process_Debug(const CVector&, float, float, float)
+CCam::Process_Debug(const CVector&, Real, Real, Real)
 {
-	static float Speed = 0.0f;
+	static Real Speed = 0.0f;
 	CVector TargetCoors;
 
 	RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
 	FOV = DefaultFOV;
 	Alpha += DEGTORAD(CPad::GetPad(1)->GetLeftStickY()) / 50.0f;
-	Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
+	Beta  += DEGTORAD(Real(CPad::GetPad(1)->GetLeftStickX())*1.5f) / 19.0f;
 
 	TargetCoors.x = Source.x + Cos(Alpha) * Sin(Beta) * 7.0f;
 	TargetCoors.y = Source.y + Cos(Alpha) * Cos(Beta) * 7.0f;
@@ -3926,9 +3938,9 @@ CCam::Process_Debug(const CVector&, float, float, float)
 
 #ifdef GTA_SCENE_EDIT
 void
-CCam::Process_Editor(const CVector&, float, float, float)
+CCam::Process_Editor(const CVector&, Real, Real, Real)
 {
-	static float Speed = 0.0f;
+	static Real Speed = 0.0f;
 	CVector TargetCoors;
 
 	if(ResetStatics){
@@ -3940,7 +3952,7 @@ CCam::Process_Editor(const CVector&, float, float, float)
 	RwCameraSetNearClipPlane(Scene.camera, DEFAULT_NEAR);
 	FOV = DefaultFOV;
 	Alpha += DEGTORAD(CPad::GetPad(1)->GetLeftStickY()) / 50.0f;
-	Beta  += DEGTORAD(CPad::GetPad(1)->GetLeftStickX()*1.5f) / 19.0f;
+	Beta  += DEGTORAD(Real(CPad::GetPad(1)->GetLeftStickX())*1.5f) / 19.0f;
 
 	if(CamTargetEntity && CSceneEdit::m_bCameraFollowActor){
 		TargetCoors = CamTargetEntity->GetPosition();
@@ -4006,15 +4018,15 @@ CCam::Process_Editor(const CVector&, float, float, float)
 #endif
 
 void
-CCam::Process_ModelView(const CVector &CameraTarget, float, float, float)
+CCam::Process_ModelView(const CVector &CameraTarget, Real, Real, Real)
 {
 	CVector TargetCoors = CameraTarget;
-	float Angle = Atan2(Front.x, Front.y);
+	Real Angle = Atan2(Front.x, Front.y);
 	FOV = DefaultFOV;
 
-	Angle += CPad::GetPad(0)->GetLeftStickX()/1280.0f;
+	Angle += Real(CPad::GetPad(0)->GetLeftStickX())/1280;
 	if(Distance < 10.0f)
-		Distance += CPad::GetPad(0)->GetLeftStickY()/1000.0f;
+		Distance += Real(CPad::GetPad(0)->GetLeftStickY())/1000;
 	else
 		Distance += CPad::GetPad(0)->GetLeftStickY() * ((Distance - 10.0f)/20.0f + 1.0f) / 1000.0f;
 #ifdef IMPROVED_CAMERA
@@ -4037,7 +4049,7 @@ CCam::Process_ModelView(const CVector &CameraTarget, float, float, float)
 void
 CCam::ProcessPedsDeadBaby(void)
 {
-	float Distance = 0.0f;
+	Real Distance = 0.0f;
 	static bool SafeToRotate = false;
 	CVector TargetDist, TestPoint;
 
@@ -4101,7 +4113,7 @@ CCam::ProcessArrestCamOne(void)
 #endif
 
 	bool found;
-	float Ground;
+	Real Ground;
 	CVector PlayerCoors = TheCamera.pTargetEntity->GetPosition();
 	CVector CopCoors = ((CPlayerPed*)TheCamera.pTargetEntity)->m_pArrestingCop->GetPosition();
 	Beta = CGeneral::GetATanOfXY(PlayerCoors.x - CopCoors.x, PlayerCoors.y - CopCoors.y);
@@ -4149,8 +4161,8 @@ CCam::ProcessArrestCamTwo(void)
 	ResetStatics = false;
 
 	CVector TargetCoors, ToCamera;
-	float BetaOffset;
-	float SourceX, SourceY;
+	Real BetaOffset;
+	Real SourceX, SourceY;
 	if(&TheCamera.Cams[TheCamera.ActiveCam] == this){
 		SourceX = TheCamera.Cams[(TheCamera.ActiveCam + 1) % 2].Source.x;
 		SourceY = TheCamera.Cams[(TheCamera.ActiveCam + 1) % 2].Source.y;
@@ -4191,12 +4203,12 @@ CCam::ProcessArrestCamTwo(void)
  */
 
 void
-CCam::Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
-	static float AngleToBinned = 0.0f;
-	static float StartingAngleLastChange = 0.0f;
-	static float FixedTargetOrientation = 0.0f;
-	static float DeadZoneReachedOnePrevious;
+	static Real AngleToBinned = 0.0f;
+	static Real StartingAngleLastChange = 0.0f;
+	static Real FixedTargetOrientation = 0.0f;
+	static Real DeadZoneReachedOnePrevious;
 
 	FOV = DefaultFOV;	// missing in game
 
@@ -4210,9 +4222,9 @@ CCam::Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, float
 
 	CVector TargetCoors = CameraTarget;
 
-	float StickX = CPad::GetPad(0)->GetRightStickX();
-	float StickY = CPad::GetPad(0)->GetRightStickY();
-	float StickAngle;
+	Real StickX = CPad::GetPad(0)->GetRightStickX();
+	Real StickY = CPad::GetPad(0)->GetRightStickY();
+	Real StickAngle;
 	if(StickX != 0.0 || StickY != 0.0f)	// BUG: game checks StickX twice
 		StickAngle = CGeneral::GetATanOfXY(StickX, StickY);	// result unused?
 	else
@@ -4220,7 +4232,7 @@ CCam::Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, float
 
 	CVector Dist = Source - TargetCoors;
 	Source.z = TargetCoors.z + 0.75f;
-	float Length = Dist.Magnitude2D();
+	Real Length = Dist.Magnitude2D();
 	if(Length > 2.5f){
 		Source.x = TargetCoors.x + Dist.x/Length * 2.5f;
 		Source.y = TargetCoors.y + Dist.y/Length * 2.5f;
@@ -4249,7 +4261,7 @@ CCam::Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, float
 		Source.x = TargetCoors.x + Length*Cos(Beta);
 		Source.y = TargetCoors.y + Length*Sin(Beta);
 
-		float DeltaBeta = FixedTargetOrientation+PI - Beta;
+		Real DeltaBeta = FixedTargetOrientation+PI - Beta;
 		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
 		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
 		if(Abs(DeltaBeta) < 0.06f)
@@ -4268,12 +4280,12 @@ CCam::Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, float
 }
 
 void
-CCam::Process_ReactionCam(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_ReactionCam(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
-	static float AngleToBinned = 0.0f;
-	static float StartingAngleLastChange = 0.0f;
-	static float FixedTargetOrientation;
-	static float DeadZoneReachedOnePrevious;
+	static Real AngleToBinned = 0.0f;
+	static Real StartingAngleLastChange = 0.0f;
+	static Real FixedTargetOrientation;
+	static Real DeadZoneReachedOnePrevious;
 	static uint32 TimeOfLastChange;
 	uint32 Time;
 	bool DontBind = false;	// BUG: left uninitialized
@@ -4292,7 +4304,7 @@ CCam::Process_ReactionCam(const CVector &CameraTarget, float TargetOrientation, 
 
 	CVector Dist = Source - TargetCoors;
 	Source.z = TargetCoors.z + 0.75f;
-	float Length = Dist.Magnitude2D();
+	Real Length = Dist.Magnitude2D();
 	if(Length > 2.5f){
 		Source.x = TargetCoors.x + Dist.x/Length * 2.5f;
 		Source.y = TargetCoors.y + Dist.y/Length * 2.5f;
@@ -4303,9 +4315,9 @@ CCam::Process_ReactionCam(const CVector &CameraTarget, float TargetOrientation, 
 
 	Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
 
-	float StickX = CPad::GetPad(0)->GetLeftStickX();
-	float StickY = CPad::GetPad(0)->GetLeftStickY();
-	float StickAngle;
+	Real StickX = CPad::GetPad(0)->GetLeftStickX();
+	Real StickY = CPad::GetPad(0)->GetLeftStickY();
+	Real StickAngle;
 	if(StickX != 0.0 || StickY != 0.0f){
 		StickAngle = CGeneral::GetATanOfXY(StickX, StickY);
 		while(StickAngle >= PI) StickAngle -= 2*PI;
@@ -4341,7 +4353,7 @@ CCam::Process_ReactionCam(const CVector &CameraTarget, float TargetOrientation, 
 		Source.x = TargetCoors.x + Length*Cos(Beta);
 		Source.y = TargetCoors.y + Length*Sin(Beta);
 
-		float DeltaBeta = FixedTargetOrientation+PI - Beta;
+		Real DeltaBeta = FixedTargetOrientation+PI - Beta;
 		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
 		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
 		if(Abs(DeltaBeta) < 0.06f)
@@ -4360,12 +4372,12 @@ CCam::Process_ReactionCam(const CVector &CameraTarget, float TargetOrientation, 
 }
 
 void
-CCam::Process_FollowPed_WithBinding(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_FollowPed_WithBinding(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
-	static float AngleToBinned = 0.0f;
-	static float StartingAngleLastChange = 0.0f;
-	static float FixedTargetOrientation;
-	static float DeadZoneReachedOnePrevious;
+	static Real AngleToBinned = 0.0f;
+	static Real StartingAngleLastChange = 0.0f;
+	static Real FixedTargetOrientation;
+	static Real DeadZoneReachedOnePrevious;
 	static uint32 TimeOfLastChange;
 	uint32 Time;
 	bool DontBind = false;
@@ -4383,7 +4395,7 @@ CCam::Process_FollowPed_WithBinding(const CVector &CameraTarget, float TargetOri
 
 	CVector Dist = Source - TargetCoors;
 	Source.z = TargetCoors.z + 0.75f;
-	float Length = Dist.Magnitude2D();
+	Real Length = Dist.Magnitude2D();
 	if(Length > 2.5f){
 		Source.x = TargetCoors.x + Dist.x/Length * 2.5f;
 		Source.y = TargetCoors.y + Dist.y/Length * 2.5f;
@@ -4394,9 +4406,9 @@ CCam::Process_FollowPed_WithBinding(const CVector &CameraTarget, float TargetOri
 
 	Beta = CGeneral::GetATanOfXY(Dist.x, Dist.y);
 
-	float StickX = CPad::GetPad(0)->GetLeftStickX();
-	float StickY = CPad::GetPad(0)->GetLeftStickY();
-	float StickAngle;
+	Real StickX = CPad::GetPad(0)->GetLeftStickX();
+	Real StickY = CPad::GetPad(0)->GetLeftStickY();
+	Real StickAngle;
 	if(StickX != 0.0 || StickY != 0.0f){
 		StickAngle = CGeneral::GetATanOfXY(StickX, StickY);
 		while(StickAngle >= PI) StickAngle -= 2*PI;
@@ -4438,7 +4450,7 @@ CCam::Process_FollowPed_WithBinding(const CVector &CameraTarget, float TargetOri
 		Source.x = TargetCoors.x + Length*Cos(Beta);
 		Source.y = TargetCoors.y + Length*Sin(Beta);
 
-		float DeltaBeta = FixedTargetOrientation+PI - Beta;
+		Real DeltaBeta = FixedTargetOrientation+PI - Beta;
 		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
 		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
 		if(Abs(DeltaBeta) < 0.06f)
@@ -4457,14 +4469,14 @@ CCam::Process_FollowPed_WithBinding(const CVector &CameraTarget, float TargetOri
 }
 
 void
-CCam::Process_Bill(const CVector &CameraTarget, float TargetOrientation, float SpeedVar, float TargetSpeedVar)
+CCam::Process_Bill(const CVector &CameraTarget, Real TargetOrientation, Real SpeedVar, Real TargetSpeedVar)
 {
 #ifdef FIX_BUGS
-	fBillsBetaOffset += CPad::GetPad(0)->GetRightStickX()/1000.0f;
+	fBillsBetaOffset += Real(CPad::GetPad(0)->GetRightStickX())/1000;
 #else
 	// just wtf is this? this code must be ancient
 	if(CPad::GetPad(0)->GetStart())
-		fBillsBetaOffset += CPad::GetPad(0)->GetLeftStickX()/1000.0f;
+		fBillsBetaOffset += Real(CPad::GetPad(0)->GetLeftStickX())/1000;
 #endif
 	while(fBillsBetaOffset > TWOPI) fBillsBetaOffset -= TWOPI;
 	while(fBillsBetaOffset < 0.0f) fBillsBetaOffset += TWOPI;
@@ -4475,7 +4487,7 @@ CCam::Process_Bill(const CVector &CameraTarget, float TargetOrientation, float S
 }
 
 void
-CCam::Process_Im_The_Passenger_Woo_Woo(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_Im_The_Passenger_Woo_Woo(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
 	FOV = 50.0f;
 
@@ -4484,7 +4496,7 @@ CCam::Process_Im_The_Passenger_Woo_Woo(const CVector &CameraTarget, float Target
 	Front = CamTargetEntity->GetForward();
 	Front.Normalise();
 	Source += 1.35f*Front;
-	float heading = CGeneral::GetATanOfXY(Front.x, Front.y) + DEGTORAD(45.0f);
+	Real heading = CGeneral::GetATanOfXY(Front.x, Front.y) + DEGTORAD(45.0f);
 	Front.x = Cos(heading);
 	Front.y = Sin(heading);
 	Up = CamTargetEntity->GetUp();
@@ -4493,7 +4505,7 @@ CCam::Process_Im_The_Passenger_Woo_Woo(const CVector &CameraTarget, float Target
 }
 
 void
-CCam::Process_Blood_On_The_Tracks(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_Blood_On_The_Tracks(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
 	FOV = 50.0f;
 
@@ -4518,14 +4530,14 @@ CCam::Process_Blood_On_The_Tracks(const CVector &CameraTarget, float TargetOrien
 }
 
 void
-CCam::Process_Cam_Running_Side_Train(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_Cam_Running_Side_Train(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
 	FOV = 60.0f;
 
 	Source = CamTargetEntity->GetPosition();
 	Source.z += 4.0f;
 	CVector fwd = CamTargetEntity->GetForward();
-	float heading = CGeneral::GetATanOfXY(fwd.x, fwd.y) - DEGTORAD(15.0f);
+	Real heading = CGeneral::GetATanOfXY(fwd.x, fwd.y) - DEGTORAD(15.0f);
 	Source.x -= Cos(heading)*10.0f;
 	Source.y -= Sin(heading)*10.0f;
 	heading -= DEGTORAD(5.0f);
@@ -4540,9 +4552,9 @@ CCam::Process_Cam_Running_Side_Train(const CVector &CameraTarget, float TargetOr
 }
 
 void
-CCam::Process_Cam_On_Train_Roof(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_Cam_On_Train_Roof(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
-	static float RoofMultiplier = 1.5f;
+	static Real RoofMultiplier = 1.5f;
 
 	Source = CamTargetEntity->GetPosition();
 	Source.z += 4.8f;
@@ -4558,13 +4570,13 @@ CCam::Process_Cam_On_Train_Roof(const CVector &CameraTarget, float TargetOrienta
 
 #ifdef FREE_CAM
 void
-CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float)
+CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, Real TargetOrientation, Real, Real)
 {
 	FOV = DefaultFOV;
 
-	const float MinDist = 2.0f;
-	const float MaxDist = 2.0f + TheCamera.m_fPedZoomValueSmooth;
-	const float BaseOffset = 0.75f;	// base height of camera above target
+	const Real MinDist = 2.0f;
+	const Real MaxDist = 2.0f + TheCamera.m_fPedZoomValueSmooth;
+	const Real BaseOffset = 0.75f;	// base height of camera above target
 
 	CVector TargetCoors = CameraTarget;
 
@@ -4598,7 +4610,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	}
 
 	// Drag the camera along at the look-down offset
-	float CamDist = Dist.Magnitude();
+	Real CamDist = Dist.Magnitude();
 	if(CamDist == 0.0f)
 		Dist = CVector(1.0f, 1.0f, 0.0f);
 	else if(CamDist < MinDist)
@@ -4609,7 +4621,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 
 	// Beta = 0 is looking east, HALFPI is north, &c.
 	// Alpha positive is looking up
-	float GroundDist = Dist.Magnitude2D();
+	Real GroundDist = Dist.Magnitude2D();
 	Beta = CGeneral::GetATanOfXY(-Dist.x, -Dist.y);
 	Alpha = CGeneral::GetATanOfXY(GroundDist, -Dist.z);
 	while(Beta >= PI) Beta -= 2.0f*PI;
@@ -4619,9 +4631,9 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 
 	// Look around
 	bool UseMouse = false;
-	float MouseX = CPad::GetPad(0)->GetMouseX();
-	float MouseY = CPad::GetPad(0)->GetMouseY();
-	float LookLeftRight, LookUpDown;
+	Real MouseX = CPad::GetPad(0)->GetMouseX();
+	Real MouseY = CPad::GetPad(0)->GetMouseY();
+	Real LookLeftRight, LookUpDown;
 /*
 	if((MouseX != 0.0f || MouseY != 0.0f) && !CPad::GetPad(0)->ArePlayerControlsDisabled()){
 		UseMouse = true;
@@ -4633,7 +4645,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 		LookLeftRight = -CPad::GetPad(0)->LookAroundLeftRight();
 		LookUpDown = CPad::GetPad(0)->LookAroundUpDown();
 	}
-	float AlphaOffset, BetaOffset;
+	Real AlphaOffset, BetaOffset;
 	if(UseMouse){
 		BetaOffset = LookLeftRight * TheCamera.m_fMouseAccelHorzntl * FOV/80.0f;
 		AlphaOffset = LookUpDown * TheCamera.m_fMouseAccelVertical * FOV/80.0f;
@@ -4654,13 +4666,13 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	else if(Alpha < -DEGTORAD(89.5f)) Alpha = -DEGTORAD(89.5f);
 
 
-	float BetaDiff = TargetOrientation+PI - Beta;
+	Real BetaDiff = TargetOrientation+PI - Beta;
 	while(BetaDiff >= PI) BetaDiff -= 2.0f*PI;
 	while(BetaDiff < -PI) BetaDiff += 2.0f*PI;
-	float TargetAlpha = Alpha;
+	Real TargetAlpha = Alpha;
 	// 12deg to account for our little height offset. we're not working on the true alpha here
-	const float AlphaLimitUp = DEGTORAD(15.0f) + DEGTORAD(12.0f);
-	const float AlphaLimitDown = -DEGTORAD(15.0f) + DEGTORAD(12.0f);
+	const Real AlphaLimitUp = DEGTORAD(15.0f) + DEGTORAD(12.0f);
+	const Real AlphaLimitDown = -DEGTORAD(15.0f) + DEGTORAD(12.0f);
 	if(Abs(BetaDiff) < DEGTORAD(25.0f) && ((CPed*)CamTargetEntity)->GetMoveSpeed().Magnitude2D() > 0.01f){
 		// Limit alpha when player is walking towards camera
 		if(TargetAlpha > AlphaLimitUp) TargetAlpha = AlphaLimitUp;
@@ -4676,7 +4688,7 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 
 	if(Rotating){
 		WellBufferMe(m_fTargetBeta, &Beta, &BetaSpeed, 0.1f, 0.06f, true);
-		float DeltaBeta = m_fTargetBeta - Beta;
+		Real DeltaBeta = m_fTargetBeta - Beta;
 		while(DeltaBeta >= PI) DeltaBeta -= 2*PI;
 		while(DeltaBeta < -PI) DeltaBeta += 2*PI;
 		if(Abs(DeltaBeta) < 0.06f)
@@ -4709,8 +4721,8 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	CWorld::pIgnoreEntity = CamTargetEntity;
 	entity = nil;
 	if(CWorld::ProcessLineOfSight(TargetCoors, Source, colPoint, entity, true, true, true, true, false, false, true)){
-		float PedColDist = (TargetCoors - colPoint.point).Magnitude();
-		float ColCamDist = CamDist - PedColDist;
+		Real PedColDist = (TargetCoors - colPoint.point).Magnitude();
+		Real ColCamDist = CamDist - PedColDist;
 		if(entity->IsPed() && ColCamDist > DEFAULT_NEAR + 0.1f){
 			// Ped in the way but not clipping through
 			if(CWorld::ProcessLineOfSight(colPoint.point, Source, colPoint, entity, true, true, true, true, false, false, true)){
@@ -4729,16 +4741,16 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 	}
 	CWorld::pIgnoreEntity = nil;
 
-	float ViewPlaneHeight = Tan(DEGTORAD(FOV) / 2.0f);
-	float ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
-	float Near = RwCameraGetNearClipPlane(Scene.camera);
-	float radius = ViewPlaneWidth*Near;
+	Real ViewPlaneHeight = Tan(DEGTORAD(FOV) / 2.0f);
+	Real ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
+	Real Near = RwCameraGetNearClipPlane(Scene.camera);
+	Real radius = ViewPlaneWidth*Near;
 	entity = CWorld::TestSphereAgainstWorld(Source + Front*Near, radius, nil, true, true, false, true, false, false);
 	int i = 0;
 	while(entity){
 		CVector CamToCol = gaTempSphereColPoints[0].point - Source;
-		float frontDist = DotProduct(CamToCol, Front);
-		float dist = (CamToCol - Front*frontDist).Magnitude() / ViewPlaneWidth;
+		Real frontDist = DotProduct(CamToCol, Front);
+		Real dist = (CamToCol - Front*frontDist).Magnitude() / ViewPlaneWidth;
 
 		// Try to decrease near clip
 		dist = Max(Min(Near, dist), 0.1f);
@@ -4764,19 +4776,19 @@ CCam::Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrient
 
 // LCS cam hehe
 void
-CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation, float, float)
+CCam::Process_FollowCar_SA(const CVector& CameraTarget, Real TargetOrientation, Real, Real)
 {
 	// Missing things on III CCam
 	static CVector m_aTargetHistoryPosOne;
 	static CVector m_aTargetHistoryPosTwo;
 	static CVector m_aTargetHistoryPosThree;
 	static int m_nCurrentHistoryPoints = 0;
-	static float lastBeta = -9999.0f;
-	static float lastAlpha = -9999.0f;
-	static float stepsLeftToChangeBetaByMouse;
-	static float dontCollideWithCars;
+	static Real lastBeta = -9999.0f;
+	static Real lastAlpha = -9999.0f;
+	static Real stepsLeftToChangeBetaByMouse;
+	static Real dontCollideWithCars;
 	static bool alphaCorrected;
-	static float heightIncreaseMult;
+	static Real heightIncreaseMult;
 
 	if (!CamTargetEntity->IsVehicle())
 		return;
@@ -4812,7 +4824,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	}
 
 	// LCS one but index 1(firetruck) moved to last
-	float CARCAM_SET[][15] = {
+	Real CARCAM_SET[][15] = {
 		{1.3f, 1.0f, 0.4f, 10.0f, 15.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.8f, DEGTORAD(45.0f), DEGTORAD(89.0f)}, // cars
 		{1.1f, 1.0f, 0.1f, 10.0f, 11.0f, 0.5f, 1.0f, 1.0f, 0.85f, 0.2f, 0.075f, 0.05f, 0.75f, DEGTORAD(45.0f), DEGTORAD(89.0f)}, // bike
 		{1.1f, 1.0f, 0.2f, 10.0f, 15.0f, 0.05f, 0.05f, 0.0f, 0.9f, 0.05f, 0.01f, 0.05f, 1.0f, DEGTORAD(10.0f), DEGTORAD(70.0f)}, // heli (SA values)
@@ -4825,10 +4837,10 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	// RC Heli/planes use same alpha values with heli/planes (LCS firetruck will fallback to 0)
 	uint8 alphaArrPos = (camSetArrPos > 4 ? (isPlane ? 3 : (isHeli ? 2 : 0)) : camSetArrPos);
-	float zoomModeAlphaOffset = 0.0f;
-	static float ZmOneAlphaOffsetLCS[] = { 0.12f, 0.08f, 0.15f, 0.08f, 0.08f };
-	static float ZmTwoAlphaOffsetLCS[] = { 0.1f, 0.08f, 0.3f, 0.08f, 0.08f };
-	static float ZmThreeAlphaOffsetLCS[] = { 0.065f, 0.05f, 0.15f, 0.06f, 0.08f };
+	Real zoomModeAlphaOffset = 0.0f;
+	static Real ZmOneAlphaOffsetLCS[] = { 0.12f, 0.08f, 0.15f, 0.08f, 0.08f };
+	static Real ZmTwoAlphaOffsetLCS[] = { 0.1f, 0.08f, 0.3f, 0.08f, 0.08f };
+	static Real ZmThreeAlphaOffsetLCS[] = { 0.065f, 0.05f, 0.15f, 0.06f, 0.08f };
 
 	if (isHeli && car->GetStatus() == STATUS_PLAYER_REMOTE)
 		zoomModeAlphaOffset = ZmTwoAlphaOffsetLCS[alphaArrPos];
@@ -4852,15 +4864,15 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	}
 
 	CColModel* carCol = (CColModel*)car->GetColModel();
-	float colMaxZ = carCol->boundingBox.max.z;  // As opposed to LCS and SA, VC does this: carCol->boundingBox.max.z - carCol->boundingBox.min.z;
-	float approxCarLength = 2.0f * Abs(carCol->boundingBox.min.y); // SA taxi min.y = -2.95, max.z = 0.883502f
+	Real colMaxZ = carCol->boundingBox.max.z;  // As opposed to LCS and SA, VC does this: carCol->boundingBox.max.z - carCol->boundingBox.min.z;
+	Real approxCarLength = 2.0f * Abs(carCol->boundingBox.min.y); // SA taxi min.y = -2.95, max.z = 0.883502f
 
-	float newDistance = TheCamera.CarZoomValueSmooth + CARCAM_SET[camSetArrPos][1] + approxCarLength;
+	Real newDistance = TheCamera.CarZoomValueSmooth + CARCAM_SET[camSetArrPos][1] + approxCarLength;
 
-	float minDistForThisCar = approxCarLength * CARCAM_SET[camSetArrPos][3];
+	Real minDistForThisCar = approxCarLength * CARCAM_SET[camSetArrPos][3];
 
 	if (!isHeli || car->GetStatus() == STATUS_PLAYER_REMOTE) {
-		float radiusToStayOutside = colMaxZ * CARCAM_SET[camSetArrPos][0] - CARCAM_SET[camSetArrPos][2];
+		Real radiusToStayOutside = colMaxZ * CARCAM_SET[camSetArrPos][0] - CARCAM_SET[camSetArrPos][2];
 		if (radiusToStayOutside > 0.0f) {
 			TargetCoors.z += radiusToStayOutside;
 			newDistance += radiusToStayOutside;
@@ -4871,13 +4883,13 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 		TargetCoors += 0.6f * car->GetUp() * colMaxZ;
 	}
 
-	float minDistForVehType = CARCAM_SET[camSetArrPos][4];
+	Real minDistForVehType = CARCAM_SET[camSetArrPos][4];
 
 	if (TheCamera.CarZoomIndicator == CAM_ZOOM_1 && (camSetArrPos < 2 || camSetArrPos == 7)) {
 		minDistForVehType = minDistForVehType * 0.65f;
 	}
 
-	float nextDistance = Max(newDistance, minDistForVehType);
+	Real nextDistance = Max(newDistance, minDistForVehType);
 
 	CA_MAX_DISTANCE = newDistance;
 	CA_MIN_DISTANCE = 3.5f;
@@ -4950,11 +4962,11 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	Front.Normalise();
 
 	// Code that makes cam rotate around the car
-	float camRightHeading = Front.Heading() - HALFPI;
+	Real camRightHeading = Front.Heading() - HALFPI;
 	if (camRightHeading < -PI)
 		camRightHeading = camRightHeading + TWOPI;
 
-	float velocityRightHeading;
+	Real velocityRightHeading;
 	if (car->m_vecMoveSpeed.Magnitude2D() <= 0.02f)
 		velocityRightHeading = camRightHeading;
 	else
@@ -4965,35 +4977,35 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	else if (velocityRightHeading > camRightHeading + PI)
 		velocityRightHeading = velocityRightHeading - TWOPI;
 
-	float betaChangeMult1 = CTimer::GetTimeStep() * CARCAM_SET[camSetArrPos][10];
-	float betaChangeLimit = CTimer::GetTimeStep() * CARCAM_SET[camSetArrPos][11];
+	Real betaChangeMult1 = CTimer::GetTimeStep() * CARCAM_SET[camSetArrPos][10];
+	Real betaChangeLimit = CTimer::GetTimeStep() * CARCAM_SET[camSetArrPos][11];
 
-	float betaChangeMult2 = (car->m_vecMoveSpeed - DotProduct(car->m_vecMoveSpeed, Front) * Front).Magnitude();
+	Real betaChangeMult2 = (car->m_vecMoveSpeed - DotProduct(car->m_vecMoveSpeed, Front) * Front).Magnitude();
 
-	float betaChange = Min(1.0f, betaChangeMult1 * betaChangeMult2) * (velocityRightHeading - camRightHeading);
+	Real betaChange = Min(1.0f, betaChangeMult1 * betaChangeMult2) * (velocityRightHeading - camRightHeading);
 	if (betaChange <= betaChangeLimit) {
 		if (betaChange < -betaChangeLimit)
 			betaChange = -betaChangeLimit;
 	} else {
 		betaChange = betaChangeLimit;
 	}
-	float targetBeta = camRightHeading + betaChange;
+	Real targetBeta = camRightHeading + betaChange;
 
 	if (targetBeta < Beta - HALFPI)
 		targetBeta += TWOPI;
 	else if (targetBeta > Beta + PI)
 		targetBeta -= TWOPI;
 
-	float carPosChange = (TargetCoors - m_aTargetHistoryPosTwo).Magnitude();
+	Real carPosChange = (TargetCoors - m_aTargetHistoryPosTwo).Magnitude();
 	if (carPosChange < newDistance && newDistance > minDistForThisCar) {
 		newDistance = Max(minDistForThisCar, carPosChange);
 	}
-	float maxAlphaAllowed = CARCAM_SET[camSetArrPos][13];
+	Real maxAlphaAllowed = CARCAM_SET[camSetArrPos][13];
 
 	// Originally this is to prevent camera enter into car while we're stopping, but what about moving???
 	// This is also original LCS and SA bug, or some attempt to fix lag. We'll never know
 
-	// if (car->m_vecMoveSpeed.MagnitudeSqr() < sq(0.2f))
+	// if (car->m_vecMoveSpeed.MagnitudeSqr() < SqrWide(0.2f))
 		if (car->GetModelIndex() != MI_FIRETRUCK) {
 			// if (!isBike || GetMysteriousWheelRelatedThingBike(car) > 3)
 				// if (!isHeli && (!isPlane || car->GetWheelsOnGround())) {
@@ -5002,14 +5014,14 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 					left.Normalise();
 					CVector up = CrossProduct(left, car->GetForward());
 					up.Normalise();
-					float lookingUp = DotProduct(up, Front);
+					Real lookingUp = DotProduct(up, Front);
 					if (lookingUp > 0.0f) {
-						float v88 = Asin(Abs(Sin(Beta - (car->GetForward().Heading() - HALFPI))));
-						float v200;
+						Real v88 = Asin(Abs(Sin(Beta - (car->GetForward().Heading() - HALFPI))));
+						Real v200;
 						if (v88 <= Atan2(carCol->boundingBox.max.x, -carCol->boundingBox.min.y)) {
 							v200 = (1.5f - carCol->boundingBox.min.y) / Cos(v88);
 						} else {
-							float a6g = 1.2f + carCol->boundingBox.max.x;
+							Real a6g = 1.2f + carCol->boundingBox.max.x;
 							v200 = a6g / Cos(Max(0.0f, HALFPI - v88));
 						}
 						maxAlphaAllowed = Cos(Beta - (car->GetForward().Heading() - HALFPI)) * Atan2(car->GetForward().z, car->GetForward().Magnitude2D())
@@ -5021,15 +5033,15 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 					}
 				}
 
-	float targetAlpha = Asin(Clamp(Front.z, -1.0f, 1.0f)) - zoomModeAlphaOffset;
+	Real targetAlpha = Asin(Clamp(Front.z, -1.0f, 1.0f)) - zoomModeAlphaOffset;
 	if (targetAlpha <= maxAlphaAllowed) {
 		if (targetAlpha < -CARCAM_SET[camSetArrPos][14])
 			targetAlpha = -CARCAM_SET[camSetArrPos][14];
 	} else {
 		targetAlpha = maxAlphaAllowed;
 	}
-	float maxAlphaBlendAmount = CTimer::GetTimeStep() * CARCAM_SET[camSetArrPos][6];
-	float targetAlphaBlendAmount = (1.0f - Pow(CARCAM_SET[camSetArrPos][5], CTimer::GetTimeStep())) * (targetAlpha - Alpha);
+	Real maxAlphaBlendAmount = CTimer::GetTimeStep() * CARCAM_SET[camSetArrPos][6];
+	Real targetAlphaBlendAmount = (1.0f - Pow(CARCAM_SET[camSetArrPos][5], CTimer::GetTimeStep())) * (targetAlpha - Alpha);
 	if (targetAlphaBlendAmount <= maxAlphaBlendAmount) {
 		if (targetAlphaBlendAmount < -maxAlphaBlendAmount)
 			targetAlphaBlendAmount = -maxAlphaBlendAmount;
@@ -5038,8 +5050,8 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	}
 
 	// Using GetCarGun(LR/UD) will give us same unprocessed RightStick value as SA
-	float stickX = -(pad->GetCarGunLeftRight());
-	float stickY = -pad->GetCarGunUpDown();
+	Real stickX = -(pad->GetCarGunLeftRight());
+	Real stickY = -pad->GetCarGunUpDown();
 
 	// In SA this is for not let num2/num8 move camera when Keyboard & Mouse controls are used.
 	// if (CCamera::m_bUseMouse3rdPerson)
@@ -5049,8 +5061,8 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 		stickY = -stickY;
 #endif
 
-	float xMovement = Abs(stickX) * (FOV / 80.0f * 5.f / 70.f) * stickX * 0.007f * 0.007f;
-	float yMovement = Abs(stickY) * (FOV / 80.0f * 3.f / 70.f) * stickY * 0.007f * 0.007f;
+	Real xMovement = Abs(stickX) * (FOV / 80.0f * 5.f / 70.f) * stickX * 0.007f * 0.007f;
+	Real yMovement = Abs(stickY) * (FOV / 80.0f * 3.f / 70.f) * stickY * 0.007f * 0.007f;
 
 	bool correctAlpha = true;
 	//	if (SA checks if we aren't in work car, why?) {
@@ -5086,8 +5098,8 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	// FIX: Disable mouse movement in drive-by, it's buggy. Original SA bug.
 	if (/*bFreeMouseCam &&*/ CCamera::m_bUseMouse3rdPerson && !pad->ArePlayerControlsDisabled() && nextDirectionIsForward) {
-		float mouseY = pad->GetMouseY() * 2.0f;
-		float mouseX = pad->GetMouseX() * -2.0f;
+		Real mouseY = pad->GetMouseY() * 2.0f;
+		Real mouseX = pad->GetMouseX() * -2.0f;
 
 		// If you want an ability to toggle free cam while steering with mouse, you can add an OR after DisableMouseSteering.
 		// There was a pad->NewState.m_bVehicleMouseLook in SA, which doesn't exists in III.
@@ -5121,24 +5133,24 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 		} else
 			alphaCorrected = true;
 	}
-	float alphaSpeedFromStickY = yMovement * CARCAM_SET[camSetArrPos][12];
-	float betaSpeedFromStickX = xMovement * CARCAM_SET[camSetArrPos][12];
+	Real alphaSpeedFromStickY = yMovement * CARCAM_SET[camSetArrPos][12];
+	Real betaSpeedFromStickX = xMovement * CARCAM_SET[camSetArrPos][12];
 
-	float newAngleSpeedMaxBlendAmount = CARCAM_SET[camSetArrPos][9];
-	float angleChangeStep = Pow(CARCAM_SET[camSetArrPos][8], CTimer::GetTimeStep());
-	float targetBetaWithStickBlendAmount = betaSpeedFromStickX + (targetBeta - Beta) / Max(CTimer::GetTimeStep(), 1.0f);
+	Real newAngleSpeedMaxBlendAmount = CARCAM_SET[camSetArrPos][9];
+	Real angleChangeStep = Pow(CARCAM_SET[camSetArrPos][8], CTimer::GetTimeStep());
+	Real targetBetaWithStickBlendAmount = betaSpeedFromStickX + (targetBeta - Beta) / Max(CTimer::GetTimeStep(), 1.0f);
 
 	if (targetBetaWithStickBlendAmount < -newAngleSpeedMaxBlendAmount)
 		targetBetaWithStickBlendAmount = -newAngleSpeedMaxBlendAmount;
 	else if (targetBetaWithStickBlendAmount > newAngleSpeedMaxBlendAmount)
 		targetBetaWithStickBlendAmount = newAngleSpeedMaxBlendAmount;
 
-	float angleChangeStepLeft = 1.0f - angleChangeStep;
+	Real angleChangeStepLeft = 1.0f - angleChangeStep;
 	BetaSpeed = targetBetaWithStickBlendAmount * angleChangeStepLeft + angleChangeStep * BetaSpeed;
 	if (Abs(BetaSpeed) < 0.0001f)
 		BetaSpeed = 0.0f;
 
-	float betaChangePerFrame;
+	Real betaChangePerFrame;
 	if (mouseChangesBeta)
 		betaChangePerFrame = betaSpeedFromStickX;
 	else
@@ -5146,7 +5158,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	Beta = betaChangePerFrame + Beta;
 
 	if (TheCamera.m_bJustCameOutOfGarage) {
-		float invHeading = Atan2(Front.y, Front.x);
+		Real invHeading = Atan2(Front.y, Front.x);
 		if (invHeading < 0.0f)
 			invHeading += TWOPI;
 
@@ -5164,12 +5176,12 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	}
 
 	AlphaSpeed = angleChangeStepLeft * alphaSpeedFromStickY + angleChangeStep * AlphaSpeed;
-	float maxAlphaSpeed = newAngleSpeedMaxBlendAmount;
+	Real maxAlphaSpeed = newAngleSpeedMaxBlendAmount;
 	if (alphaSpeedFromStickY > 0.0f)
 		maxAlphaSpeed = maxAlphaSpeed * 0.5;
 
 	if (AlphaSpeed <= maxAlphaSpeed) {
-		float minAlphaSpeed = -maxAlphaSpeed;
+		Real minAlphaSpeed = -maxAlphaSpeed;
 		if (AlphaSpeed < minAlphaSpeed)
 			AlphaSpeed = minAlphaSpeed;
 	} else {
@@ -5179,7 +5191,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	if (Abs(AlphaSpeed) < 0.0001f)
 		AlphaSpeed = 0.0f;
 
-	float alphaWithSpeedAccounted;
+	Real alphaWithSpeedAccounted;
 	if (mouseChangesBeta) {
 		alphaWithSpeedAccounted = alphaSpeedFromStickY + targetAlpha;
 		Alpha += alphaSpeedFromStickY;
@@ -5189,7 +5201,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	}
 
 	if (Alpha <= maxAlphaAllowed) {
-		float minAlphaAllowed = -CARCAM_SET[camSetArrPos][14];
+		Real minAlphaAllowed = -CARCAM_SET[camSetArrPos][14];
 		if (minAlphaAllowed > Alpha) {
 			Alpha = minAlphaAllowed;
 			AlphaSpeed = 0.0f;
@@ -5221,10 +5233,10 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	m_cvecTargetCoorsForFudgeInter = TargetCoors;
 	m_aTargetHistoryPosThree = m_aTargetHistoryPosOne;
-	float nextAlpha = alphaWithSpeedAccounted + zoomModeAlphaOffset;
-	float nextFrontX = -(Cos(Beta) * Cos(nextAlpha));
-	float nextFrontY = -(Sin(Beta) * Cos(nextAlpha));
-	float nextFrontZ = Sin(nextAlpha);
+	Real nextAlpha = alphaWithSpeedAccounted + zoomModeAlphaOffset;
+	Real nextFrontX = -(Cos(Beta) * Cos(nextAlpha));
+	Real nextFrontY = -(Sin(Beta) * Cos(nextAlpha));
+	Real nextFrontZ = Sin(nextAlpha);
 
 	m_aTargetHistoryPosOne.x = TargetCoors.x - nextFrontX * nextDistance;
 	m_aTargetHistoryPosOne.y = TargetCoors.y - nextFrontY * nextDistance;
@@ -5240,7 +5252,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 		// LCS uses exactly the same collision code as FollowPedWithMouse, so we will do so.
 
 		// This is only in LCS!
-		float timestepFactor = Pow(0.99f, CTimer::GetTimeStep());
+		Real timestepFactor = Pow(0.99f, CTimer::GetTimeStep());
 		dontCollideWithCars = (timestepFactor * dontCollideWithCars) + ((1.0f - timestepFactor) * car->m_vecMoveSpeed.Magnitude());
 
 		// Our addition
@@ -5251,8 +5263,8 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 		CEntity* entity;
 		CWorld::pIgnoreEntity = CamTargetEntity;
 		if(CWorld::ProcessLineOfSight(TargetCoors, Source, colPoint, entity, true, dontCollideWithCars < 0.1f, false, true, false, true, true) && !IS_TRAFFIC_LIGHT(entity)){
-			float PedColDist = (TargetCoors - colPoint.point).Magnitude();
-			float ColCamDist = newDistance - PedColDist;
+			Real PedColDist = (TargetCoors - colPoint.point).Magnitude();
+			Real ColCamDist = newDistance - PedColDist;
 			if(entity->IsPed() && ColCamDist > DEFAULT_NEAR + 0.1f){
 				// Ped in the way but not clipping through
 				if(CWorld::ProcessLineOfSight(colPoint.point, Source, colPoint, entity, true, dontCollideWithCars < 0.1f, false, true, false, true, true) || IS_TRAFFIC_LIGHT(entity)){
@@ -5275,10 +5287,10 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 		// If we're seeing blue hell due to camera intersects some surface, fix it.
 		// SA and LCS have this unrolled.
 
-		float ViewPlaneHeight = Tan(DEGTORAD(FOV) / 2.0f);
-		float ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
-		float Near = RwCameraGetNearClipPlane(Scene.camera);
-		float radius = ViewPlaneWidth*Near;
+		Real ViewPlaneHeight = Tan(DEGTORAD(FOV) / 2.0f);
+		Real ViewPlaneWidth = ViewPlaneHeight * CDraw::FindAspectRatio() * fTweakFOV;
+		Real Near = RwCameraGetNearClipPlane(Scene.camera);
+		Real radius = ViewPlaneWidth*Near;
 		entity = CWorld::TestSphereAgainstWorld(Source + Front*Near, radius, nil, true, true, false, true, false, true);
 		int i = 0;
 		while(entity){
@@ -5287,8 +5299,8 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 				break;
 
 			CVector CamToCol = gaTempSphereColPoints[0].point - Source;
-			float frontDist = DotProduct(CamToCol, Front);
-			float dist = (CamToCol - Front*frontDist).Magnitude() / ViewPlaneWidth;
+			Real frontDist = DotProduct(CamToCol, Front);
+			Real dist = (CamToCol - Front*frontDist).Magnitude() / ViewPlaneWidth;
 
 			// Try to decrease near clip
 			dist = Max(Min(Near, dist), 0.1f);
@@ -5326,7 +5338,7 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 	// CCam::FixSourceAboveWaterLevel
 	if (CameraTarget.z >= -2.0f) {
-		float level = -6000.0;
+		Real level = -6000.0;
 		// +0.5f is needed for III
 		if (CWaterLevel::GetWaterLevelNoWaves(Source.x, Source.y, Source.z, &level)) {
 			if (Source.z < level + 0.5f)
@@ -5344,11 +5356,11 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 	// SA code from CAutomobile::TankControl/FireTruckControl.
 	if (car->GetModelIndex() == MI_RHINO || car->GetModelIndex() == MI_FIRETRUCK) {
 
-		float &carGunLR = ((CAutomobile*)car)->m_fCarGunLR;
+		Real &carGunLR = ((CAutomobile*)car)->m_fCarGunLR;
 		CVector hi = Multiply3x3(Front, car->GetMatrix());
 
 		// III/VC's firetruck turret angle is reversed
-		float angleToFace = (car->GetModelIndex() == MI_FIRETRUCK ? -hi.Heading() : hi.Heading());
+		Real angleToFace = (car->GetModelIndex() == MI_FIRETRUCK ? -hi.Heading() : hi.Heading());
 
 		if (angleToFace <= carGunLR + PI) {
 			if (angleToFace < carGunLR - PI)
@@ -5357,8 +5369,8 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 			angleToFace = angleToFace - TWOPI;
 		}
 
-		float neededTurn = angleToFace - carGunLR;
-		float turnPerFrame = CTimer::GetTimeStep() * (car->GetModelIndex() == MI_FIRETRUCK ? 0.05f : 0.015f);
+		Real neededTurn = angleToFace - carGunLR;
+		Real turnPerFrame = CTimer::GetTimeStep() * (car->GetModelIndex() == MI_FIRETRUCK ? Real(0.05f) : Real(0.015f));
 		if (neededTurn <= turnPerFrame) {
 			if (neededTurn < -turnPerFrame)
 				angleToFace = carGunLR - turnPerFrame;
@@ -5379,11 +5391,11 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 
 		// Because firetruk turret also has Y movement
 		if (car->GetModelIndex() == MI_FIRETRUCK) {
-			float &carGunUD = ((CAutomobile*)car)->m_fCarGunUD;
+			Real &carGunUD = ((CAutomobile*)car)->m_fCarGunUD;
 
-			float alphaToFace = Atan2(hi.z, hi.Magnitude2D()) + DEGTORAD(15.0f);
-			float neededAlphaTurn = alphaToFace - carGunUD;
-			float alphaTurnPerFrame = CTimer::GetTimeStep() * 0.02f;
+			Real alphaToFace = Atan2(hi.z, hi.Magnitude2D()) + DEGTORAD(15.0f);
+			Real neededAlphaTurn = alphaToFace - carGunUD;
+			Real alphaTurnPerFrame = CTimer::GetTimeStep() * 0.02f;
 
 			if (neededAlphaTurn > alphaTurnPerFrame) {
 				neededTurn = alphaTurnPerFrame;
@@ -5396,8 +5408,8 @@ CCam::Process_FollowCar_SA(const CVector& CameraTarget, float TargetOrientation,
 				}
 			}
 
-			float turretMinY = -DEGTORAD(20.0f);
-			float turretMaxY = DEGTORAD(20.0f);
+			Real turretMinY = -DEGTORAD(20.0f);
+			Real turretMaxY = DEGTORAD(20.0f);
 			if (turretMinY <= carGunUD) {
 				if (carGunUD > turretMaxY)
 					carGunUD = turretMaxY;

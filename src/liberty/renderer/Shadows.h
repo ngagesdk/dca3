@@ -40,8 +40,8 @@ public:
 	CVector m_vecPos;
 	CVector2D m_vecFront;
 	CVector2D m_vecSide;
-	float m_fZDistance;
-	float m_fScale;
+	Real m_fZDistance;
+	Real m_fScale;
 	int16 m_nIntensity;
 	uint8 m_ShadowType;
 	uint8 m_nRed;
@@ -85,8 +85,8 @@ public:
 	CVector m_vecPosn;
 	CVector2D m_vecFront;
 	CVector2D m_vecSide;
-	float m_fZDistance;
-	float m_fScale;
+	Real m_fZDistance;
+	Real m_fScale;
 	uint8 m_nType;
 	int16 m_nIntensity; // unsigned ?
 	uint8 m_nRed;
@@ -111,8 +111,8 @@ public:
 	CVector m_vecPos;
 	CVector2D m_vecFront;
 	CVector2D m_vecSide;
-	float m_fZDistance;
-	float m_fScale;
+	Real m_fZDistance;
+	Real m_fScale;
 	int16 m_nIntensity;
 	uint8 m_nType;	// eShadowType
 	uint8 m_nRed;
@@ -144,30 +144,30 @@ public:
 
 	static void Init                         (void);
 	static void Shutdown                     (void);
-	static void AddPermanentShadow           (            uint8 ShadowType, RwTexture *pTexture, CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, float fZDistance, uint32 nTime, float fScale);
-	static void StoreStaticShadow            (uint32 nID, uint8 ShadowType, RwTexture *pTexture, Const CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, float fZDistance,               float fScale, float fDrawDistance, bool bTempShadow, float fUpDistance);
-	static void StoreShadowToBeRendered      (            uint8 ShadowType,                      CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue);
-	static void StoreShadowToBeRendered      (            uint8 ShadowType, RwTexture *pTexture, CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, float fZDistance, bool bDrawOnWater, float fScale);
+	static void AddPermanentShadow           (            uint8 ShadowType, RwTexture *pTexture, CVector *pPosn, Real fFrontX, Real fFrontY, Real fSideX, Real fSideY, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, Real fZDistance, uint32 nTime, Real fScale);
+	static void StoreStaticShadow            (uint32 nID, uint8 ShadowType, RwTexture *pTexture, Const CVector *pPosn, Real fFrontX, Real fFrontY, Real fSideX, Real fSideY, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, Real fZDistance,               Real fScale, Real fDrawDistance, bool bTempShadow, Real fUpDistance);
+	static void StoreShadowToBeRendered      (            uint8 ShadowType,                      CVector *pPosn, Real fFrontX, Real fFrontY, Real fSideX, Real fSideY, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue);
+	static void StoreShadowToBeRendered      (            uint8 ShadowType, RwTexture *pTexture, CVector *pPosn, Real fFrontX, Real fFrontY, Real fSideX, Real fSideY, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, Real fZDistance, bool bDrawOnWater, Real fScale);
 	static void StoreShadowForCar            (CAutomobile *pCar);
-	static void StoreCarLightShadow          (CAutomobile *pCar, int32 nID, RwTexture *pTexture, CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY,                   uint8 nRed, uint8 nGreen, uint8 nBlue, float fMaxViewAngle);
-	static void StoreShadowForPed            (CPed        *pPed,     float fDisplacementX, float fDisplacementY, float fFrontX, float fFrontY, float fSideX, float fSideY);
-	static void StoreShadowForPedObject      (CEntity *pPedObject,   float fDisplacementX, float fDisplacementY, float fFrontX, float fFrontY, float fSideX, float fSideY);
+	static void StoreCarLightShadow          (CAutomobile *pCar, int32 nID, RwTexture *pTexture, CVector *pPosn, Real fFrontX, Real fFrontY, Real fSideX, Real fSideY,                   uint8 nRed, uint8 nGreen, uint8 nBlue, Real fMaxViewAngle);
+	static void StoreShadowForPed            (CPed        *pPed,     Real fDisplacementX, Real fDisplacementY, Real fFrontX, Real fFrontY, Real fSideX, Real fSideY);
+	static void StoreShadowForPedObject      (CEntity *pPedObject,   Real fDisplacementX, Real fDisplacementY, Real fFrontX, Real fFrontY, Real fSideX, Real fSideY);
 	static void StoreShadowForTree           (CEntity *pTree);
-	static void StoreShadowForPole           (CEntity *pPole, float fOffsetX, float fOffsetY, float fOffsetZ, float fPoleHeight, float fPoleWidth, uint32 nID);
+	static void StoreShadowForPole           (CEntity *pPole, Real fOffsetX, Real fOffsetY, Real fOffsetZ, Real fPoleHeight, Real fPoleWidth, uint32 nID);
 	static void SetRenderModeForShadowType   (uint8 ShadowType);
 	static void RenderStoredShadows          (void);
 	static void RenderStaticShadows          (void);
 	static void GeneratePolysForStaticShadow (int16 nStaticShadowID);
-	static void CastShadowSectorList         (CPtrList &PtrList, float fStartX, float fStartY, float fEndX, float fEndY,
-																							     CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, float fZDistance,               float fScale, CPolyBunch **ppPolyBunch);
-	static void CastShadowEntity             (CEntity *pEntity,  float fStartX, float fStartY, float fEndX, float fEndY,
-																							     CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, float fZDistance,               float fScale, CPolyBunch **ppPolyBunch);
+	static void CastShadowSectorList         (CPtrList &PtrList, Real fStartX, Real fStartY, Real fEndX, Real fEndY,
+																							     CVector *pPosn, Real fFrontX, Real fFrontY, Real fSideX, Real fSideY, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, Real fZDistance,               Real fScale, CPolyBunch **ppPolyBunch);
+	static void CastShadowEntity             (CEntity *pEntity,  Real fStartX, Real fStartY, Real fEndX, Real fEndY,
+																							     CVector *pPosn, Real fFrontX, Real fFrontY, Real fSideX, Real fSideY, int16 nIntensity, uint8 nRed, uint8 nGreen, uint8 nBlue, Real fZDistance,               Real fScale, CPolyBunch **ppPolyBunch);
 	static void UpdateStaticShadows          (void);
 	static void UpdatePermanentShadows       (void);
-	static void CalcPedShadowValues            (CVector vecLightDir, float *pfFrontX, float *pfFrontY, float *pfSideX, float *pfSideY, float *pfDisplacementX, float *pfDisplacementY);
+	static void CalcPedShadowValues            (CVector vecLightDir, Real *pfFrontX, Real *pfFrontY, Real *pfSideX, Real *pfSideY, Real *pfDisplacementX, Real *pfDisplacementY);
 	static void RenderExtraPlayerShadows     (void);
 	static void TidyUpShadows                (void);
-	static void RenderIndicatorShadow        (uint32 nID, uint8 ShadowType, RwTexture *pTexture,  CVector *pPosn, float fFrontX, float fFrontY, float fSideX, float fSideY, int16 nIntensity);
+	static void RenderIndicatorShadow        (uint32 nID, uint8 ShadowType, RwTexture *pTexture,  CVector *pPosn, Real fFrontX, Real fFrontY, Real fSideX, Real fSideY, int16 nIntensity);
 };
 
 extern RwTexture *gpShadowCarTex;

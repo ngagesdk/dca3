@@ -38,11 +38,11 @@ public:
 	bool FireMelee     (CEntity *shooter, CVector &fireSource);
 	bool FireInstantHit(CEntity *shooter, CVector *fireSource);
 	
-	void AddGunshell   (CEntity *shooter, CVector const &source, CVector2D const &direction, float size);
+	void AddGunshell   (CEntity *shooter, CVector const &source, CVector2D const &direction, Real size);
 	void DoBulletImpact(CEntity *shooter, CEntity *victim, CVector *source, CVector *target, CColPoint *point, CVector2D ahead);
 	
 	bool FireShotgun   (CEntity *shooter, CVector *fireSource);
-	bool FireProjectile(CEntity *shooter, CVector *fireSource, float power);
+	bool FireProjectile(CEntity *shooter, CVector *fireSource, Real power);
 	
 	static void GenerateFlameThrowerParticles(CVector pos, CVector dir);
 	

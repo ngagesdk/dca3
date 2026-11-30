@@ -187,7 +187,7 @@ void CBulletInfo::Update(void)
 							pObject->AddToMovingList();
 						}
 						if (!pObject->GetIsStatic())
-							pObject->ApplyMoveForce(-BULLET_HIT_FORCE * point.normal);
+							pObject->ApplyMoveForce(-KG(BULLET_HIT_FORCE) * point.normal);
 					}
 				}
 #ifdef FIX_BUGS
@@ -254,7 +254,7 @@ void CBulletInfo::Update(void)
 	}
 }
 
-bool CBulletInfo::TestForSniperBullet(float x1, float x2, float y1, float y2, float z1, float z2)
+bool CBulletInfo::TestForSniperBullet(Real x1, Real x2, Real y1, Real y2, Real z1, Real z2)
 {
 	if (!bPlayerSniperBullet)
 		return false;
@@ -264,10 +264,10 @@ bool CBulletInfo::TestForSniperBullet(float x1, float x2, float y1, float y2, fl
 	box.Set(CVector(x1, y1, z1), CVector(x2, y2, z2), SURFACE_DEFAULT, 0);
 	return CCollision::TestLineBox(line, box);
 #else
-	float minP = 0.0f;
-	float maxP = 1.0f;
-	float minX = Min(PlayerSniperBulletStart.x, PlayerSniperBulletEnd.x);
-	float maxX = Max(PlayerSniperBulletStart.x, PlayerSniperBulletEnd.x);
+	Real minP = 0.0f;
+	Real maxP = 1.0f;
+	Real minX = Min(PlayerSniperBulletStart.x, PlayerSniperBulletEnd.x);
+	Real maxX = Max(PlayerSniperBulletStart.x, PlayerSniperBulletEnd.x);
 	if (minX < x2 || maxX > x1) {
 		if (minX < x1)
 			minP = Min(minP, (x1 - minX) / (maxX - minX));
@@ -276,8 +276,8 @@ bool CBulletInfo::TestForSniperBullet(float x1, float x2, float y1, float y2, fl
 	}
 	else
 		return false;
-	float minY = Min(PlayerSniperBulletStart.y, PlayerSniperBulletEnd.y);
-	float maxY = Max(PlayerSniperBulletStart.y, PlayerSniperBulletEnd.y);
+	Real minY = Min(PlayerSniperBulletStart.y, PlayerSniperBulletEnd.y);
+	Real maxY = Max(PlayerSniperBulletStart.y, PlayerSniperBulletEnd.y);
 	if (minY < y2 || maxY > y1) {
 		if (minY < y1)
 			minP = Min(minP, (y1 - minY) / (maxY - minY));
@@ -288,8 +288,8 @@ bool CBulletInfo::TestForSniperBullet(float x1, float x2, float y1, float y2, fl
 	else
 		return false;
 #endif
-	float minZ = Min(PlayerSniperBulletStart.z, PlayerSniperBulletEnd.z);
-	float maxZ = Max(PlayerSniperBulletStart.z, PlayerSniperBulletEnd.z);
+	Real minZ = Min(PlayerSniperBulletStart.z, PlayerSniperBulletEnd.z);
+	Real maxZ = Max(PlayerSniperBulletStart.z, PlayerSniperBulletEnd.z);
 	if (minZ < z2 || maxZ > z1) {
 		if (minZ < z1)
 			minP = Min(minP, (z1 - minZ) / (maxZ - minZ));

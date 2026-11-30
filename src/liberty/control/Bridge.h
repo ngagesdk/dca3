@@ -16,8 +16,8 @@ class CBridge
 public:
 	static CEntity *pLiftRoad, *pLiftPart, *pWeight;
 	static int State, OldState;
-	static float DefaultZLiftPart, DefaultZLiftRoad, DefaultZLiftWeight;
-	static float OldLift;
+	static Real DefaultZLiftPart, DefaultZLiftRoad, DefaultZLiftWeight;
+	static Real OldLift;
 	static uint32 TimeOfBridgeBecomingOperational;
 
 	static void Init();

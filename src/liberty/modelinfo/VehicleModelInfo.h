@@ -87,14 +87,14 @@ public:
 		int32 m_wheelId;
 		int32 m_planeLodId;
 	};
-	float m_wheelScale;
+	Real m_wheelScale;
 	int32 m_numDoors;
 	int32 m_handlingId;
 	int32 m_vehicleClass;
 	int32 m_level;
 	CVector m_positions[NUM_VEHICLE_POSITIONS];
 	uint32 m_compRules;
-	float m_bikeSteerAngle;
+	Real m_bikeSteerAngle;
 	RpMaterial *m_materials1[NUM_FIRST_MATERIALS];
 	RpMaterial *m_materials2[NUM_SECOND_MATERIALS];
 	uint8 m_colours1[NUM_VEHICLE_COLOURS];

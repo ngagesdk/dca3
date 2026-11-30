@@ -11,17 +11,17 @@ class CPlayerPed : public CPed
 public:
 	CWanted *m_pWanted;
 	CCopPed *m_pArrestingCop;
-	float m_fMoveSpeed;
-	float m_fCurrentStamina;
-	float m_fMaxStamina;
-	float m_fStaminaProgress;
+	Real m_fMoveSpeed;
+	Real m_fCurrentStamina;
+	Real m_fMaxStamina;
+	Real m_fStaminaProgress;
 	int8 m_nSelectedWepSlot;	// eWeaponType
 	bool m_bSpeedTimerFlag;
 	uint8 m_nEvadeAmount;
 	int8 field_1367;
 	uint32 m_nSpeedTimer;
 	uint32 m_nHitAnimDelayTimer;
-	float m_fAttackButtonCounter;
+	Real m_fAttackButtonCounter;
 	bool m_bHaveTargetSelected;	// may have better name
 	CEntity *m_pEvadingFrom;	// is this CPhysical?
 	int32 m_nTargettableObjects[4];
@@ -32,8 +32,8 @@ public:
 	int8 field_1413;
 	CVector m_vecSafePos[6]; // safe places from the player, for example behind a tree
 	CPed *m_pPedAtSafePos[6];
-	float m_fWalkAngle;
-	float m_fFPSMoveHeading;
+	Real m_fWalkAngle;
+	Real m_fFPSMoveHeading;
 #ifdef FREE_CAM
 	bool m_bFreeAimActive;
 	CVector m_cachedCamSource;
@@ -61,7 +61,7 @@ public:
 	void UseSprintEnergy(void);
 	class CPlayerInfo *GetPlayerInfoForThisPlayerPed();
 	void SetRealMoveAnim(void);
-	void RestoreSprintEnergy(float);
+	void RestoreSprintEnergy(Real);
 	bool DoWeaponSmoothSpray(void);
 	void DoStuffToGoOnFire(void);
 	bool DoesTargetHaveToBeBroken(CVector, CWeapon*);
@@ -73,8 +73,8 @@ public:
 	void ProcessWeaponSwitch(CPad*);
 	void MakeObjectTargettable(int32);
 	void PlayerControl1stPersonRunAround(CPad *padUsed);
-	void EvaluateNeighbouringTarget(CEntity*, CEntity**, float*, float, float, bool);
-	void EvaluateTarget(CEntity*, CEntity**, float*, float, float, bool);
+	void EvaluateNeighbouringTarget(CEntity*, CEntity**, Real*, Real, Real, bool);
+	void EvaluateTarget(CEntity*, CEntity**, Real*, Real, Real, bool);
 	bool FindNextWeaponLockOnTarget(CEntity*, bool);
 	bool FindWeaponLockOnTarget(void);
 	void ProcessAnimGroups(void);

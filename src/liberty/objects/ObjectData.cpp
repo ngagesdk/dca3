@@ -15,7 +15,7 @@ CObjectData::Initialise(const char *filename)
 	char *p, *lp;
 	char line[1024], name[256];
 	int id;
-	float percentSubmerged;
+	Real percentSubmerged;
 	int damageEffect, responseCase, camAvoid;
 	CBaseModelInfo *mi;
 
@@ -47,15 +47,19 @@ CObjectData::Initialise(const char *filename)
 		*lp = '\0';	// FIX: game wrote '\n' here
 
 		assert(id < NUMOBJECTINFO);
-		sscanf(line, "%s %f %f %f %f %f %f %f %d %d %d", name,
-			&ms_aObjectInfo[id].m_fMass,
-			&ms_aObjectInfo[id].m_fTurnMass,
-			&ms_aObjectInfo[id].m_fAirResistance,
-			&ms_aObjectInfo[id].m_fElasticity,
-			&percentSubmerged,
-			&ms_aObjectInfo[id].m_fUprootLimit,
-			&ms_aObjectInfo[id].m_fCollisionDamageMultiplier,
+		// decimal fields as text: ReadReal is strtod on Dreamcast and an
+		// integer-only parser on the N-Gage; masses are kg in the file
+		char fld[7][32];
+		sscanf(line, "%s %31s %31s %31s %31s %31s %31s %31s %d %d %d", name,
+			fld[0], fld[1], fld[2], fld[3], fld[4], fld[5], fld[6],
 			&damageEffect, &responseCase, &camAvoid);
+		ms_aObjectInfo[id].m_fMass = ReadMassFromKg(fld[0]);
+		ms_aObjectInfo[id].m_fTurnMass = ReadMassFromKg(fld[1]);
+		ms_aObjectInfo[id].m_fAirResistance = ReadReal(fld[2]);
+		ms_aObjectInfo[id].m_fElasticity = ReadReal(fld[3]);
+		percentSubmerged = ReadReal(fld[4]);
+		ms_aObjectInfo[id].m_fUprootLimit = ReadReal(fld[5]);	// compared with explosion power, not a mass
+		ms_aObjectInfo[id].m_fCollisionDamageMultiplier = ReadReal(fld[6]);
 
 		ms_aObjectInfo[id].m_fBuoyancy = 100.0f/percentSubmerged * GRAVITY *ms_aObjectInfo[id].m_fMass;
 		ms_aObjectInfo[id].m_nCollisionDamageEffect = damageEffect;
@@ -90,7 +94,7 @@ CObjectData::SetObjectData(int32 modelId, CObject &object)
 	object.m_nCollisionDamageEffect = objinfo->m_nCollisionDamageEffect;
 	object.m_nSpecialCollisionResponseCases = objinfo->m_nSpecialCollisionResponseCases;
 	object.m_bCameraToAvoidThisObject = objinfo->m_bCameraToAvoidThisObject;
-	if(object.m_fMass >= 99998.0f){
+	if(object.m_fMass >= KG(99998.0f)){	// "immovable" entries; ReadMassFromKg caps them at MASS_IMMOVABLE on the N-Gage
 		object.bInfiniteMass = true;
 		object.bAffectedByGravity = false;
 		object.bExplosionProof = true;

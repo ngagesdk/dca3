@@ -9,8 +9,8 @@ public:
 	uint8 m_nGreen;
 	uint8 m_nBlue;
 	uint8 m_nAlpha;
-	float m_fSize;
-	float m_fRotation;
+	Real m_fSize;
+	Real m_fRotation;
 
 public:
 	CWeaponEffects();
@@ -18,7 +18,7 @@ public:
 
 	static void Init(void);
 	static void Shutdown(void);
-	static void MarkTarget(CVector pos, uint8 red, uint8 green, uint8 blue, uint8 alpha, float size);
+	static void MarkTarget(CVector pos, uint8 red, uint8 green, uint8 blue, uint8 alpha, Real size);
 	static void ClearCrossHair(void);
 	static void Render(void);
 };

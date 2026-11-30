@@ -110,17 +110,17 @@ void CCranes::AddThisOneCrane(CEntity* pEntity)
 	NumCranes++;
 }
 
-void CCranes::ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, float fDropOffX, float fDropOffY, float fDropOffZ, float fHeading, bool bIsCrusher, bool bIsMilitary, float fPosX, float fPosY)
+void CCranes::ActivateCrane(Real fInfX, Real fSupX, Real fInfY, Real fSupY, Real fDropOffX, Real fDropOffY, Real fDropOffZ, Real fHeading, bool bIsCrusher, bool bIsMilitary, Real fPosX, Real fPosY)
 {
-	float fMinDistance = MAX_DISTANCE;
-	float X = fPosX, Y = fPosY;
+	Real fMinDistance = MAX_DISTANCE;
+	Real X = fPosX, Y = fPosY;
 	if (X <= MIN_VALID_POSITION || Y <= MIN_VALID_POSITION) {
 		X = fDropOffX;
 		Y = fDropOffY;
 	}
 	int index = 0;
 	for (int i = 0; i < NumCranes; i++) {
-		float distance = (CVector2D(X, Y) - aCranes[i].m_pCraneEntity->GetPosition()).Magnitude();
+		Real distance = (CVector2D(X, Y) - aCranes[i].m_pCraneEntity->GetPosition()).Magnitude();
 		if (distance < fMinDistance && distance < MAX_DISTANCE_TO_FIND_CRANE) {
 			fMinDistance = distance;
 			index = i;
@@ -150,7 +150,7 @@ void CCranes::ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, 
 	pCrane->m_bWasMilitaryCrane = military;
 	pCrane->m_nTimeForNextCheck = 0;
 	pCrane->m_nCraneState = CCrane::IDLE;
-	float Z;
+	Real Z;
 	if (bIsCrusher)
 		Z = CRUSHER_Z;
 	else if (bIsMilitary)
@@ -161,12 +161,12 @@ void CCranes::ActivateCrane(float fInfX, float fSupX, float fInfY, float fSupY, 
 	pCrane->FindParametersForTarget(fDropOffX, fDropOffY, fDropOffZ, &pCrane->m_fDropoffAngle, &pCrane->m_fDropoffDistance, &pCrane->m_fDropoffHeight);
 }
 
-void CCranes::DeActivateCrane(float X, float Y)
+void CCranes::DeActivateCrane(Real X, Real Y)
 {
-	float fMinDistance = MAX_DISTANCE;
+	Real fMinDistance = MAX_DISTANCE;
 	int index = 0;
 	for (int i = 0; i < NumCranes; i++) {
-		float distance = (CVector2D(X, Y) - aCranes[i].m_pCraneEntity->GetPosition()).Magnitude();
+		Real distance = (CVector2D(X, Y) - aCranes[i].m_pCraneEntity->GetPosition()).Magnitude();
 		if (distance < fMinDistance && distance < MAX_DISTANCE_TO_FIND_CRANE) {
 			fMinDistance = distance;
 			index = i;
@@ -180,12 +180,12 @@ void CCranes::DeActivateCrane(float X, float Y)
 	aCranes[index].m_nCraneState = CCrane::IDLE;
 }
 
-bool CCranes::IsThisCarPickedUp(float X, float Y, CVehicle* pVehicle)
+bool CCranes::IsThisCarPickedUp(Real X, Real Y, CVehicle* pVehicle)
 {
 	int index = 0;
 	bool result = false;
 	for (int i = 0; i < NumCranes; i++) {
-		float distance = (CVector2D(X, Y) - aCranes[i].m_pCraneEntity->GetPosition()).Magnitude();
+		Real distance = (CVector2D(X, Y) - aCranes[i].m_pCraneEntity->GetPosition()).Magnitude();
 		if (distance < MAX_DISTANCE_TO_FIND_CRANE && aCranes[i].m_pVehiclePickedUp == pVehicle) {
 			if (aCranes[i].m_nCraneState == CCrane::LIFTING_TARGET || aCranes[i].m_nCraneState == CCrane::ROTATING_TARGET)
 				result = true;
@@ -259,7 +259,7 @@ void CCrane::Update(void)
 					m_nCraneState = IDLE;
 				}
 				else {
-					float fAngle, fOffset, fHeight;
+					Real fAngle, fOffset, fHeight;
 					FindParametersForTarget(
 						m_pVehiclePickedUp->GetPosition().x,
 						m_pVehiclePickedUp->GetPosition().y,
@@ -268,7 +268,7 @@ void CCrane::Update(void)
 					if (GoTowardsTarget(fAngle, fOffset, fHeight)) {
 						CVector distance = m_pVehiclePickedUp->GetPosition() - m_vecHookCurPos;
 						distance.z += m_pVehiclePickedUp->GetColModel()->boundingBox.max.z;
-						if (distance.MagnitudeSqr() < SQR(DISTANCE_FROM_HOOK_TO_VEHICLE_TO_COLLECT)) {
+						if (distance.MagnitudeSqr() < SqrWide(DISTANCE_FROM_HOOK_TO_VEHICLE_TO_COLLECT)) {
 							m_nCraneState = GOING_TOWARDS_TARGET_ONLY_HEIGHT;
 							m_vecHookVelocity *= 0.4f;
 							m_pVehiclePickedUp->bLightsOn = false;
@@ -307,7 +307,7 @@ void CCrane::Update(void)
 			bool bRotateFinished = RotateCarriedCarProperly();
 			bool bMovementFinished = GoTowardsTarget(m_fDropoffAngle, m_fDropoffDistance, m_fDropoffHeight, 0.3f);
 			if (bMovementFinished && bRotateFinished) {
-				float fDistanceFromPlayer = m_pVehiclePickedUp ? ((CVector2D)FindPlayerCoors() - (CVector2D)m_pVehiclePickedUp->GetPosition()).Magnitude() : 0.0f;
+				Real fDistanceFromPlayer = m_pVehiclePickedUp ? ((CVector2D)FindPlayerCoors() - (CVector2D)m_pVehiclePickedUp->GetPosition()).Magnitude() : 0.0f;
 				if (fDistanceFromPlayer > DISTANCE_FROM_PLAYER_TO_REMOVE_VEHICLE || !m_bWasMilitaryCrane) {
 					m_nCraneState = DROPPING_TARGET;
 					if (m_pVehiclePickedUp) {
@@ -380,8 +380,8 @@ void CCrane::Update(void)
 		CalcHookCoordinates(&m_vecHookCurPos.x, &m_vecHookCurPos.y, &m_vecHookCurPos.z);
 		m_vecHookVelocity.x = m_vecHookVelocity.y = 0.0f;
 	}
-	float fCos = Cos(m_fHookAngle);
-	float fSin = Sin(m_fHookAngle);
+	Real fCos = Cos(m_fHookAngle);
+	Real fSin = Sin(m_fHookAngle);
 	m_pCraneEntity->GetRight().x = fCos;
 	m_pCraneEntity->GetForward().y = fCos;
 	m_pCraneEntity->GetRight().y = fSin;
@@ -397,12 +397,12 @@ bool CCrane::RotateCarriedCarProperly()
 		return true;
 	if (!m_pVehiclePickedUp)
 		return true;
-	float fAngleDelta = m_fDropoffHeading - CGeneral::GetATanOfXY(m_pVehiclePickedUp->GetForward().x, m_pVehiclePickedUp->GetForward().y);
+	Real fAngleDelta = m_fDropoffHeading - CGeneral::GetATanOfXY(m_pVehiclePickedUp->GetForward().x, m_pVehiclePickedUp->GetForward().y);
 	while (fAngleDelta < -HALFPI)
 		fAngleDelta += PI;
 	while (fAngleDelta > HALFPI)
 		fAngleDelta -= PI;
-	float fDeltaThisFrame = CAR_ROTATION_SPEED * CTimer::GetTimeStep();
+	Real fDeltaThisFrame = CAR_ROTATION_SPEED * CTimer::GetTimeStep();
 	if (Abs(fAngleDelta) <= fDeltaThisFrame) // no rotation is actually applied?
 		return true;
 	m_pVehiclePickedUp->GetMatrix().RotateZ(fAngleDelta < 0 ? -fDeltaThisFrame : fDeltaThisFrame);
@@ -509,15 +509,15 @@ bool CCranes::HaveAllCarsBeenCollectedByMilitaryCrane()
 	return (CarsCollectedMilitaryCrane & 0x7F) == 0x7F;
 }
 
-bool CCrane::GoTowardsTarget(float fAngleToTarget, float fDistanceToTarget, float fTargetHeight, float fSpeedMultiplier)
+bool CCrane::GoTowardsTarget(Real fAngleToTarget, Real fDistanceToTarget, Real fTargetHeight, Real fSpeedMultiplier)
 {
 	bool bAngleMovementFinished, bOffsetMovementFinished, bHeightMovementFinished;
-	float fHookAngleDelta = fAngleToTarget - m_fHookAngle;
+	Real fHookAngleDelta = fAngleToTarget - m_fHookAngle;
 	while (fHookAngleDelta > PI)
 		fHookAngleDelta -= TWOPI;
 	while (fHookAngleDelta < -PI)
 		fHookAngleDelta += TWOPI;
-	float fHookAngleChangeThisFrame = fSpeedMultiplier * CTimer::GetTimeStep() * HOOK_ANGLE_MOVEMENT_SPEED;
+	Real fHookAngleChangeThisFrame = fSpeedMultiplier * CTimer::GetTimeStep() * HOOK_ANGLE_MOVEMENT_SPEED;
 	if (Abs(fHookAngleDelta) < fHookAngleChangeThisFrame) {
 		m_fHookAngle = fAngleToTarget;
 		bAngleMovementFinished = true;
@@ -534,8 +534,8 @@ bool CCrane::GoTowardsTarget(float fAngleToTarget, float fDistanceToTarget, floa
 		}
 		bAngleMovementFinished = false;
 	}
-	float fHookOffsetDelta = fDistanceToTarget - m_fHookOffset;
-	float fHookOffsetChangeThisFrame = fSpeedMultiplier * CTimer::GetTimeStep() * HOOK_OFFSET_MOVEMENT_SPEED;
+	Real fHookOffsetDelta = fDistanceToTarget - m_fHookOffset;
+	Real fHookOffsetChangeThisFrame = fSpeedMultiplier * CTimer::GetTimeStep() * HOOK_OFFSET_MOVEMENT_SPEED;
 	if (Abs(fHookOffsetDelta) < fHookOffsetChangeThisFrame) {
 		m_fHookOffset = fDistanceToTarget;
 		bOffsetMovementFinished = true;
@@ -546,8 +546,8 @@ bool CCrane::GoTowardsTarget(float fAngleToTarget, float fDistanceToTarget, floa
 			m_fHookOffset += fHookOffsetChangeThisFrame;
 		bOffsetMovementFinished = false;
 	}
-	float fHookHeightDelta = fTargetHeight - m_fHookHeight;
-	float fHookHeightChangeThisFrame = fSpeedMultiplier * CTimer::GetTimeStep() * HOOK_HEIGHT_MOVEMENT_SPEED;
+	Real fHookHeightDelta = fTargetHeight - m_fHookHeight;
+	Real fHookHeightChangeThisFrame = fSpeedMultiplier * CTimer::GetTimeStep() * HOOK_HEIGHT_MOVEMENT_SPEED;
 	if (Abs(fHookHeightDelta) < fHookHeightChangeThisFrame) {
 		m_fHookHeight = fTargetHeight;
 		bHeightMovementFinished = true;
@@ -561,11 +561,11 @@ bool CCrane::GoTowardsTarget(float fAngleToTarget, float fDistanceToTarget, floa
 	return bAngleMovementFinished && bOffsetMovementFinished && bHeightMovementFinished;
 }
 
-bool CCrane::GoTowardsHeightTarget(float fTargetHeight, float fSpeedMultiplier)
+bool CCrane::GoTowardsHeightTarget(Real fTargetHeight, Real fSpeedMultiplier)
 {
 	bool bHeightMovementFinished;
-	float fHookHeightDelta = fTargetHeight - m_fHookHeight;
-	float fHookHeightChangeThisFrame = fSpeedMultiplier * CTimer::GetTimeStep() * HOOK_HEIGHT_MOVEMENT_SPEED;
+	Real fHookHeightDelta = fTargetHeight - m_fHookHeight;
+	Real fHookHeightChangeThisFrame = fSpeedMultiplier * CTimer::GetTimeStep() * HOOK_HEIGHT_MOVEMENT_SPEED;
 	if (Abs(fHookHeightDelta) < fHookHeightChangeThisFrame) {
 		m_fHookHeight = fTargetHeight;
 		bHeightMovementFinished = true;
@@ -579,14 +579,14 @@ bool CCrane::GoTowardsHeightTarget(float fTargetHeight, float fSpeedMultiplier)
 	return bHeightMovementFinished;
 }
 
-void CCrane::FindParametersForTarget(float X, float Y, float Z, float* pAngle, float* pDistance, float* pHeight)
+void CCrane::FindParametersForTarget(Real X, Real Y, Real Z, Real* pAngle, Real* pDistance, Real* pHeight)
 {
 	*pAngle = CGeneral::GetATanOfXY(X - m_pCraneEntity->GetPosition().x, Y - m_pCraneEntity->GetPosition().y);
 	*pDistance = ((CVector2D(X, Y) - (CVector2D)m_pCraneEntity->GetPosition())).Magnitude();
 	*pHeight = Z;
 }
 
-void CCrane::CalcHookCoordinates(float* pX, float* pY, float* pZ)
+void CCrane::CalcHookCoordinates(Real* pX, Real* pY, Real* pZ)
 {
 	*pX = Cos(m_fHookAngle) * m_fHookOffset + m_pCraneEntity->GetPosition().x;
 	*pY = Sin(m_fHookAngle) * m_fHookOffset + m_pCraneEntity->GetPosition().y;

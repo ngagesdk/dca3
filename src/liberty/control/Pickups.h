@@ -129,7 +129,7 @@ class CPacManPickups
 public:
 	static void Init(void);
 	static void Update(void);
-	static void GeneratePMPickUps(CVector, float, int16, uint8);
+	static void GeneratePMPickUps(CVector, Real, int16, uint8);
 	static void GeneratePMPickUpsForRace(int32);
 	static void GenerateOnePMPickUp(CVector);
 	static void Render(void);
@@ -139,7 +139,7 @@ public:
 	static void ResetPowerPillsEatenInRace(void);
 	static void ClearPMPickUps(void);
 	static void CleanUpPacManStuff(void);
-	static void StartPacManScramble(CVector, float, int16);
+	static void StartPacManScramble(CVector, Real, int16);
 	static uint32 QueryPowerPillsCarriedByPlayer(void);
 	static void ResetPowerPillsCarriedByPlayer(void);
 

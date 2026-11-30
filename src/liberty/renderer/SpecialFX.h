@@ -82,13 +82,13 @@ public:
 	uint16 m_nPulsePeriod;
 	int16 m_nRotateRate;
 	uint32 m_nStartTime;
-	float m_fPulseFraction;
-	float m_fStdSize;
-	float m_fSize;
-	float m_fBrightness;
-	float m_fCameraRange;
+	Real m_fPulseFraction;
+	Real m_fStdSize;
+	Real m_fSize;
+	Real m_fBrightness;
+	Real m_fCameraRange;
 
-	bool AddMarker(uint32 identifier, uint16 type, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate);
+	bool AddMarker(uint32 identifier, uint16 type, Real fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, Real pulseFraction, int16 rotateRate);
 	void DeleteMarkerObject();
 	void Render();
 };
@@ -98,8 +98,8 @@ class C3dMarkers
 public:
 	static void Init();
 	static void Shutdown();
-	static C3dMarker *PlaceMarker(uint32 id, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate);
-	static void PlaceMarkerSet(uint32 id, uint16 type, CVector &pos, float size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, float pulseFraction, int16 rotateRate);
+	static C3dMarker *PlaceMarker(uint32 id, uint16 type, CVector &pos, Real size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, Real pulseFraction, int16 rotateRate);
+	static void PlaceMarkerSet(uint32 id, uint16 type, CVector &pos, Real size, uint8 r, uint8 g, uint8 b, uint8 a, uint16 pulsePeriod, Real pulseFraction, int16 rotateRate);
 	static void Render();
 	static void Update();
 
@@ -140,7 +140,7 @@ public:
 	CVector m_up;
 	CVector m_side;
 	CVector m_front;
-	float m_camDist;
+	Real m_camDist;
 	uint8 m_type;
 	uint8 m_red;
 	uint8 m_green;
@@ -171,7 +171,7 @@ class CShinyText
 public:
 	CVector m_verts[4];
 	CVector2D m_texCoords[4];
-	float m_camDist;
+	Real m_camDist;
 	uint8 m_type;
 	uint8 m_red;
 	uint8 m_green;
@@ -185,8 +185,8 @@ class CShinyTexts
 public:
 	static void Init(void);
 	static void RegisterOne(CVector p0, CVector p1, CVector p2, CVector p3,
-		float u0, float v0, float u1, float v1, float u2, float v2, float u3, float v3,
-		uint8 type, uint8 red, uint8 green, uint8 blue, float maxDist);
+		Real u0, Real v0, Real u1, Real v1, Real u2, Real v2, Real u3, Real v3,
+		uint8 type, uint8 red, uint8 green, uint8 blue, Real maxDist);
 	static void Render(void);
 	static void RenderOutGeometryBuffer(void);
 };
@@ -199,8 +199,8 @@ class CMoneyMessage
 	CVector	m_vecPosition;
 	wchar	m_aText[16];
 	CRGBA	m_Colour;
-	float	m_fSize;
-	float	m_fOpacity;
+	Real	m_fSize;
+	Real	m_fOpacity;
 public:
 	void Render();
 };
@@ -211,14 +211,14 @@ class CMoneyMessages
 public:
 	static void Init();
 	static void Render();
-	static void	RegisterOne(CVector vecPos, const char *pText, uint8 bRed, uint8 bGreen, uint8 bBlue, float fSize, float fOpacity);
+	static void	RegisterOne(CVector vecPos, const char *pText, uint8 bRed, uint8 bGreen, uint8 bBlue, Real fSize, Real fOpacity);
 };
 
 class CSpecialParticleStuff
 {
 	static uint32 BoatFromStart;
 public:
-	static void CreateFoamAroundObject(CMatrix*, float, float, float, int32);
+	static void CreateFoamAroundObject(CMatrix*, Real, Real, Real, int32);
 	static void StartBoatFoamAnimation();
 	static void UpdateBoatFoamAnimation(CMatrix*);
 };

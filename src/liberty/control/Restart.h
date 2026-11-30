@@ -5,12 +5,12 @@
 class CRestart
 {
 public:
-	static void AddPoliceRestartPoint(const CVector&, float);
-	static void AddHospitalRestartPoint(const CVector&, float);
-	static void OverrideNextRestart(const CVector&, float);
+	static void AddPoliceRestartPoint(const CVector&, Real);
+	static void AddHospitalRestartPoint(const CVector&, Real);
+	static void OverrideNextRestart(const CVector&, Real);
 
-	static void FindClosestHospitalRestartPoint(const CVector &, CVector *, float *);
-	static void FindClosestPoliceRestartPoint(const CVector &, CVector *, float *);
+	static void FindClosestHospitalRestartPoint(const CVector &, CVector *, Real *);
+	static void FindClosestPoliceRestartPoint(const CVector &, CVector *, Real *);
 	static void Initialise();
 	static void CancelOverrideRestart();
 
@@ -24,13 +24,13 @@ public:
 
 	static bool bOverrideRestart;
 	static CVector OverridePosition;
-	static float OverrideHeading;
+	static Real OverrideHeading;
 
 	static CVector HospitalRestartPoints[NUM_RESTART_POINTS];
-	static float HospitalRestartHeadings[NUM_RESTART_POINTS];
+	static Real HospitalRestartHeadings[NUM_RESTART_POINTS];
 	static uint16 NumberOfHospitalRestarts;
 
 	static CVector PoliceRestartPoints[NUM_RESTART_POINTS];
-	static float PoliceRestartHeadings[NUM_RESTART_POINTS];
+	static Real PoliceRestartHeadings[NUM_RESTART_POINTS];
 	static uint16 NumberOfPoliceRestarts;
 };

@@ -132,7 +132,7 @@ CFallingGlassPane::Update(void)
 void
 CFallingGlassPane::Render(void)
 {
-	float distToCamera = (TheCamera.GetPosition() - GetPosition()).Magnitude();
+	Real distToCamera = (TheCamera.GetPosition() - GetPosition()).Magnitude();
 
 	CVector fwdNorm = GetForward();
 	fwdNorm.Normalise();
@@ -144,7 +144,7 @@ CFallingGlassPane::Render(void)
 	uint16 time = Clamp(CTimer::GetTimeInMilliseconds() - m_nTimer, 0, 500);
 #endif
 
-	uint8 color = int32( float(alpha) * (float(time) / 500) );
+	uint8 color = int32( Real(alpha) * (Real(time) / 500) );
 
 	if ( TempBufferIndicesStoredHiLight >= TEMPBUFFERINDEXHILIGHTSIZE-7 || TempBufferVerticesStoredHiLight >= TEMPBUFFERVERTHILIGHTSIZE-4 )
 		CGlass::RenderHiLightPolys();
@@ -301,21 +301,21 @@ CGlass::FindFreePane(void)
 
 void
 CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector right, CVector speed, CVector point,
-								float moveSpeed, bool cracked, bool explosion)
+								Real moveSpeed, bool cracked, bool explosion)
 {
-	float upLen    = up.Magnitude();
-	float rightLen = right.Magnitude();
+	Real upLen    = up.Magnitude();
+	Real rightLen = right.Magnitude();
 
-	float upSteps = upLen + 0.75f;
+	Real upSteps = upLen + 0.75f;
 	if ( upSteps < 1.0f ) upSteps = 1.0f;
 
-	float rightSteps = rightLen + 0.75f;
+	Real rightSteps = rightLen + 0.75f;
 	if ( rightSteps < 1.0f ) rightSteps = 1.0f;
 
-	uint32 ysteps = (uint32)upSteps;
+	uint32 ysteps = (uint32)(int32)upSteps;
 	if ( ysteps > 3 ) ysteps = 3;
 
-	uint32 xsteps = (uint32)rightSteps;
+	uint32 xsteps = (uint32)(int32)rightSteps;
 	if ( xsteps > 3 ) xsteps = 3;
 
 	if ( explosion )
@@ -324,19 +324,19 @@ CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector rig
 		if ( xsteps > 1 ) xsteps = 1;
 	}
 
-	float upScl    = upLen    / float(ysteps);
-	float rightScl = rightLen / float(xsteps);
+	Real upScl    = upLen    / Real(ysteps);
+	Real rightScl = rightLen / Real(xsteps);
 
 	bool bZFound;
-	float groundZ = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z, &bZFound);
+	Real groundZ = CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z, &bZFound);
 	if ( !bZFound ) groundZ = pos.z - 2.0f;
 
 	for ( uint32 y = 0; y < ysteps; y++  )
 	{
 		for ( uint32 x = 0; x < xsteps; x++ )
 		{
-			float stepy = float(y) * upLen    / float(ysteps);
-			float stepx = float(x) * rightLen / float(xsteps);
+			Real stepy = Real(y) * upLen    / Real(ysteps);
+			Real stepx = Real(x) * rightLen / Real(xsteps);
 
 			for ( int32 i = 0; i < NUM_GLASSTRIANGLES; i++ )
 			{
@@ -360,8 +360,8 @@ CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector rig
 										+ up    / upLen    * (upScl    * CentersWithTriangle[i].y + stepy)
 										+ pos;
 
-					pane->m_vecMoveSpeed.x = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0015f + speed.x;
-					pane->m_vecMoveSpeed.y = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.0015f + speed.y;
+					pane->m_vecMoveSpeed.x = Real((CGeneral::GetRandomNumber() & 127) - 64) * 0.0015f + speed.x;
+					pane->m_vecMoveSpeed.y = Real((CGeneral::GetRandomNumber() & 127) - 64) * 0.0015f + speed.y;
 					pane->m_vecMoveSpeed.z = 0.0f + speed.z;
 
 					if ( moveSpeed != 0.0f )
@@ -372,9 +372,9 @@ CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector rig
 						pane->m_vecMoveSpeed += moveSpeed * dist;
 					}
 
-					pane->m_vecTurn.x = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
-					pane->m_vecTurn.y = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
-					pane->m_vecTurn.z = float((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
+					pane->m_vecTurn.x = Real((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
+					pane->m_vecTurn.y = Real((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
+					pane->m_vecTurn.z = Real((CGeneral::GetRandomNumber() & 127) - 64) * 0.002f;
 
 					switch ( type )
 					{
@@ -382,14 +382,14 @@ CGlass::GeneratePanesForWindow(uint32 type, CVector pos, CVector up, CVector rig
 							pane->m_nTimer = CTimer::GetTimeInMilliseconds();
 							break;
 						case 1:
-							float dist = (pane->GetPosition() - point).Magnitude();
-							pane->m_nTimer = uint32(dist*100 + CTimer::GetTimeInMilliseconds());
+							Real dist = (pane->GetPosition() - point).Magnitude();
+							pane->m_nTimer = RealMulToInt(dist, 100) + CTimer::GetTimeInMilliseconds();
 							break;
 					}
 
 					pane->m_fGroundZ = groundZ;
 					pane->m_bShattered = cracked;
-					pane->m_fStep = upLen / float(ysteps);
+					pane->m_fStep = upLen / Real(ysteps);
 					pane->m_bActive = true;
 				}
 			}
@@ -419,7 +419,7 @@ CGlass::RenderEntityInGlass(CEntity *entity)
 	if ( object->bGlassBroken )
 		return;
 
-	float distToCamera = (TheCamera.GetPosition() - object->GetPosition()).Magnitude();
+	Real distToCamera = (TheCamera.GetPosition() - object->GetPosition()).Magnitude();
 
 	if ( distToCamera > 40.0f )
 		return;
@@ -494,9 +494,9 @@ CGlass::RenderEntityInGlass(CEntity *entity)
 		RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredReflection + 2], color, color, color, color);
 		RwIm3DVertexSetRGBA (&TempBufferRenderVertices[TempBufferVerticesStoredReflection + 3], color, color, color, color);
 
-		float FwdAngle = CGeneral::GetATanOfXY(TheCamera.GetForward().x, TheCamera.GetForward().y);
-		float v = 2.0f * TheCamera.GetForward().z * 0.2f;
-		float u = float(object->m_randomSeed & 15) * 0.02f + (FwdAngle / TWOPI);
+		Real FwdAngle = CGeneral::GetATanOfXY(TheCamera.GetForward().x, TheCamera.GetForward().y);
+		Real v = 2.0f * TheCamera.GetForward().z * 0.2f;
+		Real u = Real(object->m_randomSeed & 15) * 0.02f + (FwdAngle / TWOPI);
 
 		RwIm3DVertexSetU    (&TempBufferRenderVertices[TempBufferVerticesStoredReflection + 0], u);
 		RwIm3DVertexSetV    (&TempBufferRenderVertices[TempBufferVerticesStoredReflection + 0], v);
@@ -535,8 +535,8 @@ CGlass::CalcAlphaWithNormal(CVector *normal)
 {
 	ASSERT(normal!=nil);
 	
-	float fwdDir = 2.0f * DotProduct(*normal, TheCamera.GetForward());
-	float fwdDot = DotProduct(TheCamera.GetForward()-fwdDir*(*normal), CVector(0.57f, 0.57f, -0.57f));
+	Real fwdDir = 2.0f * DotProduct(*normal, TheCamera.GetForward());
+	Real fwdDot = DotProduct(TheCamera.GetForward()-fwdDir*(*normal), CVector(0.57f, 0.57f, -0.57f));
 	return int32(Lerp(fwdDot*fwdDot*fwdDot*fwdDot*fwdDot*fwdDot, 20.0f, 255.0f));
 }
 
@@ -607,7 +607,7 @@ CGlass::RenderReflectionPolys(void)
 }
 
 void
-CGlass::WindowRespondsToCollision(CEntity *entity, float amount, CVector speed, CVector point, bool explosion)
+CGlass::WindowRespondsToCollision(CEntity *entity, Real amount, CVector speed, CVector point, bool explosion)
 {
 	ASSERT(entity!=nil);
 	
@@ -626,12 +626,12 @@ CGlass::WindowRespondsToCollision(CEntity *entity, float amount, CVector speed, 
 	CVector c = object->GetMatrix() * col->vertices[2].Get();
 	CVector d = object->GetMatrix() * col->vertices[3].Get();
 
-	float minx = Min(Min(a.x, b.x), Min(c.x, d.x));
-	float maxx = Max(Max(a.x, b.x), Max(c.x, d.x));
-	float miny = Min(Min(a.y, b.y), Min(c.y, d.y));
-	float maxy = Max(Max(a.y, b.y), Max(c.y, d.y));
-	float minz = Min(Min(a.z, b.z), Min(c.z, d.z));
-	float maxz = Max(Max(a.z, b.z), Max(c.z, d.z));
+	Real minx = Min(Min(a.x, b.x), Min(c.x, d.x));
+	Real maxx = Max(Max(a.x, b.x), Max(c.x, d.x));
+	Real miny = Min(Min(a.y, b.y), Min(c.y, d.y));
+	Real maxy = Max(Max(a.y, b.y), Max(c.y, d.y));
+	Real minz = Min(Min(a.z, b.z), Min(c.z, d.z));
+	Real maxz = Max(Max(a.z, b.z), Max(c.z, d.z));
 
 
 	if ( amount > 300.0f )
@@ -660,7 +660,7 @@ CGlass::WindowRespondsToCollision(CEntity *entity, float amount, CVector speed, 
 }
 
 void
-CGlass::WindowRespondsToSoftCollision(CEntity *entity, float amount)
+CGlass::WindowRespondsToSoftCollision(CEntity *entity, Real amount)
 {
 	ASSERT(entity!=nil);
 	
@@ -704,7 +704,7 @@ CGlass::WindowRespondsToExplosion(CEntity *entity, CVector point)
 
 	CVector distToGlass = object->GetPosition() - point;
 
-	float fDistToGlass = distToGlass.Magnitude();
+	Real fDistToGlass = distToGlass.Magnitude();
 
 	if ( fDistToGlass < 10.0f )
 	{

@@ -38,7 +38,7 @@ class CPtrList;
 // unused
 struct BlockedRange
 {
-	float a, b;	// unknown
+	Real a, b;	// unknown
 	BlockedRange *prev, *next;
 };
 
@@ -64,7 +64,7 @@ class CRenderer
 	static BlockedRange *pFullBlockedRanges;
 	static BlockedRange *pEmptyBlockedRanges;
 public:
-	static float ms_lodDistScale;
+	static Real ms_lodDistScale;
 	static bool m_loadingPriority;
 
 	static void Init(void);
@@ -111,7 +111,7 @@ public:
 	static void ClearForFrame(void);
 	static void RenderPeds(void);
 	static void RenderVehicles(void);	// also renders peds in LCS
-	static void RenderOneBuilding(CEntity *ent, float camdist = 0.0f);
+	static void RenderOneBuilding(CEntity *ent, Real camdist = 0.0f);
 	static void RenderWorld(int pass);	// like cWorldStream::Render(int)
 	static void RenderWater(void);	// keep-out polys and water
 #endif

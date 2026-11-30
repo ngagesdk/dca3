@@ -7,10 +7,10 @@
 void
 CPedPlacement::FindZCoorForPed(CVector* pos)
 {
-	float zForPed;
-	float startZ = pos->z - 100.0f;
-	float foundColZ = -100.0f;
-	float foundColZ2 = -100.0f;
+	Real zForPed;
+	Real startZ = pos->z - 100.0f;
+	Real foundColZ = -100.0f;
+	Real foundColZ2 = -100.0f;
 	CColPoint foundCol;
 	CEntity* foundEnt;
 

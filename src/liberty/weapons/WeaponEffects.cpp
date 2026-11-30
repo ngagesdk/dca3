@@ -53,7 +53,7 @@ CWeaponEffects::Shutdown(void)
 }
 
 void
-CWeaponEffects::MarkTarget(CVector pos, uint8 red, uint8 green, uint8 blue, uint8 alpha, float size)
+CWeaponEffects::MarkTarget(CVector pos, uint8 red, uint8 green, uint8 blue, uint8 alpha, Real size)
 {
 	gCrossHair.m_bActive = true;
 	gCrossHair.m_vecPos = pos;
@@ -82,12 +82,12 @@ CWeaponEffects::Render(void)
 		RwRenderStateSet(rwRENDERSTATETEXTURERASTER,     (void *)gpCrossHairRaster);
 
 		RwV3d pos;
-		float w, h;
+		Real w, h;
 		if ( CSprite::CalcScreenCoors(gCrossHair.m_vecPos, &pos, &w, &h, true) )
 		{
 			PUSH_RENDERGROUP("CWeaponEffects::Render");
 
-			float recipz = 1.0f / pos.z;
+			Real recipz = 1.0f / pos.z;
 			CSprite::RenderOneXLUSprite(pos.x, pos.y, pos.z,
 				gCrossHair.m_fSize * w, gCrossHair.m_fSize * h,
 				gCrossHair.m_nRed, gCrossHair.m_nGreen, gCrossHair.m_nBlue, 255,

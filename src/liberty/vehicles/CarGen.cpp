@@ -155,7 +155,7 @@ void CCarGenerator::Process()
 	pVehicle->bExtendedRange = false;
 }
 
-void CCarGenerator::Setup(float x, float y, float z, float angle, int32 mi, int16 color1, int16 color2, uint8 force, uint8 alarm, uint8 lock, uint16 min_delay, uint16 max_delay)
+void CCarGenerator::Setup(Real x, Real y, Real z, Real angle, int32 mi, int16 color1, int16 color2, uint8 force, uint8 alarm, uint8 lock, uint16 min_delay, uint16 max_delay)
 {
 	CMatrix m1, m2, m3; /* Unused but present on stack, so I'll leave them. */
 	m_vecPos = CVector(x, y, z);
@@ -187,9 +187,9 @@ bool CCarGenerator::CheckForBlockage()
 bool CCarGenerator::CheckIfWithinRangeOfAnyPlayer()
 {
 	CVector2D direction = FindPlayerCentreOfWorld(CWorld::PlayerInFocus) - m_vecPos;
-	float distance = direction.Magnitude();
-	float farclip = 120.0f * TheCamera.GenerationDistMultiplier;
-	float nearclip = farclip - 20.0f;
+	Real distance = direction.Magnitude();
+	Real farclip = 120.0f * TheCamera.GenerationDistMultiplier;
+	Real nearclip = farclip - 20.0f;
 	if (distance >= farclip){
 		if (m_bIsBlocking)
 			m_bIsBlocking = false;
@@ -216,7 +216,7 @@ void CTheCarGenerators::Process()
 		GenerateEvenIfPlayerIsCloseCounter--;
 }
 
-int32 CTheCarGenerators::CreateCarGenerator(float x, float y, float z, float angle, int32 mi, int16 color1, int16 color2, uint8 force, uint8 alarm, uint8 lock, uint16 min_delay, uint16 max_delay)
+int32 CTheCarGenerators::CreateCarGenerator(Real x, Real y, Real z, Real angle, int32 mi, int16 color1, int16 color2, uint8 force, uint8 alarm, uint8 lock, uint16 min_delay, uint16 max_delay)
 {
 	CarGeneratorArray[NumOfCarGenerators].Setup(x, y, z, angle, mi, color1, color2, force, alarm, lock, min_delay, max_delay);
 	return NumOfCarGenerators++;

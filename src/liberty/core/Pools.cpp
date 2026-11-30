@@ -116,7 +116,7 @@ CPools::MakeSureSlotInObjectPoolIsEmpty(int32 slot)
 #if 0 // todo better
 		*newObject = *object;
 #else
-		memcpy(newObject, object, ms_pObjectPool->GetMaxEntrySize());
+		memcpy((void*)newObject, (const void*)object, ms_pObjectPool->GetMaxEntrySize());
 #endif
 		CWorld::Add(newObject);
 		object->m_rwObject = nil;
@@ -330,7 +330,7 @@ INITSAVEBUF
 			++nObjects;
 	}
 	*size = nObjects * (sizeof(int16) + sizeof(int) + sizeof(CCompressedMatrix) +
-		sizeof(float) + sizeof(CCompressedMatrix) + sizeof(int8) + 7 * sizeof(bool) + sizeof(float) +
+		sizeof(Real) + sizeof(CCompressedMatrix) + sizeof(int8) + 7 * sizeof(bool) + sizeof(Real) +
 		sizeof(int8) + sizeof(int8) + sizeof(uint32) + 2 * sizeof(uint32)) + sizeof(int);
 	CopyToBuf(buf, nObjects);
 	for (int i = 0; i < nPoolSize; i++) {

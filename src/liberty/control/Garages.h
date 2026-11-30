@@ -107,20 +107,20 @@ public:
 	bool m_bRecreateDoorOnNextRefresh;
 	bool m_bRotatedDoor;
 	bool m_bCameraFollowsPlayer;
-	float m_fX1;
-	float m_fX2;
-	float m_fY1;
-	float m_fY2;
-	float m_fZ1;
-	float m_fZ2;
-	float m_fDoorPos;
-	float m_fDoorHeight;
-	float m_fDoor1X;
-	float m_fDoor1Y;
-	float m_fDoor2X;
-	float m_fDoor2Y;
-	float m_fDoor1Z;
-	float m_fDoor2Z;
+	Real m_fX1;
+	Real m_fX2;
+	Real m_fY1;
+	Real m_fY2;
+	Real m_fZ1;
+	Real m_fZ2;
+	Real m_fDoorPos;
+	Real m_fDoorHeight;
+	Real m_fDoor1X;
+	Real m_fDoor1Y;
+	Real m_fDoor2X;
+	Real m_fDoor2Y;
+	Real m_fDoor1Z;
+	Real m_fDoor2Z;
 	uint32 m_nTimeToStartAction;
 	uint8 m_bCollectedCarsState;
 	CVehicle *m_pTarget;
@@ -133,8 +133,8 @@ public:
 	bool IsClosed() { return m_eGarageState == GS_FULLYCLOSED; }
 	bool IsUsed() { return m_eGarageType != GARAGE_NONE; }
 	void Update();
-	float GetGarageCenterX() { return (m_fX1 + m_fX2) / 2; }
-	float GetGarageCenterY() { return (m_fY1 + m_fY2) / 2; }
+	Real GetGarageCenterX() { return (m_fX1 + m_fX2) / 2; }
+	Real GetGarageCenterY() { return (m_fY1 + m_fY2) / 2; }
 	bool IsFar()
 	{ 
 #ifdef FIX_BUGS
@@ -150,11 +150,11 @@ public:
 	void RefreshDoorPointers(bool);
 	void UpdateCrusherAngle();
 	void UpdateDoorsHeight();
-	bool IsEntityEntirelyInside3D(CEntity*, float);
-	bool IsEntityEntirelyOutside(CEntity*, float);
+	bool IsEntityEntirelyInside3D(CEntity*, Real);
+	bool IsEntityEntirelyOutside(CEntity*, Real);
 	bool IsEntityEntirelyInside(CEntity*);
-	float CalcDistToGarageRectangleSquared(float, float);
-	float CalcSmallestDistToGarageDoorSquared(float, float);
+	Wide CalcDistToGarageRectangleSquared(Real, Real);
+	Wide CalcSmallestDistToGarageDoorSquared(Real, Real);
 	bool IsAnyOtherCarTouchingGarage(CVehicle* pException);
 	bool IsStaticPlayerCarEntirelyInside();
 	bool IsPlayerOutsideGarage();
@@ -164,15 +164,15 @@ public:
 	bool MarkThisCarAsCollectedForCraig(int32);
 	bool HasCraigCollectedThisCar(int32);
 	bool IsGarageEmpty();
-	void UpdateCrusherShake(float, float);
+	void UpdateCrusherShake(Real, Real);
 	int32 CountCarsWithCenterPointWithinGarage(CEntity* pException);
 	void RemoveCarsBlockingDoorNotInside();
 	void StoreAndRemoveCarsForThisHideout(CStoredCar*, int32);
 	bool RestoreCarsForThisHideout(CStoredCar*);
 	bool IsEntityTouching3D(CEntity*);
-	bool EntityHasASphereWayOutsideGarage(CEntity*, float);
+	bool EntityHasASphereWayOutsideGarage(CEntity*, Real);
 	bool IsAnyOtherPedTouchingGarage(CPed* pException);
-	void BuildRotatedDoorMatrix(CEntity*, float);
+	void BuildRotatedDoorMatrix(CEntity*, Real);
 	void FindDoorsEntities();
 	void FindDoorsEntitiesSectorList(CPtrList&, bool);
 	void PlayerArrestedOrDied();
@@ -253,7 +253,7 @@ public:
 	static void StopCarFromBlowingUp(CAutomobile*);
 
 	static bool IsCarSprayable(CVehicle*);
-	static float FindDoorHeightForMI(int32);
+	static Real FindDoorHeightForMI(int32);
 	static void CloseHideOutGaragesBeforeSave(void);
 	static int32 CountCarsInHideoutGarage(uint8);
 	static int32 FindMaxNumStoredCarsForGarage(uint8);

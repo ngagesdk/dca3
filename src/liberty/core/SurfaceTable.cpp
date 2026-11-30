@@ -6,7 +6,7 @@
 #include "Collision.h"
 #include "SurfaceTable.h"
 
-float CSurfaceTable::ms_aAdhesiveLimitTable[NUMADHESIVEGROUPS][NUMADHESIVEGROUPS];
+Real CSurfaceTable::ms_aAdhesiveLimitTable[NUMADHESIVEGROUPS][NUMADHESIVEGROUPS];
 
 void
 CSurfaceTable::Initialise(Const char *filename)
@@ -14,7 +14,7 @@ CSurfaceTable::Initialise(Const char *filename)
 	int lineno, fieldno;
 	char *line;
 	char surfname[256];
-	float adhesiveLimit;
+	Real adhesiveLimit;
 
 	CFileMgr::SetDir("");
 	CFileMgr::LoadFile(filename, work_buff, sizeof(work_buff), "r");
@@ -41,7 +41,7 @@ CSurfaceTable::Initialise(Const char *filename)
 				line++;
 			adhesiveLimit = 0.0f;
 			if(*line != '-')
-				sscanf(line, "%f", &adhesiveLimit);
+				adhesiveLimit = ReadReal(line);
 			// skip what we just read
 			while(!(*line == ' ' || *line == '\t' || *line == ',' || *line == '\n'))
 				line++;
@@ -93,7 +93,7 @@ CSurfaceTable::GetAdhesionGroup(uint8 surfaceType)
 	}
 }
 
-float
+Real
 CSurfaceTable::GetWetMultiplier(uint8 surfaceType)
 {
 	switch(surfaceType){
@@ -136,7 +136,7 @@ CSurfaceTable::GetWetMultiplier(uint8 surfaceType)
 	}
 }
 
-float
+Real
 CSurfaceTable::GetAdhesiveLimit(CColPoint &colpoint)
 {
 	return ms_aAdhesiveLimitTable[GetAdhesionGroup(colpoint.surfaceB)][GetAdhesionGroup(colpoint.surfaceA)];

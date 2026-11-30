@@ -4,12 +4,12 @@ class CCullZone
 {
 public:
 	CVector position;
-	float minx;
-	float maxx;
-	float miny;
-	float maxy;
-	float minz;
-	float maxz;
+	Real minx;
+	Real maxx;
+	Real miny;
+	Real maxy;
+	Real minz;
+	Real maxz;
 
 	int32 m_indexStart;
 	int16 m_groupIndexCount[3];	// only useful during resolution stage
@@ -28,11 +28,11 @@ public:
 
 	static bool TestLine(CVector vec1, CVector vec2);
 	static bool DoThoroughLineTest(CVector vec1, CVector vec2, CEntity *testEntity);
-	float CalcDistToCullZoneSquared(float x, float y);
-	float CalcDistToCullZone(float x, float y) { return Sqrt(CalcDistToCullZoneSquared(x, y)); };
+	Wide CalcDistToCullZoneSquared(Real x, Real y);
+	Real CalcDistToCullZone(Real x, Real y) { return Sqrt(CalcDistToCullZoneSquared(x, y)); };
 	bool IsEntityCloseEnoughToZone(CEntity* entity, bool checkLevel);
-	bool PointFallsWithinZone(CVector pos, float radius);
-	bool TestEntityVisibilityFromCullZone(CEntity *entity, float extraDist, CEntity *LODentity);
+	bool PointFallsWithinZone(CVector pos, Real radius);
+	bool TestEntityVisibilityFromCullZone(CEntity *entity, Real extraDist, CEntity *LODentity);
 	void FindTestPoints();
 
 	void GetGroupStartAndSize(int32 groupid, int32 &start, int32 &size) {
@@ -71,12 +71,12 @@ enum eZoneAttribs
 
 struct CAttributeZone
 {
-	float minx;
-	float maxx;
-	float miny;
-	float maxy;
-	float minz;
-	float maxz;
+	Real minx;
+	Real maxx;
+	Real miny;
+	Real maxy;
+	Real minz;
+	Real maxz;
 	int16 attributes;
 	int16 wantedLevel;
 };
@@ -109,9 +109,9 @@ public:
 	static CAttributeZone *FindZoneWithStairsAttributeForPlayer(void);
 	static void MarkSubwayAsInvisible(bool visible);
 	static void AddCullZone(CVector const &position,
-		float minx, float maxx,
-		float miny, float maxy,
-		float minz, float maxz,
+		Real minx, Real maxx,
+		Real miny, Real maxy,
+		Real minz, Real maxz,
 		uint16 flag, int16 wantedLevel);
 	static bool CamCloseInForPlayer(void) { return (CurrentFlags_Player & ATTRZONE_CAMCLOSEIN) != 0; }
 	static bool CamStairsForPlayer(void) { return (CurrentFlags_Player & ATTRZONE_STAIRS) != 0; }

@@ -93,7 +93,7 @@ CEmergencyPed::ProcessControl(void)
 void
 CEmergencyPed::FiremanAI(void)
 {
-	float fireDist;
+	Real fireDist;
 	CFire *nearestFire;
 
 	switch (m_nEmergencyPedState) {
@@ -173,7 +173,7 @@ CEmergencyPed::FiremanAI(void)
 void
 CEmergencyPed::MedicAI(void)
 {
-	float distToEmergency;
+	Real distToEmergency;
 	if (!bInVehicle && IsPedInControl()) {
 		ScanForThreats();
 		if (m_threatEntity && m_threatEntity->IsPed() && ((CPed*)m_threatEntity)->IsPlayer()) {
@@ -276,7 +276,7 @@ CEmergencyPed::MedicAI(void)
 						}
 						m_pRevivedPed->m_pedIK.GetComponentPosition(midPos, PED_MID);
 						m_pRevivedPed->m_pedIK.GetComponentPosition(headPos, PED_HEAD);
-						SetSeek((headPos + midPos) * 0.5f, nearestAccident->m_nMedicsPerformingCPR * 0.5f + 1.0f);
+						SetSeek((headPos + midPos) * 0.5f, Real(nearestAccident->m_nMedicsPerformingCPR) * 0.5f + 1.0f);
 						SetObjective(OBJECTIVE_NONE);
 						bIsRunning = true;
 						--m_pAttendedAccident->m_nMedicsAttending;

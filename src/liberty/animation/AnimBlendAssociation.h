@@ -39,11 +39,11 @@ public:
 	// NB: Order of these depends on order of nodes in Clump this was built from
 	CAnimBlendNode *nodes;
 	CAnimBlendHierarchy *hierarchy;
-	float blendAmount;
-	float blendDelta;	// how much blendAmount changes over time
-	float currentTime;
-	float speed;
-	float timeStep;
+	Real blendAmount;
+	Real blendDelta;	// how much blendAmount changes over time
+	Real currentTime;
+	Real speed;
+	Real timeStep;
 	int32 animId;
 	int32 flags;
 	int32 callbackType;
@@ -57,7 +57,7 @@ public:
 	bool HasTranslation(void) { return !!(flags & ASSOC_HAS_TRANSLATION); }
 	bool HasXTranslation(void) { return !!(flags & ASSOC_HAS_X_TRANSLATION); }
 
-	float GetBlendAmount(float weight) { return IsPartial() ? blendAmount : blendAmount*weight; }
+	Real GetBlendAmount(Real weight) { return IsPartial() ? blendAmount : blendAmount*weight; }
 	CAnimBlendNode *GetNode(int i) { return &nodes[i]; }
 
 	CAnimBlendAssociation(void);
@@ -70,18 +70,18 @@ public:
 	void FreeAnimBlendNodeArray(void);
 	void Init(RpClump *clump, CAnimBlendHierarchy *hier);
 	void Init(CAnimBlendAssociation &assoc);
-	void SetBlend(float amount, float delta);
+	void SetBlend(Real amount, Real delta);
 	void SetFinishCallback(void (*callback)(CAnimBlendAssociation*, void*), void *arg);
 	void SetDeleteCallback(void (*callback)(CAnimBlendAssociation*, void*), void *arg);
-	void SetCurrentTime(float time);
+	void SetCurrentTime(Real time);
 	void SyncAnimation(CAnimBlendAssociation *other);
-	void Start(float time);
-	bool UpdateTime(float timeDelta, float relSpeed);
-	bool UpdateBlend(float timeDelta);
+	void Start(Real time);
+	bool UpdateTime(Real timeDelta, Real relSpeed);
+	bool UpdateBlend(Real timeDelta);
 
 	void SetRun(void) { flags |= ASSOC_RUNNING; }
 
-	inline float GetTimeLeft() { return hierarchy->totalLength - currentTime; }
+	inline Real GetTimeLeft() { return hierarchy->totalLength - currentTime; }
 
 	static CAnimBlendAssociation *FromLink(CAnimBlendLink *l) {
 		return (CAnimBlendAssociation*)((uint8*)l - offsetof(CAnimBlendAssociation, link));

@@ -55,8 +55,8 @@ public:
 	uint16              m_nFrameCounter;
 	uint16              m_nState;
 	CVector             m_vecTarget;
-	float               m_fRandVal;
-	float               m_fSize;
+	Real               m_fRandVal;
+	Real               m_fSize;
 	CRGBA               m_Color;
 	uint8               m_bRemove;
 	int8                m_nCreationChance;
@@ -71,9 +71,9 @@ public:
 	static void Initialise(void);
 	
 	static CParticleObject *AddObject(uint16 type, CVector const &pos,                                                                          uint8 remove);
-	static CParticleObject *AddObject(uint16 type, CVector const &pos,                        float size,                                       uint8 remove);
-	static CParticleObject *AddObject(uint16 type, CVector const &pos, CVector const &target, float size,                                       uint8 remove);
-	static CParticleObject *AddObject(uint16 type, CVector const &pos, CVector const &target, float size, uint32 lifeTime, RwRGBA const &color, uint8 remove);
+	static CParticleObject *AddObject(uint16 type, CVector const &pos,                        Real size,                                       uint8 remove);
+	static CParticleObject *AddObject(uint16 type, CVector const &pos, CVector const &target, Real size,                                       uint8 remove);
+	static CParticleObject *AddObject(uint16 type, CVector const &pos, CVector const &target, Real size, uint32 lifeTime, RwRGBA const &color, uint8 remove);
 	
 	void RemoveObject(void);
 	

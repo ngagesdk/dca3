@@ -14,33 +14,33 @@ class CBoat : public CVehicle
 {
 public:
 	// 0x288
-	float m_fThrustZ;
-	float m_fThrustY;
+	Real m_fThrustZ;
+	Real m_fThrustY;
 	CVector m_vecMoveRes;
 	CVector m_vecTurnRes;
-	float m_fMovingRotation;
+	Real m_fMovingRotation;
 	int32 m_boat_unused1;
 	RwFrame *m_aBoatNodes[NUM_BOAT_NODES];
 	uint8 bBoatInWater : 1;
 	uint8 bPropellerInWater : 1;
 	bool m_bIsAnchored;
-	float m_fOrientation;
+	Real m_fOrientation;
 	int32 m_boat_unused2;
-	float m_fDamage;
+	Real m_fDamage;
 	CEntity *m_pSetOnFireEntity;
 	bool m_boat_unused3;
-	float m_fAccelerate;
-	float m_fBrake;
-	float m_fSteeringLeftRight;
+	Real m_fAccelerate;
+	Real m_fBrake;
+	Real m_fSteeringLeftRight;
 	uint8 m_nPadID;
 	int32 m_boat_unused4;
-	float m_fVolumeUnderWater;
+	Real m_fVolumeUnderWater;
 	CVector m_vecBuoyancePoint;
-	float m_fPrevVolumeUnderWater;
+	Real m_fPrevVolumeUnderWater;
 	int16 m_nDeltaVolumeUnderWater;
 	uint16 m_nNumWakePoints;
 	CVector2D m_avec2dWakePoints[32];
-	float m_afWakePointLifeTime[32];
+	Real m_afWakePointLifeTime[32];
 
 	CBoat(int, uint8);
 
@@ -62,8 +62,8 @@ public:
 
 	static CBoat *apFrameWakeGeneratingBoats[4];
 	
-	static bool IsSectorAffectedByWake(CVector2D sector, float fSize, CBoat **apBoats);
-	static float IsVertexAffectedByWake(CVector vecVertex, CBoat *pBoat);
+	static bool IsSectorAffectedByWake(CVector2D sector, Real fSize, CBoat **apBoats);
+	static Real IsVertexAffectedByWake(CVector vecVertex, CBoat *pBoat);
 	static void FillBoatList(void);
 
 #ifdef COMPATIBLE_SAVES
@@ -76,6 +76,6 @@ public:
 
 VALIDATE_SIZE(CBoat, 0x484);
 
-extern float MAX_WAKE_LENGTH;
-extern float MIN_WAKE_INTERVAL;
-extern float WAKE_LIFETIME;
+extern Real MAX_WAKE_LENGTH;
+extern Real MIN_WAKE_INTERVAL;
+extern Real WAKE_LIFETIME;

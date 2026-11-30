@@ -52,7 +52,7 @@ CRoadBlocks::GenerateRoadBlockCopsForCar(CVehicle* pVehicle, int32 roadBlockType
 	if (!pEntityToAttack)
 		pEntityToAttack = (CEntity*)FindPlayerPed();
 	CColModel* pPoliceColModel = CModelInfo::GetColModel(MI_POLICE);
-	float fRadius = pVehicle->GetBoundRadius() / pPoliceColModel->boundingSphere.radius;
+	Real fRadius = pVehicle->GetBoundRadius() / pPoliceColModel->boundingSphere.radius;
 	for (int32 i = 0; i < 2; i++) {
 		const int32 roadBlockIndex = i + 2 * roadBlockType;
 		CVector posForZ = pVehicle->GetMatrix() * (fRadius * vecRoadBlockOffets[roadBlockIndex]);
@@ -120,7 +120,7 @@ CRoadBlocks::GenerateRoadBlocks(void)
 				InOrOut[nRoadblockNode] = true;
 				if (FindPlayerVehicle() && (CGeneral::GetRandomNumber() & 0x7F) < FindPlayerPed()->m_pWanted->m_RoadblockDensity) {
 					CWanted *pPlayerWanted = FindPlayerPed()->m_pWanted;
-					float fMapObjectRadius = 2.0f * mapObject->GetColModel()->boundingBox.max.x;
+					Real fMapObjectRadius = 2.0f * mapObject->GetColModel()->boundingBox.max.x;
 					int32 vehicleId = MI_POLICE;
 					if (pPlayerWanted->AreArmyRequired())
 						vehicleId = MI_BARRACKS;
@@ -131,28 +131,28 @@ CRoadBlocks::GenerateRoadBlocks(void)
 					if (!CStreaming::HasModelLoaded(vehicleId))
 						vehicleId = MI_POLICE;
 					CColModel *pVehicleColModel = CModelInfo::GetColModel(vehicleId);
-					float fModelRadius = 2.0f * pVehicleColModel->boundingSphere.radius + 0.25f;
+					Real fModelRadius = 2.0f * pVehicleColModel->boundingSphere.radius + 0.25f;
 					int16 radius = (int16)(fMapObjectRadius / fModelRadius);
 					if (radius >= 6)
 						continue;
 					CVector2D vecDistanceToCamera = TheCamera.GetPosition() - mapObject->GetPosition();
-					float fDotProduct = DotProduct2D(vecDistanceToCamera, mapObject->GetForward());
-					float fOffset = 0.5f * fModelRadius * (float)(radius - 1);
+					Real fDotProduct = DotProduct2D(vecDistanceToCamera, mapObject->GetForward());
+					Real fOffset = 0.5f * fModelRadius * (Real)(radius - 1);
 					for (int16 i = 0; i < radius; i++) {
 						uint8 nRoadblockType = fDotProduct < 0.0f;
 						if (CGeneral::GetRandomNumber() & 1) {
-							offsetMatrix.SetRotateZ(((CGeneral::GetRandomNumber() & 0xFF) - 128.0f) * 0.003f + HALFPI);
+							offsetMatrix.SetRotateZ(Real((int)(CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.003f + HALFPI);
 						}
 						else {
 							nRoadblockType = !nRoadblockType;
-							offsetMatrix.SetRotateZ(((CGeneral::GetRandomNumber() & 0xFF) - 128.0f) * 0.003f - HALFPI);
+							offsetMatrix.SetRotateZ(Real((int)(CGeneral::GetRandomNumber() & 0xFF) - 128) * 0.003f - HALFPI);
 						}
 						if (ThePaths.m_objectFlags[RoadBlockObjects[nRoadblockNode]] & ObjectEastWest)
 							offsetMatrix.GetPosition() = CVector(0.0f, i * fModelRadius - fOffset, 0.6f);
 						else
 							offsetMatrix.GetPosition() = CVector(i * fModelRadius - fOffset, 0.0f, 0.6f);
 						CMatrix vehicleMatrix = mapObject->GetMatrix() * offsetMatrix;
-						float fModelRadius = CModelInfo::GetColModel(vehicleId)->boundingSphere.radius - 0.25f;
+						Real fModelRadius = CModelInfo::GetColModel(vehicleId)->boundingSphere.radius - 0.25f;
 						int16 colliding = 0;
 						CWorld::FindObjectsKindaColliding(vehicleMatrix.GetPosition(), fModelRadius, 0, &colliding, 2, nil, false, true, true, false, false);
 						if (!colliding) {

@@ -30,20 +30,20 @@ public:
 	static uint32 WhenToPlayLightningSound;
 	static uint32 LightningDuration;
 
-	static float Foggyness;
-	static float CloudCoverage;
-	static float Wind;
-	static float Rain;
-	static float InterpolationValue;
-	static float WetRoads;
-	static float Rainbow;
+	static Real Foggyness;
+	static Real CloudCoverage;
+	static Real Wind;
+	static Real Rain;
+	static Real InterpolationValue;
+	static Real WetRoads;
+	static Real Rainbow;
 
 	static bool bScriptsForceRain;
 	static bool Stored_StateStored;
-	static float Stored_InterpolationValue;
+	static Real Stored_InterpolationValue;
 	static int16 Stored_OldWeatherType;
 	static int16 Stored_NewWeatherType;
-	static float Stored_Rain;
+	static Real Stored_Rain;
 
 	static void RenderRainStreaks(void);
 	static void Update(void);
@@ -60,7 +60,7 @@ public:
 enum {
 #ifdef RW_DC
 	NUM_RAIN_STREAKS = 10
-#elif
+#else	// was "#elif" with no expression: only compiled when RW_DC is undefined
 	NUM_RAIN_STREAKS = 35
 #endif
 };

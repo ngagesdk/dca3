@@ -84,7 +84,7 @@ public:
 	static CAnimBlendAssociation *GetAnimAssociation(AssocGroupId groupId, const char *name);
 	static CAnimBlendAssociation *AddAnimation(RpClump *clump, AssocGroupId groupId, AnimationId animId);
 	static CAnimBlendAssociation *AddAnimationAndSync(RpClump *clump, CAnimBlendAssociation *syncanim, AssocGroupId groupId, AnimationId animId);
-	static CAnimBlendAssociation *BlendAnimation(RpClump *clump, AssocGroupId groupId, AnimationId animId, float delta);
+	static CAnimBlendAssociation *BlendAnimation(RpClump *clump, AssocGroupId groupId, AnimationId animId, Real delta);
 	static void LoadAnimFiles(void);
 	static void LoadAnimFile(const char *filename);
 	static void LoadAnimFile(int fd, bool compress);

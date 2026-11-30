@@ -152,7 +152,7 @@ CExplosion::AddExplosion(CEntity *explodingEntity, CEntity *culprit, eExplosionT
 		bool found;
 		posGround.z = CWorld::FindGroundZFor3DCoord(posGround.x, posGround.y, posGround.z + 3.0f, &found);
 		if (found) {
-			float waterLevel;
+			Real waterLevel;
 			if (CWaterLevel::GetWaterLevelNoWaves(posGround.x, posGround.y, posGround.z, &waterLevel)
 				&& posGround.z < waterLevel
 				&& waterLevel - 6.0f < posGround.z) // some subway/tunnels check?
@@ -354,9 +354,9 @@ CExplosion::Update()
 						CWorld::ProcessVerticalLine(point1, -1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil);
 						explosion.m_fZshift = colPoint.point.z;
 					}
-					float ff = ((float)explosion.m_nIteration * 0.55f);
+					Real ff = ((Real)explosion.m_nIteration * 0.55f);
 					for (int i = 0; i < 5 * ff; i++) {
-						float angle = CGeneral::GetRandomNumber() / 256.0f * 6.28f;
+						Real angle = RealFromRatio(CGeneral::GetRandomNumber(), 256) * 6.28f;
 
 						CVector pos = explosion.m_vecPosition;
 						pos.x += ff * Sin(angle);
@@ -364,7 +364,7 @@ CExplosion::Update()
 						pos.z += 5.0f; // what is the point of this?
 
 						pos.z = explosion.m_fZshift + 0.5f;
-						CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, color, CGeneral::GetRandomNumberInRange(-3.0f, 3.0f), CGeneral::GetRandomNumberInRange(-180.0f, 180.0f));
+						CParticle::AddParticle(PARTICLE_EXPLOSION_MEDIUM, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, color, CGeneral::GetRandomNumberInRange(-3, 3), CGeneral::GetRandomNumberInRange(-180, 180));
 					}
 				}
 				break;
@@ -413,7 +413,7 @@ CExplosion::Update()
 			case EXPLOSION_TANK_GRENADE:
 			case EXPLOSION_HELI_BOMB:
 				if (explosion.m_nIteration < 5) {
-					float ff = ((float)explosion.m_nIteration * 0.65f);
+					Real ff = ((Real)explosion.m_nIteration * 0.65f);
 					for (int i = 0; i < 10 * ff; i++) {
 						uint8 x = CGeneral::GetRandomNumber(), y = CGeneral::GetRandomNumber(), z = CGeneral::GetRandomNumber();
 						CVector pos(x - 128, y - 128, (z % 128) + 1);
@@ -422,7 +422,7 @@ CExplosion::Update()
 						pos *= ff / 5.0f;
 						pos += explosion.m_vecPosition;
 						pos.z += 0.5f;
-						CParticle::AddParticle(PARTICLE_EXPLOSION_LARGE, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, color, CGeneral::GetRandomNumberInRange(-3.0f, 3.0f), CGeneral::GetRandomNumberInRange(-180.0f, 180.0f));
+						CParticle::AddParticle(PARTICLE_EXPLOSION_LARGE, pos, CVector(0.0f, 0.0f, 0.0f), nil, 0.0f, color, CGeneral::GetRandomNumberInRange(-3, 3), CGeneral::GetRandomNumberInRange(-180, 180));
 					}
 				}
 				break;
@@ -436,7 +436,7 @@ CExplosion::Update()
 }
 
 bool
-CExplosion::TestForExplosionInArea(eExplosionType type, float x1, float x2, float y1, float y2, float z1, float z2)
+CExplosion::TestForExplosionInArea(eExplosionType type, Real x1, Real x2, Real y1, Real y2, Real z1, Real z2)
 {
 	for (int i = 0; i < ARRAY_SIZE(gaExplosion); i++) {
 		if (gaExplosion[i].m_nIteration != 0) {
@@ -454,11 +454,11 @@ CExplosion::TestForExplosionInArea(eExplosionType type, float x1, float x2, floa
 }
 
 void
-CExplosion::RemoveAllExplosionsInArea(CVector pos, float radius)
+CExplosion::RemoveAllExplosionsInArea(CVector pos, Real radius)
 {
 	for (int i = 0; i < ARRAY_SIZE(gaExplosion); i++) {
 		if (gaExplosion[i].m_nIteration != 0) {
-			if ((pos - gaExplosion[i].m_vecPosition).MagnitudeSqr() < SQR(radius))
+			if ((pos - gaExplosion[i].m_vecPosition).MagnitudeSqr() < SqrWide(radius))
 				gaExplosion[i].m_nIteration = 0;
 		}
 	}

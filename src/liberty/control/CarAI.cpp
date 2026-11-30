@@ -21,17 +21,17 @@
 
 #define DISTANCE_TO_SWITCH_DISTANCE_GOTO 20.0f
 
-float CCarAI::FindSwitchDistanceClose(CVehicle* pVehicle)
+Real CCarAI::FindSwitchDistanceClose(CVehicle* pVehicle)
 {
 	return 30.0f;
 }
 
-float CCarAI::FindSwitchDistanceFarNormalVehicle(CVehicle* pVehicle)
+Real CCarAI::FindSwitchDistanceFarNormalVehicle(CVehicle* pVehicle)
 {
 	return FindSwitchDistanceClose(pVehicle) + 5.0f;
 }
 
-float CCarAI::FindSwitchDistanceFar(CVehicle* pVehicle)
+Real CCarAI::FindSwitchDistanceFar(CVehicle* pVehicle)
 {
 	if (pVehicle->bIsLawEnforcer)
 		return 50.0f;
@@ -197,7 +197,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 			break;
 		case MISSION_GOTOCOORDS_STRAIGHT:
 		{
-			float distance = (pVehicle->AutoPilot.m_vecDestinationCoors - pVehicle->GetPosition()).Magnitude2D();
+			Real distance = (pVehicle->AutoPilot.m_vecDestinationCoors - pVehicle->GetPosition()).Magnitude2D();
 			if ((pVehicle->bIsAmbulanceOnDuty || pVehicle->bIsFireTruckOnDuty) && distance < 20.0f)
 				pVehicle->AutoPilot.m_nCarMission = MISSION_EMERGENCYVEHICLE_STOP;
 			if (distance < 5.0f){
@@ -214,7 +214,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 		case MISSION_EMERGENCYVEHICLE_STOP:
 			if (pVehicle->GetMoveSpeed().Magnitude2D() < 0.01f){
 				if (pVehicle->bIsAmbulanceOnDuty){
-					float distance = 30.0f;
+					Real distance = 30.0f;
 					if (gAccidentManager.FindNearestAccident(pVehicle->AutoPilot.m_vecDestinationCoors, &distance)){
 						TellOccupantsToLeaveCar(pVehicle);
 						pVehicle->AutoPilot.m_nCarMission = MISSION_STOP_FOREVER;
@@ -230,7 +230,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 					}
 				}
 				if (pVehicle->bIsFireTruckOnDuty) {
-					float distance = 30.0f;
+					Real distance = 30.0f;
 					if (gFireManager.FindNearestFire(pVehicle->AutoPilot.m_vecDestinationCoors, &distance)) {
 						TellOccupantsToLeaveCar(pVehicle);
 						pVehicle->AutoPilot.m_nCarMission = MISSION_STOP_FOREVER;
@@ -255,7 +255,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 			break;
 		case MISSION_GOTO_COORDS_STRAIGHT_ACCURATE:
 		{
-			float distance = (pVehicle->AutoPilot.m_vecDestinationCoors - pVehicle->GetPosition()).Magnitude2D();
+			Real distance = (pVehicle->AutoPilot.m_vecDestinationCoors - pVehicle->GetPosition()).Magnitude2D();
 			if (distance < 1.0f) {
 				pVehicle->AutoPilot.m_nCarMission = MISSION_NONE;
 				pVehicle->AutoPilot.m_nTempAction = TEMPACT_NONE;
@@ -364,7 +364,7 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 		pVehicle->AutoPilot.m_nCruiseSpeed = 0;
 		break;
 	}
-	float flatSpeed = pVehicle->GetMoveSpeed().MagnitudeSqr2D();
+	Wide flatSpeed = pVehicle->GetMoveSpeed().MagnitudeSqr2D();
 	if (flatSpeed > SQR(0.018f)){
 		pVehicle->AutoPilot.m_nTimeToStartMission = CTimer::GetTimeInMilliseconds();
 		pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
@@ -453,7 +453,7 @@ void CCarAI::CarHasReasonToStop(CVehicle* pVehicle)
 	pVehicle->AutoPilot.m_nAntiReverseTimer = CTimer::GetTimeInMilliseconds();
 }
 
-float CCarAI::GetCarToGoToCoors(CVehicle* pVehicle, CVector* pTarget)
+Real CCarAI::GetCarToGoToCoors(CVehicle* pVehicle, CVector* pTarget)
 {
 	if (pVehicle->AutoPilot.m_nCarMission != MISSION_GOTOCOORDS && pVehicle->AutoPilot.m_nCarMission != MISSION_GOTOCOORDS_STRAIGHT){
 		pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
@@ -569,10 +569,10 @@ int32 CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle* pVehicle)
 	case 0: return CGeneral::GetRandomNumberInRange(12, 16);
 	case 1: return 25;
 	case 2: return 34;
-	case 3: return GAME_SPEED_TO_CARAI_SPEED * pVehicle->pHandling->Transmission.fMaxVelocity * 0.9f;
-	case 4: return GAME_SPEED_TO_CARAI_SPEED * pVehicle->pHandling->Transmission.fMaxVelocity * 1.2f;
-	case 5: return GAME_SPEED_TO_CARAI_SPEED * pVehicle->pHandling->Transmission.fMaxVelocity * 1.25f;
-	case 6: return GAME_SPEED_TO_CARAI_SPEED * pVehicle->pHandling->Transmission.fMaxVelocity * 1.3f;
+	case 3: return (int32)(GAME_SPEED_TO_CARAI_SPEED * pVehicle->pHandling->Transmission.fMaxVelocity * 0.9f);
+	case 4: return (int32)(GAME_SPEED_TO_CARAI_SPEED * pVehicle->pHandling->Transmission.fMaxVelocity * 1.2f);
+	case 5: return (int32)(GAME_SPEED_TO_CARAI_SPEED * pVehicle->pHandling->Transmission.fMaxVelocity * 1.25f);
+	case 6: return (int32)(GAME_SPEED_TO_CARAI_SPEED * pVehicle->pHandling->Transmission.fMaxVelocity * 1.3f);
 	default: return 0;
 	}
 }
@@ -580,7 +580,7 @@ int32 CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle* pVehicle)
 void CCarAI::MellowOutChaseSpeed(CVehicle* pVehicle)
 {
 	if (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel() == 1){
-		float distanceToPlayer = (pVehicle->GetPosition() - FindPlayerCoors()).Magnitude();
+		Real distanceToPlayer = (pVehicle->GetPosition() - FindPlayerCoors()).Magnitude();
 		if (FindPlayerVehicle()){
 			if (distanceToPlayer < 10.0f)
 				pVehicle->AutoPilot.m_nCruiseSpeed = 15;
@@ -597,7 +597,7 @@ void CCarAI::MellowOutChaseSpeed(CVehicle* pVehicle)
 				pVehicle->AutoPilot.m_nCruiseSpeed = 25;
 		}
 	}else if (CWorld::Players[CWorld::PlayerInFocus].m_pPed->m_pWanted->GetWantedLevel() == 2){
-		float distanceToPlayer = (pVehicle->GetPosition() - FindPlayerCoors()).Magnitude();
+		Real distanceToPlayer = (pVehicle->GetPosition() - FindPlayerCoors()).Magnitude();
 		if (FindPlayerVehicle()) {
 			if (distanceToPlayer < 10.0f)
 				pVehicle->AutoPilot.m_nCruiseSpeed = 27;
@@ -619,11 +619,11 @@ void CCarAI::MellowOutChaseSpeed(CVehicle* pVehicle)
 
 void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicle)
 {
-	float flatSpeed = pVehicle->GetMoveSpeed().Magnitude2D();
+	Real flatSpeed = pVehicle->GetMoveSpeed().Magnitude2D();
 	if (flatSpeed < 0.1f)
 		return;
 	CVector2D forward = pVehicle->GetMoveSpeed() / flatSpeed;
-	float projection = flatSpeed * 45 + 20;
+	Real projection = flatSpeed * 45 + 20;
 	int i = CPools::GetVehiclePool()->GetSize();
 	while (--i >= 0) {
 		CVehicle* vehicle = CPools::GetVehiclePool()->GetSlot(i);
@@ -646,7 +646,7 @@ void CCarAI::MakeWayForCarWithSiren(CVehicle *pVehicle)
 			continue;
 		if (vehicle->GetMoveSpeed().Magnitude2D() <= 0.05f)
 			continue;
-		float correlation = DotProduct2D(forward, distance) / distance.Magnitude();
+		Real correlation = DotProduct2D(forward, distance) / distance.Magnitude();
 		if (correlation <= 0.0f)
 			continue;
 		if (correlation > 0.8f && DotProduct2D(forward, vehicle->GetForward()) > 0.7f){

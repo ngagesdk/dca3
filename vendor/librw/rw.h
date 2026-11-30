@@ -25,4 +25,8 @@
 // #include "src/gl/rwgl3.h"
 // #include "src/gl/rwgl3shader.h"
 // #include "src/gl/rwgl3plg.h"
+#ifdef RW_NGAGE
+#include "src/ngage/rwngage.h"
+#else
 #include "src/dc/rwdc.h"
+#endif

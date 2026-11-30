@@ -233,7 +233,7 @@ CEntity::GetBoundCentre(CVector &out)
 }
 #endif
 
-float
+Real
 CEntity::GetBoundRadius(void)
 {
 	return CModelInfo::GetColModel(m_modelIndex)->boundingSphere.radius;
@@ -334,7 +334,7 @@ CEntity::PreRender(void)
 			}
 		}else if(GetModelIndex() == MI_MISSILE){
 			CVector pos = GetPosition();
-			float flicker = (CGeneral::GetRandomNumber() & 0xF)/(float)0x10;
+			Real flicker = (CGeneral::GetRandomNumber() & 0xF)/(Real)0x10;
 			CShadows::StoreShadowToBeRendered(SHADOWTYPE_ADDITIVE,
 				gpShadowExplosionTex, &pos,
 				8.0f, 0.0f, 0.0f, -8.0f,
@@ -393,11 +393,11 @@ CEntity::Render(void)
 
 
 bool
-CEntity::GetIsTouching(CVUVECTOR const &center, float radius)
+CEntity::GetIsTouching(CVUVECTOR const &center, Real radius)
 {
 	CVUVECTOR boundCenter;
 	GetBoundCentre(boundCenter);
-	return sq(GetBoundRadius()+radius) > (boundCenter-center).MagnitudeSqr();
+	return SqrWide(GetBoundRadius()+radius) > (boundCenter-center).MagnitudeSqr();
 }
 
 bool
@@ -432,9 +432,9 @@ CEntity::GetIsOnScreenComplex(void)
 
 	CRect rect = GetBoundRect();
 	CColModel *colmodel = CModelInfo::GetColModel(m_modelIndex);
-	float z = GetPosition().z;
-	float minz = z + colmodel->boundingBox.min.z;
-	float maxz = z + colmodel->boundingBox.max.z;
+	Real z = GetPosition().z;
+	Real minz = z + colmodel->boundingBox.min.z;
+	Real maxz = z + colmodel->boundingBox.max.z;
 	boundBox[0].x = rect.left;
 	boundBox[0].y = rect.bottom;
 	boundBox[0].z = minz;
@@ -583,7 +583,7 @@ CEntity::Remove(void)
 		}
 }
 
-float
+Real
 CEntity::GetDistanceFromCentreOfMassToBaseOfModel(void)
 {
 	return -CModelInfo::GetColModel(m_modelIndex)->boundingBox.min.z;
@@ -609,7 +609,7 @@ CEntity::SetupBigBuilding(void)
 		m_level = LEVEL_GENERIC;
 }
 
-float WindTabel[] = {
+Real WindTabel[] = {
 	1.0f, 0.5f, 0.2f, 0.7f, 0.4f, 1.0f, 0.5f, 0.3f,
 	0.2f, 0.1f, 0.7f, 0.6f, 0.3f, 1.0f, 0.5f, 0.2f,
 };
@@ -618,8 +618,8 @@ void
 CEntity::ModifyMatrixForTreeInWind(void)
 {
 	uint16 t;
-	float f;
-	float strength, flutter;
+	Real f;
+	Real strength, flutter;
 
 	if(CTimer::GetIsPaused())
 		return;
@@ -628,19 +628,19 @@ CEntity::ModifyMatrixForTreeInWind(void)
 
 	if(CWeather::Wind >= 0.5){
 		t = m_randomSeed + 16*CTimer::GetTimeInMilliseconds();
-		f = (t & 0xFFF)/(float)0x1000;
+		f = (t & 0xFFF)/(Real)0x1000;
 		flutter = f * WindTabel[(t>>12)+1 & 0xF] +
 			(1.0f - f) * WindTabel[(t>>12) & 0xF] +
 			1.0f;
-		strength = CWeather::Wind < 0.8f ? 0.008f : 0.014f;
+		strength = CWeather::Wind < 0.8f ? Real(0.008f) : Real(0.014f);
 	}else if(CWeather::Wind >= 0.2){
 		t = (uintptr)this + CTimer::GetTimeInMilliseconds();
-		f = (t & 0xFFF)/(float)0x1000;
+		f = (t & 0xFFF)/(Real)0x1000;
 		flutter = Sin(f * 6.28f);
 		strength = 0.008f;
 	}else{
 		t = (uintptr)this + CTimer::GetTimeInMilliseconds();
-		f = (t & 0xFFF)/(float)0x1000;
+		f = (t & 0xFFF)/(Real)0x1000;
 		flutter = Sin(f * 6.28f);
 		strength = 0.005f;
 	}
@@ -652,7 +652,7 @@ CEntity::ModifyMatrixForTreeInWind(void)
 	UpdateRwFrame();
 }
 
-float BannerWindTabel[] = {
+Real BannerWindTabel[] = {
 	0.0f, 0.3f, 0.6f, 0.85f, 0.99f, 0.97f, 0.65f, 0.15f,
 	-0.1f, 0.0f, 0.35f, 0.57f, 0.55f, 0.35f, 0.45f, 0.67f,
 	0.73f, 0.45f, 0.25f, 0.35f, 0.35f, 0.11f, 0.13f, 0.21f,
@@ -663,8 +663,8 @@ void
 CEntity::ModifyMatrixForBannerInWind(void)
 {
 	uint16 t;
-	float f;
-	float strength, flutter;
+	Real f;
+	Real strength, flutter;
 	CVector right, up;
 
 	if(CTimer::GetIsPaused())
@@ -678,7 +678,7 @@ CEntity::ModifyMatrixForBannerInWind(void)
 		strength = 0.66f;
 
 	t = ((int)(GetMatrix().GetPosition().x + GetMatrix().GetPosition().y) << 10) + 16*CTimer::GetTimeInMilliseconds();
-	f = (t & 0x7FF)/(float)0x800;
+	f = (t & 0x7FF)/(Real)0x800;
 	flutter = f * BannerWindTabel[(t>>11)+1 & 0x1F] +
 		(1.0f - f) * BannerWindTabel[(t>>11) & 0x1F];
 	flutter *= strength;

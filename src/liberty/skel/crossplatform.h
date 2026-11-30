@@ -118,7 +118,7 @@ extern RwUInt32 gGameState;
 RwBool IsForegroundApp();
 
 #ifndef MAX_PATH
-    #if !defined _WIN32 || defined __MINGW32__
+    #if (!defined _WIN32 || defined __MINGW32__) && defined PATH_MAX	// the Symbian SDK has no PATH_MAX
     #define MAX_PATH PATH_MAX
     #else
     #define MAX_PATH 260
@@ -151,7 +151,9 @@ void GetLocalTime_CP(SYSTEMTIME* out);
 
 // Compatible with Linux/POSIX and MinGW on Windows
 #ifndef _WIN32
+#ifndef GTA_NGAGE
 #include <iostream>
+#endif
 #include <dirent.h>
 #include <sys/types.h>
 #include <sys/stat.h>

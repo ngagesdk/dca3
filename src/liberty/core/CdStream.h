@@ -1,5 +1,7 @@
 #pragma once
-#include <functional>
+#ifndef GTA_NGAGE
+#include <functional>	// Dreamcast audio read queue only; the N-Gage has no C++ standard library
+#endif
 
 #define CDSTREAM_SECTOR_SIZE 2048
 
@@ -44,6 +46,7 @@ char *CdStreamGetImageName(int32 cd);
 void CdStreamRemoveImages(void);
 int32 CdStreamGetNumImages(void);
 
+#ifndef GTA_NGAGE
 struct AudioReadCmd {
 	void* dest;
 	int fd;
@@ -52,6 +55,7 @@ struct AudioReadCmd {
 	std::function<void(AudioReadCmd*)> callback;
 };
 void CdStreamQueueAudioRead(int fd, void* pBuffer, size_t bytes, size_t seek, std::function<void(AudioReadCmd*)> callback = nullptr);
+#endif
 void CdStreamDiscardAudioRead(int fd);
 
 #ifdef FLUSHABLE_STREAMING

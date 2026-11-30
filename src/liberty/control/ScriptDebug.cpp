@@ -1211,7 +1211,7 @@ static void PrintToLog(const char* format, ...)
 
 int CRunningScript::CollectParameterForDebug(char* buf, bool& var)
 {
-	float tmp;
+	Real tmp;
 	uint16 varIndex;
 	char tmpstr[24];
 	var = false;
@@ -1331,7 +1331,7 @@ void CRunningScript::LogBeforeProcessingCommand(int32 command)
 			case ARGTYPE_PED_HANDLE:
 			case ARGTYPE_VEHICLE_HANDLE:
 			case ARGTYPE_OBJECT_HANDLE: value = CollectParameterForDebug(commandInfo, var); sprintf(tmp, var ? " (%d)" : " %d", value); break;
-			case ARGTYPE_FLOAT: value = CollectParameterForDebug(commandInfo, var); sprintf(tmp, var ? " (%.3f)" : " %.3f", *(float*)&value); break;
+			case ARGTYPE_FLOAT: value = CollectParameterForDebug(commandInfo, var); sprintf(tmp, var ? " (%.3f)" : " %.3f", *(Real*)&value); break;
 			case ARGTYPE_STRING: sprintf(tmp, " '%s'", (const char*)&CTheScripts::ScriptSpace[m_nIp]); m_nIp += KEY_LENGTH_IN_SCRIPT; break;
 			case ARGTYPE_LABEL: value = CollectParameterForDebug(commandInfo, var); sprintf(tmp, var ? " (%s(%d))" : " %s(%d)", value >= 0 ? "G" : "L", abs(value)); break;
 			case ARGTYPE_BOOL: value = CollectParameterForDebug(commandInfo, var); sprintf(tmp, var ? " (%s)" : " %s", value ? "TRUE" : "FALSE"); break;
@@ -1365,7 +1365,7 @@ void CRunningScript::LogAfterProcessingCommand(int32 command)
 				case ARGTYPE_PED_HANDLE:
 				case ARGTYPE_VEHICLE_HANDLE:
 				case ARGTYPE_OBJECT_HANDLE: GetStoredParameterForDebug(commandInfo); sprintf(tmp, " (%d)", ScriptParams[i]); strcat(commandInfo, tmp); break;
-				case ARGTYPE_FLOAT: GetStoredParameterForDebug(commandInfo); sprintf(tmp, " (%8.3f)", *(float*)&ScriptParams[i]); strcat(commandInfo, tmp); break;
+				case ARGTYPE_FLOAT: GetStoredParameterForDebug(commandInfo); sprintf(tmp, " (%8.3f)", *(Real*)&ScriptParams[i]); strcat(commandInfo, tmp); break;
 				default: script_assert(0 && "Script only returns INTs and FLOATs");
 				}
 			}

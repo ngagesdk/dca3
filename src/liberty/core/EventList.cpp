@@ -180,9 +180,9 @@ bool
 CEventList::FindClosestEvent(eEventType type, CVector posn, int32 *event)
 {
 	int i;
-	float dist;
+	Real dist;
 	bool found = false;
-	float mindist = 60.0f;
+	Real mindist = 60.0f;
 
 	for(i = 0; i < NUMEVENTS; i++){
 		if(gaEvent[i].type != type)

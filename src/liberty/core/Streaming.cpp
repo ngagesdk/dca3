@@ -2219,7 +2219,7 @@ CStreaming::UpdateMemoryUsed(void)
 void
 CStreaming::AddModelsToRequestList(const CVector &pos)
 {
-	float xmin, xmax, ymin, ymax;
+	Real xmin, xmax, ymin, ymax;
 	int ixmin, ixmax, iymin, iymax;
 	int ix, iy;
 	int dx, dy, d;
@@ -2267,11 +2267,11 @@ CStreaming::AddModelsToRequestList(const CVector &pos)
 }
 
 void
-CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float xmin, float ymin, float xmax, float ymax)
+CStreaming::ProcessEntitiesInSectorList(CPtrList &list, Real x, Real y, Real xmin, Real ymin, Real xmax, Real ymax)
 {
 	CPtrNode *node;
 	CEntity *e;
-	float lodDistSq;
+	Wide lodDistSq;
 	CVector2D pos;
 
 	for(node = list.first; node; node = node->next){
@@ -2285,8 +2285,8 @@ CStreaming::ProcessEntitiesInSectorList(CPtrList &list, float x, float y, float 
 		   (!e->IsObject() || ((CObject*)e)->ObjectCreatedBy != TEMP_OBJECT)){
 			CTimeModelInfo *mi = (CTimeModelInfo*)CModelInfo::GetModelInfo(e->GetModelIndex());
 			if (mi->GetModelType() != MITYPE_TIME || CClock::GetIsTimeInRange(mi->GetTimeOn(), mi->GetTimeOff())) {
-				lodDistSq = sq(mi->GetLargestLodDistance());
-				lodDistSq = Min(lodDistSq, sq(STREAM_DIST));
+				lodDistSq = SqrWide(mi->GetLargestLodDistance());
+				lodDistSq = Min(lodDistSq, SqrWide(STREAM_DIST));
 				pos = CVector2D(e->GetPosition());
 				if(xmin < pos.x && pos.x < xmax &&
 				   ymin < pos.y && pos.y < ymax &&

@@ -73,7 +73,7 @@ public:
 	uint8 m_nCarMission;
 	uint8 m_nTempAction;
 	uint32 m_nTimeTempAction;
-	float m_fMaxTrafficSpeed;
+	Real m_fMaxTrafficSpeed;
 	uint8 m_nCruiseSpeed;
 	uint8 m_bSlowedDownBecauseOfCars : 1;
 	uint8 m_bSlowedDownBecauseOfPeds : 1;
@@ -111,7 +111,7 @@ public:
 		m_bStayInFastLane = false;
 	}
 
-	void ModifySpeed(float);
+	void ModifySpeed(Real);
 	void RemoveOnePathNode();
 #ifdef COMPATIBLE_SAVES
 	void Save(uint8*& buf);

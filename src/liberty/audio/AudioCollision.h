@@ -11,10 +11,10 @@ public:
 	CEntity *m_pEntity2;
 	uint8 m_bSurface1;
 	uint8 m_bSurface2;
-	float m_fIntensity1;
-	float m_fIntensity2;
+	Real m_fIntensity1;
+	Real m_fIntensity2;
 	CVector m_vecPosition;
-	float m_fDistance;
+	Real m_fDistance;
 	int32 m_nBaseVolume;
 
 	cAudioCollision() { Reset(); }

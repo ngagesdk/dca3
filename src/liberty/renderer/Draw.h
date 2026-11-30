@@ -17,18 +17,18 @@ enum eAspectRatio
 class CDraw
 {
 private:
-	static float ms_fNearClipZ;
-	static float ms_fFarClipZ;
-	static float ms_fFOV;
+	static Real ms_fNearClipZ;
+	static Real ms_fFarClipZ;
+	static Real ms_fFOV;
 #ifdef ASPECT_RATIO_SCALE
 	// we use this variable to scale a lot of 2D elements
 	// so better cache it
-	static float ms_fAspectRatio;
+	static Real ms_fAspectRatio;
 	// similar thing for 3D rendering
-	static float ms_fScaledFOV;
+	static Real ms_fScaledFOV;
 #endif
 public:
-	static float ms_fLODDistance;	// set but unused?
+	static Real ms_fLODDistance;	// set but unused?
 
 	static uint8 FadeValue;
 	static uint8 FadeRed;
@@ -45,29 +45,29 @@ public:
 	static bool ms_bFixSprites;	
 #endif
 
-	static void SetNearClipZ(float nearclip) { ms_fNearClipZ = nearclip; }
-	static float GetNearClipZ(void) { return ms_fNearClipZ; }
-	static void SetFarClipZ(float farclip) { ms_fFarClipZ = farclip; }
-	static float GetFarClipZ(void) { return ms_fFarClipZ; }
+	static void SetNearClipZ(Real nearclip) { ms_fNearClipZ = nearclip; }
+	static Real GetNearClipZ(void) { return ms_fNearClipZ; }
+	static void SetFarClipZ(Real farclip) { ms_fFarClipZ = farclip; }
+	static Real GetFarClipZ(void) { return ms_fFarClipZ; }
 
-	static void SetFOV(float fov);
-	static float GetFOV(void) { return ms_fFOV; }
+	static void SetFOV(Real fov);
+	static Real GetFOV(void) { return ms_fFOV; }
 #ifdef ASPECT_RATIO_SCALE
-	static float GetScaledFOV(void) { return ms_fScaledFOV; }
+	static Real GetScaledFOV(void) { return ms_fScaledFOV; }
 #else
-	static float GetScaledFOV(void) { return ms_fFOV; }
+	static Real GetScaledFOV(void) { return ms_fFOV; }
 #endif
 
-	static float FindAspectRatio(void);
+	static Real FindAspectRatio(void);
 #ifdef ASPECT_RATIO_SCALE
-	static float ConvertFOV(float fov);
-	static float GetAspectRatio(void) { return ms_fAspectRatio; }
-	static void SetAspectRatio(float ratio) { ms_fAspectRatio = ratio; }
+	static Real ConvertFOV(Real fov);
+	static Real GetAspectRatio(void) { return ms_fAspectRatio; }
+	static void SetAspectRatio(Real ratio) { ms_fAspectRatio = ratio; }
 #else
-	static float GetAspectRatio(void) { return FindAspectRatio(); }
+	static Real GetAspectRatio(void) { return FindAspectRatio(); }
 #endif
 	
 #ifdef PROPER_SCALING	
-	static float ScaleY(float y);
+	static Real ScaleY(Real y);
 #endif 
 };

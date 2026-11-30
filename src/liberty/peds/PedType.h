@@ -63,11 +63,11 @@ enum
 class CPedType
 {
 	uint32 m_flag;
-	float unknown1;
-	float unknown2;
-	float unknown3;
-	float unknown4;
-	float unknown5;
+	Real unknown1;
+	Real unknown2;
+	Real unknown3;
+	Real unknown4;
+	Real unknown5;
 	uint32 m_threats;
 	uint32 m_avoid;
 
@@ -152,14 +152,14 @@ class CPedStats
 public:
 	ePedStats m_type;
 	char m_name[24];
-	float m_fleeDistance;
-	float m_headingChangeRate;
+	Real m_fleeDistance;
+	Real m_headingChangeRate;
 	int8 m_fear;
 	int8 m_temper;
 	int8 m_lawfulness;
 	int8 m_sexiness;
-	float m_attackStrength;
-	float m_defendWeakness;
+	Real m_attackStrength;
+	Real m_defendWeakness;
 	int16 m_flags;
 
 	static CPedStats *ms_apPedStats[NUM_PEDSTATS];

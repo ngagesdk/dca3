@@ -496,7 +496,7 @@ CPlayerPed::SetRealMoveAnim(void)
 }
 
 void
-CPlayerPed::RestoreSprintEnergy(float restoreSpeed)
+CPlayerPed::RestoreSprintEnergy(Real restoreSpeed)
 {
 	if (m_fCurrentStamina < m_fMaxStamina)
 		m_fCurrentStamina += restoreSpeed * CTimer::GetTimeStep() * 0.5f;
@@ -692,9 +692,9 @@ CPlayerPed::PlayerControlM16(CPad *padUsed)
 void
 CPlayerPed::PlayerControlFighter(CPad *padUsed)
 {
-	float leftRight = padUsed->GetPedWalkLeftRight();
-	float upDown = padUsed->GetPedWalkUpDown();
-	float padMove = CVector2D(leftRight, upDown).Magnitude();
+	Real leftRight = padUsed->GetPedWalkLeftRight();
+	Real upDown = padUsed->GetPedWalkUpDown();
+	Real padMove = CVector2D(leftRight, upDown).Magnitude();
 
 	if (padMove > 0.0f) {
 		m_fRotationDest = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -leftRight, upDown) - TheCamera.Orientation;
@@ -717,10 +717,10 @@ CPlayerPed::PlayerControlFighter(CPad *padUsed)
 void
 CPlayerPed::PlayerControl1stPersonRunAround(CPad *padUsed)
 {
-	float leftRight = padUsed->GetPedWalkLeftRight();
-	float upDown = padUsed->GetPedWalkUpDown();
-	float padMove = CVector2D(leftRight, upDown).Magnitude();
-	float padMoveInGameUnit = padMove / PAD_MOVE_TO_GAME_WORLD_MOVE;
+	Real leftRight = padUsed->GetPedWalkLeftRight();
+	Real upDown = padUsed->GetPedWalkUpDown();
+	Real padMove = CVector2D(leftRight, upDown).Magnitude();
+	Real padMoveInGameUnit = padMove / PAD_MOVE_TO_GAME_WORLD_MOVE;
 	if (padMoveInGameUnit > 0.0f) {
 		m_fRotationDest = CGeneral::LimitRadianAngle(TheCamera.Orientation);
 		m_fMoveSpeed = Min(padMoveInGameUnit, 0.07f * CTimer::GetTimeStep() + m_fMoveSpeed);
@@ -733,9 +733,9 @@ CPlayerPed::PlayerControl1stPersonRunAround(CPad *padUsed)
 			if (bUsesCollision && !bHitSteepSlope && (!bHitSomethingLastFrame || m_vecDamageNormal.z > 0.6f)
 				&& m_fDistanceTravelled < CTimer::GetTimeStepInSeconds() && m_vecMoveSpeed.MagnitudeSqr() < 0.01f) {
 
-				float angleSin = Sin(m_fRotationCur); // originally sin(DEGTORAD(RADTODEG(m_fRotationCur))) o_O
-				float angleCos = Cos(m_fRotationCur);
-				ApplyMoveForce(-angleSin * 3.0f, 3.0f * angleCos, 0.05f);
+				Real angleSin = Sin(m_fRotationCur); // originally sin(DEGTORAD(RADTODEG(m_fRotationCur))) o_O
+				Real angleCos = Cos(m_fRotationCur);
+				ApplyMoveForce(-angleSin * KG(3.0f), KG(3.0f) * angleCos, KG(0.05f));
 			}
 		} else if (bIsLanding) {
 			m_fMoveSpeed = 0.0f;
@@ -811,19 +811,19 @@ CPlayerPed::KeepAreaAroundPlayerClear(void)
 }
 
 void
-CPlayerPed::EvaluateNeighbouringTarget(CEntity *candidate, CEntity **targetPtr, float *lastCloseness, float distLimit, float angleOffset, bool lookToLeft)
+CPlayerPed::EvaluateNeighbouringTarget(CEntity *candidate, CEntity **targetPtr, Real *lastCloseness, Real distLimit, Real angleOffset, bool lookToLeft)
 {
 	CVector distVec = candidate->GetPosition() - GetPosition();
 	if (distVec.Magnitude2D() <= distLimit) {
 		if (!DoesTargetHaveToBeBroken(candidate->GetPosition(), GetWeapon())) {
 #ifdef VC_PED_PORTS
-			float angleBetweenUs = CGeneral::GetATanOfXY(candidate->GetPosition().x - TheCamera.GetPosition().x,
+			Real angleBetweenUs = CGeneral::GetATanOfXY(candidate->GetPosition().x - TheCamera.GetPosition().x,
 															candidate->GetPosition().y - TheCamera.GetPosition().y);
 #else
-			float angleBetweenUs = CGeneral::GetATanOfXY(distVec.x, distVec.y);
+			Real angleBetweenUs = CGeneral::GetATanOfXY(distVec.x, distVec.y);
 #endif
 			angleBetweenUs = CGeneral::LimitAngle(angleBetweenUs - angleOffset);
-			float closeness;
+			Real closeness;
 			if (lookToLeft) {
 				closeness = angleBetweenUs > 0.0f ? -Abs(angleBetweenUs) : -100000.0f;
 			} else {
@@ -839,16 +839,16 @@ CPlayerPed::EvaluateNeighbouringTarget(CEntity *candidate, CEntity **targetPtr, 
 }
 
 void
-CPlayerPed::EvaluateTarget(CEntity *candidate, CEntity **targetPtr, float *lastCloseness, float distLimit, float angleOffset, bool priority)
+CPlayerPed::EvaluateTarget(CEntity *candidate, CEntity **targetPtr, Real *lastCloseness, Real distLimit, Real angleOffset, bool priority)
 {
 	CVector distVec = candidate->GetPosition() - GetPosition();
-	float dist = distVec.Magnitude2D();
+	Real dist = distVec.Magnitude2D();
 	if (dist <= distLimit) {
 		if (!DoesTargetHaveToBeBroken(candidate->GetPosition(), GetWeapon())) {
-			float angleBetweenUs = CGeneral::GetATanOfXY(distVec.x, distVec.y);
+			Real angleBetweenUs = CGeneral::GetATanOfXY(distVec.x, distVec.y);
 			angleBetweenUs = CGeneral::LimitAngle(angleBetweenUs - angleOffset);
 
-			float closeness = -dist - 5.0f * Abs(angleBetweenUs);
+			Real closeness = -dist - 5.0f * Abs(angleBetweenUs);
 			if (priority) {
 				closeness += 5.0f;
 			}
@@ -865,16 +865,16 @@ bool
 CPlayerPed::FindNextWeaponLockOnTarget(CEntity *previousTarget, bool lookToLeft)
 {
 	CEntity *nextTarget = nil;
-	float weaponRange = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->m_fRange;
+	Real weaponRange = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->m_fRange;
 	// nextTarget = nil; // duplicate
-	float lastCloseness = -10000.0f;
+	Real lastCloseness = -10000.0f;
 	// CGeneral::GetATanOfXY(GetForward().x, GetForward().y); // unused
 #ifdef VC_PED_PORTS
 	CVector distVec = previousTarget->GetPosition() - TheCamera.GetPosition();
 #else
 	CVector distVec = previousTarget->GetPosition() - GetPosition();
 #endif
-	float referenceBeta = CGeneral::GetATanOfXY(distVec.x, distVec.y);
+	Real referenceBeta = CGeneral::GetATanOfXY(distVec.x, distVec.y);
 
 	for (int h = CPools::GetPedPool()->GetSize() - 1; h >= 0; h--) {
 		CPed *pedToCheck = CPools::GetPedPool()->GetSlot(h);
@@ -909,7 +909,7 @@ bool
 CPlayerPed::FindWeaponLockOnTarget(void)
 {
 	CEntity *nextTarget = nil;
-	float weaponRange = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->m_fRange;
+	Real weaponRange = CWeaponInfo::GetWeaponInfo(GetWeapon()->m_eWeaponType)->m_fRange;
 
 	if (m_pPointGunAt) {
 		CVector distVec = m_pPointGunAt->GetPosition() - GetPosition();
@@ -922,8 +922,8 @@ CPlayerPed::FindWeaponLockOnTarget(void)
 	}
 
 	// nextTarget = nil; // duplicate
-	float lastCloseness = -10000.0f;
-	float referenceBeta = CGeneral::GetATanOfXY(GetForward().x, GetForward().y);
+	Real lastCloseness = -10000.0f;
+	Real referenceBeta = CGeneral::GetATanOfXY(GetForward().x, GetForward().y);
 	for (int h = CPools::GetPedPool()->GetSize() - 1; h >= 0; h--) {
 		CPed *pedToCheck = CPools::GetPedPool()->GetSlot(h);
 		if (pedToCheck) {
@@ -1093,7 +1093,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 		// Weapons except throwable and melee ones
 		if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) || weaponInfo->IsFlagSet(WEAPONFLAG_1ST_PERSON) || weaponInfo->IsFlagSet(WEAPONFLAG_EXPANDS)) {
 			if ((padUsed->GetTarget() && weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM_WITHARM)) || padUsed->GetWeapon()) {
-				float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
+				Real limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
 
 				m_cachedCamSource = TheCamera.Cams[TheCamera.ActiveCam].Source;
 				m_cachedCamFront = TheCamera.Cams[TheCamera.ActiveCam].Front;
@@ -1121,7 +1121,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 					// Anim. fix for shotgun, ak47 and m16 (we must finish rot. it quickly)
 					if (weaponInfo->IsFlagSet(WEAPONFLAG_CANAIM) && padUsed->WeaponJustDown()) {
 						m_fRotationCur = CGeneral::LimitRadianAngle(m_fRotationCur);
-						float limitedRotDest = m_fRotationDest;
+						Real limitedRotDest = m_fRotationDest;
 
 						if (m_fRotationCur - PI > m_fRotationDest) {
 							limitedRotDest += 2 * PI;
@@ -1142,7 +1142,7 @@ CPlayerPed::ProcessPlayerWeapon(CPad *padUsed)
 	if (pointedGun == 1) {
 		if (m_nPedState == PED_ATTACK) {
 			if (!padUsed->GetWeapon() && (m_pedIK.m_flags & CPedIK::GUN_POINTED_SUCCESSFULLY) == 0) {
-				float limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
+				Real limitedCam = CGeneral::LimitRadianAngle(-TheCamera.Orientation);
 
 				SetAimFlag(limitedCam);
 				((CPlayerPed*)this)->m_fFPSMoveHeading = TheCamera.Find3rdPersonQuickAimPitch();
@@ -1217,10 +1217,10 @@ void
 CPlayerPed::PlayerControlZelda(CPad *padUsed)
 {
 	bool doSmoothSpray = DoWeaponSmoothSpray();
-	float camOrientation = TheCamera.Orientation;
-	float leftRight = padUsed->GetPedWalkLeftRight();
-	float upDown = padUsed->GetPedWalkUpDown();
-	float padMoveInGameUnit;
+	Real camOrientation = TheCamera.Orientation;
+	Real leftRight = padUsed->GetPedWalkLeftRight();
+	Real upDown = padUsed->GetPedWalkUpDown();
+	Real padMoveInGameUnit;
 	bool smoothSprayWithoutMove = false;
 
 	if (doSmoothSpray && upDown > 0.0f) {
@@ -1238,8 +1238,8 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 #endif
 
 	if (padMoveInGameUnit > 0.0f || smoothSprayWithoutMove) {
-		float padHeading = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -leftRight, upDown);
-		float neededTurn = CGeneral::LimitRadianAngle(padHeading - camOrientation);
+		Real padHeading = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -leftRight, upDown);
+		Real neededTurn = CGeneral::LimitRadianAngle(padHeading - camOrientation);
 		if (doSmoothSpray) {
 			if (GetWeapon()->m_eWeaponType == WEAPONTYPE_FLAMETHROWER || GetWeapon()->m_eWeaponType == WEAPONTYPE_COLT45
 				|| GetWeapon()->m_eWeaponType == WEAPONTYPE_UZI)
@@ -1250,7 +1250,7 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 			m_fRotationDest = neededTurn;
 		}
 
-		float maxAcc = 0.07f * CTimer::GetTimeStep();
+		Real maxAcc = 0.07f * CTimer::GetTimeStep();
 		m_fMoveSpeed = Min(padMoveInGameUnit, m_fMoveSpeed + maxAcc);
 
 	} else {
@@ -1262,9 +1262,9 @@ CPlayerPed::PlayerControlZelda(CPad *padUsed)
 			if (bUsesCollision && !bHitSteepSlope && (!bHitSomethingLastFrame || m_vecDamageNormal.z > 0.6f)
 				&& m_fDistanceTravelled < CTimer::GetTimeStepInSeconds() && m_vecMoveSpeed.MagnitudeSqr() < 0.01f) {
 
-				float angleSin = Sin(m_fRotationCur); // originally sin(DEGTORAD(RADTODEG(m_fRotationCur))) o_O
-				float angleCos = Cos(m_fRotationCur);
-				ApplyMoveForce(-angleSin * 3.0f, 3.0f * angleCos, 0.05f);
+				Real angleSin = Sin(m_fRotationCur); // originally sin(DEGTORAD(RADTODEG(m_fRotationCur))) o_O
+				Real angleCos = Cos(m_fRotationCur);
+				ApplyMoveForce(-angleSin * KG(3.0f), KG(3.0f) * angleCos, KG(0.05f));
 			}
 		} else if (bIsLanding) {
 			m_fMoveSpeed = 0.0f;
@@ -1495,13 +1495,13 @@ CPlayerPed::ProcessControl(void)
 			&& TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_BEHIND) {
 
 			m_lookTimer = 0;
-			float camAngle = CGeneral::LimitRadianAngle(TheCamera.Cams[TheCamera.ActiveCam].Front.Heading());
-			float angleBetweenPlayerAndCam = Abs(camAngle - m_fRotationCur);
+			Real camAngle = CGeneral::LimitRadianAngle(TheCamera.Cams[TheCamera.ActiveCam].Front.Heading());
+			Real angleBetweenPlayerAndCam = Abs(camAngle - m_fRotationCur);
 			if (m_nPedState != PED_ATTACK && angleBetweenPlayerAndCam > DEGTORAD(30.0f) && angleBetweenPlayerAndCam < DEGTORAD(330.0f)) {
 
 				if (angleBetweenPlayerAndCam > DEGTORAD(150.0f) && angleBetweenPlayerAndCam < DEGTORAD(210.0f)) {
-					float rightTurnAngle = CGeneral::LimitRadianAngle(m_fRotationCur - DEGTORAD(150.0f));
-					float leftTurnAngle = CGeneral::LimitRadianAngle(DEGTORAD(150.0f) + m_fRotationCur);
+					Real rightTurnAngle = CGeneral::LimitRadianAngle(m_fRotationCur - DEGTORAD(150.0f));
+					Real leftTurnAngle = CGeneral::LimitRadianAngle(DEGTORAD(150.0f) + m_fRotationCur);
 					if (m_fLookDirection == 999999.0f)
 						camAngle = rightTurnAngle;
 					else if (Abs(rightTurnAngle - m_fLookDirection) < Abs(leftTurnAngle - m_fLookDirection))
@@ -1510,7 +1510,7 @@ CPlayerPed::ProcessControl(void)
 						camAngle = leftTurnAngle;
 				}
 				SetLookFlag(camAngle, true);
-				SetLookTimer(CTimer::GetTimeStepInMilliseconds() * 5.0f);
+				SetLookTimer(CTimer::GetTimeStepInMilliseconds() * 5);
 			} else {
 				ClearLookFlag();
 			}

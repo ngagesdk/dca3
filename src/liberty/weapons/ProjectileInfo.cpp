@@ -54,12 +54,12 @@ CProjectileInfo::GetProjectileInfo(int32 id)
 }
 
 bool
-CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos, float speed)
+CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos, Real speed)
 {
 	int8 SpecialCollisionResponseCase = COLLRESPONSE_NONE;
 	bool gravity = true;
 	CMatrix matrix;
-	float elasticity = 0.75f;
+	Real elasticity = 0.75f;
 	CPed* ped = (CPed*)entity;
 	int time;
 	CVector velocity;
@@ -68,7 +68,7 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 	{
 	case WEAPONTYPE_ROCKETLAUNCHER:
 	{
-		float vy = 1.25f;
+		Real vy = 1.25f;
 		time = CTimer::GetTimeInMilliseconds() + 1400;
 		if (ped->IsPlayer()) {
 			matrix.GetForward() = TheCamera.Cams[TheCamera.ActiveCam].Front;
@@ -76,8 +76,8 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 			matrix.GetRight() = CrossProduct(TheCamera.Cams[TheCamera.ActiveCam].Up, TheCamera.Cams[TheCamera.ActiveCam].Front);
 			matrix.GetPosition() = pos;
 		} else if (ped->m_pSeekTarget != nil) {
-				float ry = CGeneral::GetRadianAngleBetweenPoints(1.0f, ped->m_pSeekTarget->GetPosition().z, 1.0f, pos.z);
-				float rz = Atan2(-ped->GetForward().x, ped->GetForward().y);
+				Real ry = CGeneral::GetRadianAngleBetweenPoints(1.0f, ped->m_pSeekTarget->GetPosition().z, 1.0f, pos.z);
+				Real rz = Atan2(-ped->GetForward().x, ped->GetForward().y);
 				vy = 0.35f * speed + 0.15f;
 				matrix.SetTranslate(0.0f, 1.0f, 1.0f);
 				matrix.Rotate(0.0f, ry, rz);
@@ -95,10 +95,10 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 	case WEAPONTYPE_MOLOTOV:
 	{
 		time = CTimer::GetTimeInMilliseconds() + 2000;
-		float scale = 0.22f * speed + 0.15f;
+		Real scale = 0.22f * speed + 0.15f;
 		if (scale < 0.2f)
 			scale = 0.2f;
-		float angle = Atan2(-ped->GetForward().x, ped->GetForward().y);
+		Real angle = Atan2(-ped->GetForward().x, ped->GetForward().y);
 		matrix.SetTranslate(0.0f, 0.0f, 0.0f);
 		matrix.RotateZ(angle);
 		matrix.GetPosition() += pos;
@@ -110,10 +110,10 @@ CProjectileInfo::AddProjectile(CEntity *entity, eWeaponType weapon, CVector pos,
 	case WEAPONTYPE_GRENADE:
 	{
 		time = CTimer::GetTimeInMilliseconds() + 2000;
-		float scale = 0.0f;
+		Real scale = 0.0f;
 		if (speed != 0.0f)
 			scale = 0.22f * speed + 0.15f;
-		float angle = Atan2(-ped->GetForward().x, ped->GetForward().y);
+		Real angle = Atan2(-ped->GetForward().x, ped->GetForward().y);
 		matrix.SetTranslate(0.0f, 0.0f, 0.0f);
 		matrix.RotateZ(angle);
 		matrix.GetPosition() += pos;
@@ -270,7 +270,7 @@ CProjectileInfo::Update()
 }
 
 bool
-CProjectileInfo::IsProjectileInRange(float x1, float x2, float y1, float y2, float z1, float z2, bool remove)
+CProjectileInfo::IsProjectileInRange(Real x1, Real x2, Real y1, Real y2, Real z1, Real z2, bool remove)
 {
 	bool result = false;
 	for (int i = 0; i < ARRAY_SIZE(ms_apProjectile); i++) {

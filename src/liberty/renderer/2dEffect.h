@@ -41,10 +41,10 @@ class C2dEffect
 {
 public:
 	struct Light {
-		float dist;
-		float range;	// of pointlight
-		float size;
-		float shadowSize;
+		Real dist;
+		Real range;	// of pointlight
+		Real size;
+		Real shadowSize;
 		uint8 lightType;	// LIGHT_
 		uint8 roadReflection;
 		uint8 flareType;
@@ -56,7 +56,7 @@ public:
 	struct Particle {
 		int particleType;
 		CVector dir;
-		float scale;
+		Real scale;
 	};
 	struct Attractor {
 		CVector dir;

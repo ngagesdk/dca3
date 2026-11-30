@@ -127,7 +127,7 @@ CAutomobile::CAutomobile(int32 id, uint8 CreatedBy)
 	m_fMass = pHandling->fMass;
 	m_fTurnMass = pHandling->fTurnMass;
 	m_vecCentreOfMass = pHandling->CentreOfMass;
-	m_fAirResistance = pHandling->Dimension.x*pHandling->Dimension.z/m_fMass;
+	m_fAirResistance = pHandling->Dimension.x*pHandling->Dimension.z/m_fMass/MASS_UNIT_KG;	// per kg
 	m_fElasticity = 0.05f;
 	m_fBuoyancy = pHandling->fBuoyancy;
 
@@ -226,9 +226,9 @@ void
 CAutomobile::ProcessControl(void)
 {
 	int i;
-	float wheelRot;
+	Real wheelRot;
 	CColModel *colModel;
-	float brake = 0.0f;
+	Real brake = 0.0f;
 
 	if(bUsingSpecialColModel)
 		colModel = &CWorld::Players[CWorld::PlayerInFocus].m_ColModel;
@@ -439,7 +439,7 @@ CAutomobile::ProcessControl(void)
 	bool skipPhysics = false;
 	if(!bIsStuck && (GetStatus() == STATUS_ABANDONED || GetStatus() == STATUS_WRECKED)){
 		bool makeStatic = false;
-		float moveSpeedLimit, turnSpeedLimit, distanceLimit;
+		Real moveSpeedLimit, turnSpeedLimit, distanceLimit;
 
 		if(!bVehicleColProcessed &&
 		   m_vecMoveSpeed.IsZero() &&
@@ -460,8 +460,8 @@ CAutomobile::ProcessControl(void)
 		m_vecMoveSpeedAvg = (m_vecMoveSpeedAvg + m_vecMoveSpeed)/2.0f;
 		m_vecTurnSpeedAvg = (m_vecTurnSpeedAvg + m_vecTurnSpeed)/2.0f;
 
-		if(m_vecMoveSpeedAvg.MagnitudeSqr() <= sq(moveSpeedLimit*CTimer::GetTimeStep()) &&
-		   m_vecTurnSpeedAvg.MagnitudeSqr() <= sq(turnSpeedLimit*CTimer::GetTimeStep()) &&
+		if(m_vecMoveSpeedAvg.MagnitudeSqr() <= SqrWide(moveSpeedLimit*CTimer::GetTimeStep()) &&
+		   m_vecTurnSpeedAvg.MagnitudeSqr() <= SqrWide(turnSpeedLimit*CTimer::GetTimeStep()) &&
 		   m_fDistanceTravelled < distanceLimit ||
 		   makeStatic){
 			m_nStaticFrames++;
@@ -505,7 +505,7 @@ CAutomobile::ProcessControl(void)
 	default:
 		if(CVehicle::bCheat3){
 			// Make vehicle jump when horn is sounded
-			if(GetStatus() == STATUS_PLAYER && m_vecMoveSpeed.MagnitudeSqr() > sq(0.2f) &&
+			if(GetStatus() == STATUS_PLAYER && m_vecMoveSpeed.MagnitudeSqr() > SqrWide(0.2f) &&
 			// BUG: game checks [0] four times, instead of all wheels
 			   m_aSuspensionSpringRatio[0] < 1.0f &&
 			   CPad::GetPad(0)->HornJustDown()){
@@ -592,12 +592,12 @@ CAutomobile::ProcessControl(void)
 		// Rescale spring ratios, i.e. subtract wheel radius
 		for(i = 0; i < 4; i++){
 			// wheel radius in relation to suspension line
-			float wheelRadius = 1.0f - m_aSuspensionSpringLength[i]/m_aSuspensionLineLength[i];
+			Real wheelRadius = 1.0f - m_aSuspensionSpringLength[i]/m_aSuspensionLineLength[i];
 			// rescale such that 0.0 is fully compressed and 1.0 is fully extended
 			m_aSuspensionSpringRatio[i] = (m_aSuspensionSpringRatio[i]-wheelRadius)/(1.0f-wheelRadius);
 		}
 
-		float fwdSpeed = Abs(DotProduct(m_vecMoveSpeed, GetForward()));
+		Real fwdSpeed = Abs(DotProduct(m_vecMoveSpeed, GetForward()));
 		CVector contactPoints[4];	// relative to model
 		CVector contactSpeeds[4];	// speed at contact points
 		CVector springDirections[4];	// normalized, in world space
@@ -608,7 +608,7 @@ CAutomobile::ProcessControl(void)
 				m_aSuspensionSpringRatio[i] = 1.0f;
 			else if(Damage.GetWheelStatus(i) == WHEEL_STATUS_BURST){
 				// wheel more bumpy the faster we are
-				if(CGeneral::GetRandomNumberInRange(0, (uint16)(40*fwdSpeed) + 98) < 100){
+				if(CGeneral::GetRandomNumberInRange(0, (uint16)(int)(40*fwdSpeed) + 98) < 100){
 					m_aSuspensionSpringRatio[i] += 0.3f*(m_aSuspensionLineLength[i]-m_aSuspensionSpringLength[i])/m_aSuspensionSpringLength[i];
 					if(m_aSuspensionSpringRatio[i] > 1.0f)
 						m_aSuspensionSpringRatio[i] = 1.0f;
@@ -626,7 +626,7 @@ CAutomobile::ProcessControl(void)
 		// Make springs push up vehicle
 		for(i = 0; i < 4; i++){
 			if(m_aSuspensionSpringRatio[i] < 1.0f){
-				float bias = pHandling->fSuspensionBias;
+				Real bias = pHandling->fSuspensionBias;
 				if(i == CARWHEEL_REAR_LEFT || i == CARWHEEL_REAR_RIGHT)
 					bias = 1.0f - bias;
 
@@ -676,7 +676,7 @@ CAutomobile::ProcessControl(void)
 		fwdSpeed = DotProduct(m_vecMoveSpeed, GetForward());
 		if(!strongGrip1 && !CVehicle::bCheat3)
 			gripCheat = false;
-		float acceleration = pHandling->Transmission.CalculateDriveAcceleration(m_fGasPedal, m_nCurrentGear, m_fChangeGearTime, fwdSpeed, gripCheat);
+		Real acceleration = pHandling->Transmission.CalculateDriveAcceleration(m_fGasPedal, m_nCurrentGear, m_fChangeGearTime, fwdSpeed, gripCheat);
 		acceleration /= m_fForceMultiplier;
 
 		// unused
@@ -687,10 +687,10 @@ CAutomobile::ProcessControl(void)
 
 		brake = m_fBrakePedal * pHandling->fBrakeDeceleration * CTimer::GetTimeStep();
 		bool neutralHandling = !!(pHandling->Flags & HANDLING_NEUTRALHANDLING);
-		float brakeBiasFront = neutralHandling ? 1.0f : 2.0f*pHandling->fBrakeBias;
-		float brakeBiasRear  = neutralHandling ? 1.0f : 2.0f*(1.0f-pHandling->fBrakeBias);
-		float tractionBiasFront = neutralHandling ? 1.0f : 2.0f*pHandling->fTractionBias;
-		float tractionBiasRear  = neutralHandling ? 1.0f : 2.0f-tractionBiasFront;
+		Real brakeBiasFront = neutralHandling ? Real(1.0f) : Real(2.0f)*pHandling->fBrakeBias;
+		Real brakeBiasRear  = neutralHandling ? Real(1.0f) : Real(2.0f)*(1.0f-pHandling->fBrakeBias);
+		Real tractionBiasFront = neutralHandling ? Real(1.0f) : Real(2.0f)*pHandling->fTractionBias;
+		Real tractionBiasRear  = neutralHandling ? Real(1.0f) : Real(2.0f)-tractionBiasFront;
 
 		// Count how many wheels are touching the ground
 
@@ -722,7 +722,7 @@ CAutomobile::ProcessControl(void)
 			}
 		}
 
-		float traction;
+		Real traction;
 		if(GetStatus() == STATUS_PHYSICS)
 			traction = 0.004f * m_fTraction;
 		else
@@ -755,14 +755,14 @@ CAutomobile::ProcessControl(void)
 			}
 		}
 
-		static float fThrust;
+		static Real fThrust;
 		static tWheelState WheelState[4];
 
 		// Process front wheels on ground
 
 		if(m_aWheelTimer[CARWHEEL_FRONT_LEFT] > 0.0f || m_aWheelTimer[CARWHEEL_FRONT_RIGHT] > 0.0f){
-			float s = Sin(m_fSteerAngle);
-			float c = Cos(m_fSteerAngle);
+			Real s = Sin(m_fSteerAngle);
+			Real c = Cos(m_fSteerAngle);
 			CVector wheelFwd = Multiply3x3(GetMatrix(), CVector(-s, c, 0.0f));
 			CVector wheelRight = Multiply3x3(GetMatrix(), CVector(c, s, 0.0f));
 
@@ -773,7 +773,7 @@ CAutomobile::ProcessControl(void)
 					fThrust = 0.0f;
 
 				m_aWheelColPoints[CARWHEEL_FRONT_LEFT].surfaceA = SURFACE_WHEELBASE;
-				float adhesion = CSurfaceTable::GetAdhesiveLimit(m_aWheelColPoints[CARWHEEL_FRONT_LEFT])*traction;
+				Real adhesion = CSurfaceTable::GetAdhesiveLimit(m_aWheelColPoints[CARWHEEL_FRONT_LEFT])*traction;
 				if(GetStatus() == STATUS_PLAYER)
 					adhesion *= CSurfaceTable::GetWetMultiplier(m_aWheelColPoints[CARWHEEL_FRONT_LEFT].surfaceB);
 				WheelState[CARWHEEL_FRONT_LEFT] = m_aWheelState[CARWHEEL_FRONT_LEFT];
@@ -807,7 +807,7 @@ CAutomobile::ProcessControl(void)
 					fThrust = 0.0f;
 
 				m_aWheelColPoints[CARWHEEL_FRONT_RIGHT].surfaceA = SURFACE_WHEELBASE;
-				float adhesion = CSurfaceTable::GetAdhesiveLimit(m_aWheelColPoints[CARWHEEL_FRONT_RIGHT])*traction;
+				Real adhesion = CSurfaceTable::GetAdhesiveLimit(m_aWheelColPoints[CARWHEEL_FRONT_RIGHT])*traction;
 				if(GetStatus() == STATUS_PLAYER)
 					adhesion *= CSurfaceTable::GetWetMultiplier(m_aWheelColPoints[CARWHEEL_FRONT_RIGHT].surfaceB);
 				WheelState[CARWHEEL_FRONT_RIGHT] = m_aWheelState[CARWHEEL_FRONT_RIGHT];
@@ -888,7 +888,7 @@ CAutomobile::ProcessControl(void)
 					fThrust = 0.0f;
 
 				m_aWheelColPoints[CARWHEEL_REAR_LEFT].surfaceA = SURFACE_WHEELBASE;
-				float adhesion = CSurfaceTable::GetAdhesiveLimit(m_aWheelColPoints[CARWHEEL_REAR_LEFT])*traction;
+				Real adhesion = CSurfaceTable::GetAdhesiveLimit(m_aWheelColPoints[CARWHEEL_REAR_LEFT])*traction;
 				if(GetStatus() == STATUS_PLAYER)
 					adhesion *= CSurfaceTable::GetWetMultiplier(m_aWheelColPoints[CARWHEEL_REAR_LEFT].surfaceB);
 				WheelState[CARWHEEL_REAR_LEFT] = m_aWheelState[CARWHEEL_REAR_LEFT];
@@ -922,7 +922,7 @@ CAutomobile::ProcessControl(void)
 					fThrust = 0.0f;
 
 				m_aWheelColPoints[CARWHEEL_REAR_RIGHT].surfaceA = SURFACE_WHEELBASE;
-				float adhesion = CSurfaceTable::GetAdhesiveLimit(m_aWheelColPoints[CARWHEEL_REAR_RIGHT])*traction;
+				Real adhesion = CSurfaceTable::GetAdhesiveLimit(m_aWheelColPoints[CARWHEEL_REAR_RIGHT])*traction;
 				if(GetStatus() == STATUS_PLAYER)
 					adhesion *= CSurfaceTable::GetWetMultiplier(m_aWheelColPoints[CARWHEEL_REAR_RIGHT].surfaceB);
 				WheelState[CARWHEEL_REAR_RIGHT] = m_aWheelState[CARWHEEL_REAR_RIGHT];
@@ -982,7 +982,7 @@ CAutomobile::ProcessControl(void)
 		}
 
 		for(i = 0; i < 4; i++){
-			float wheelPos = colModel->lines[i].p0.z;
+			Real wheelPos = colModel->lines[i].p0.z;
 			if(m_aSuspensionSpringRatio[i] > 0.0f)
 				wheelPos -= m_aSuspensionSpringRatio[i]*m_aSuspensionSpringLength[i];
 			m_aWheelPosition[i] += (wheelPos - m_aWheelPosition[i])*0.75f;
@@ -1125,10 +1125,10 @@ CAutomobile::ProcessControl(void)
 
 	// Find out how much to shake the pad depending on suspension and ground surface
 
-	float suspShake = 0.0f;
-	float surfShake = 0.0f;
+	Real suspShake = 0.0f;
+	Real surfShake = 0.0f;
 	for(i = 0; i < 4; i++){
-		float suspChange = m_aSuspensionSpringRatioPrev[i] - m_aSuspensionSpringRatio[i];
+		Real suspChange = m_aSuspensionSpringRatioPrev[i] - m_aSuspensionSpringRatio[i];
 		if(suspChange > 0.3f){
 			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_JUMP, suspChange);
 			if(suspChange > suspShake)
@@ -1154,15 +1154,16 @@ CAutomobile::ProcessControl(void)
 	// Shake pad
 
 	if((suspShake > 0.0f || surfShake > 0.0f) && GetStatus() == STATUS_PLAYER){
-		float speed = m_vecMoveSpeed.MagnitudeSqr();
+		Real speed = m_vecMoveSpeed.MagnitudeSqr();
 		if(speed > sq(0.1f)){
 			speed = Sqrt(speed);
 			if(suspShake > 0.0f){
-				uint8 freq = Min(200.0f*suspShake*speed*2000.0f/m_fMass + 100.0f, 250.0f);
-				CPad::GetPad(0)->StartShake(20000.0f*CTimer::GetTimeStep()/freq, freq);
+				// 200*2000/kg: the constant over the mass first (Q16.16 range)
+				uint8 freq = (int)Min(suspShake*speed*((200.0f*2000.0f/MASS_UNIT_KG)/m_fMass) + 100.0f, 250.0f);
+				CPad::GetPad(0)->StartShake((int)(Real(20000)/freq*CTimer::GetTimeStep()), freq);
 			}else{
-				uint8 freq = Min(200.0f*surfShake*speed*2000.0f/m_fMass + 40.0f, 150.0f);
-				CPad::GetPad(0)->StartShake(5000.0f*CTimer::GetTimeStep()/freq, freq);
+				uint8 freq = (int)Min(surfShake*speed*((200.0f*2000.0f/MASS_UNIT_KG)/m_fMass) + 40.0f, 150.0f);
+				CPad::GetPad(0)->StartShake((int)(Real(5000)/freq*CTimer::GetTimeStep()), freq);
 			}
 		}
 	}
@@ -1176,7 +1177,7 @@ CAutomobile::ProcessControl(void)
 	// Turn around at the edge of the world
 	// TODO: make the numbers defines
 
-	float heading;
+	Real heading;
 	if(GetPosition().x > 1900.0f){
 		if(m_vecMoveSpeed.x > 0.0f)
 			m_vecMoveSpeed.x *= -1.0f;
@@ -1254,7 +1255,7 @@ CAutomobile::PreRender(void)
 		CAntennas::RegisterOne((uintptr)this, GetUp(), pos, 1.0f);
 	}
 
-	float fwdSpeed = DotProduct(m_vecMoveSpeed, GetForward())*180.0f;
+	Real fwdSpeed = DotProduct(m_vecMoveSpeed, GetForward())*180.0f;
 
 
 	// Wheel particles
@@ -1436,7 +1437,7 @@ CAutomobile::PreRender(void)
 			p3 = GetMatrix() * p3;
 			c = (p1 + p2 + p3)/3.0f;
 
-			n = 6.0f*CWeather::Rain;
+			n = (int)(6.0f*CWeather::Rain);
 			for(j = 0; j <= n; j++)
 				CParticle::AddParticle(PARTICLE_RAIN_SPLASHUP,
 					c + CVector(CGeneral::GetRandomNumberInRange(-0.4f, 0.4f), CGeneral::GetRandomNumberInRange(-0.4f, 0.4f), 0.0f),
@@ -1457,7 +1458,7 @@ CAutomobile::PreRender(void)
 			if(fwdSpeed < 10.0f){
 				CVector steerFwd(-Sin(m_fSteerAngle), Cos(m_fSteerAngle), 0.0f);
 				steerFwd = Multiply3x3(GetMatrix(), steerFwd);
-				float r = CGeneral::GetRandomNumberInRange(-0.06f, -0.03f);
+				Real r = CGeneral::GetRandomNumberInRange(-0.06f, -0.03f);
 				dir.x = steerFwd.x * r;
 				dir.y = steerFwd.y * r;
 			}else{
@@ -1474,7 +1475,7 @@ CAutomobile::PreRender(void)
 				pos2 = GetMatrix() * pos2;
 			}
 
-			n = 4.0f*m_fGasPedal;
+			n = (int)(4.0f*m_fGasPedal);
 			if(dblExhaust)
 				for(i = 0; i <= n; i++){
 					CParticle::AddParticle(PARTICLE_EXHAUST_FUMES, pos1, dir);
@@ -1539,34 +1540,34 @@ CAutomobile::PreRender(void)
 
 			t = CTimer::GetTimeInMilliseconds() & 0x1FF; // 511
 			if(t < 100){
-				float f = t/100.0f;
-				r *= f;
-				g *= f;
-				b *= f;
+				Real f = Real(t)/100.0f;
+				r = (int)(r*f);
+				g = (int)(g*f);
+				b = (int)(b*f);
 			}else if(t > (512-100)){
-				float f = (512-t)/100.0f;
-				r *= f;
-				g *= f;
-				b *= f;
+				Real f = Real(512-t)/100.0f;
+				r = (int)(r*f);
+				g = (int)(g*f);
+				b = (int)(b*f);
 			}
 
 			CVector pos = GetPosition();
-			float angle = (CTimer::GetTimeInMilliseconds() & 0x3FF)*TWOPI/0x3FF;
-			float s = 8.0f*Sin(angle);
-			float c = 8.0f*Cos(angle);
+			Real angle = (CTimer::GetTimeInMilliseconds() & 0x3FF)*TWOPI/0x3FF;
+			Real s = 8.0f*Sin(angle);
+			Real c = 8.0f*Cos(angle);
 			CShadows::StoreCarLightShadow(this, (uintptr)this + 21, gpShadowHeadLightsTex,
 				&pos, c, s, s, -c, r, g, b, 8.0f);
 
 			CPointLights::AddLight(CPointLights::LIGHT_POINT,
 				pos + GetUp()*2.0f, CVector(0.0f, 0.0f, 0.0f), 12.0f,
-				r*0.02f, g*0.02f, b*0.02f, CPointLights::FOG_NONE, true);
+				Real(r)*0.02f, Real(g)*0.02f, Real(b)*0.02f, CPointLights::FOG_NONE, true);
 
 			pos1 = GetMatrix() * pos1;
 			pos2 = GetMatrix() * pos2;
 
 			for(i = 0; i < 4; i++){
 				uint8 sirenTimer = ((CTimer::GetTimeInMilliseconds() + (i<<6))>>8) & 3;
-				pos = (pos1*i + pos2*(3.0f-i))/3.0f;
+				pos = (pos1*i + pos2*(3.0f-Real(i)))/3.0f;
 
 				switch(sirenTimer){
 				case 0:
@@ -1637,8 +1638,8 @@ CAutomobile::PreRender(void)
 		CClock::GetHours() > 19 && CClock::GetMinutes() > (m_randomSeed & 0x3F) ||
 		CClock::GetHours() < 7 ||
 		CClock::GetHours() < 8 && CClock::GetMinutes() < (m_randomSeed & 0x3F) ||
-		m_randomSeed/50000.0f < CWeather::Foggyness ||
-		m_randomSeed/50000.0f < CWeather::WetRoads;
+		Real(m_randomSeed >> 1)/25000.0f < CWeather::Foggyness ||	// seed/50000; a uint16 seed does not fit a Real
+		Real(m_randomSeed >> 1)/25000.0f < CWeather::WetRoads;
 	if(shouldLightsBeOn != bLightsOn && GetStatus() != STATUS_WRECKED){
 		if(GetStatus() == STATUS_ABANDONED){
 			// Turn off lights on abandoned vehicles only when we they're far away
@@ -1660,7 +1661,7 @@ CAutomobile::PreRender(void)
 	}
 	if(bEngineOn && bLightsOn || alarmOn || alarmOff){
 		CVector lookVector = GetPosition() - TheCamera.GetPosition();
-		float camDist = lookVector.Magnitude();
+		Real camDist = lookVector.Magnitude();
 		if(camDist != 0.0f)
 			lookVector *= 1.0f/camDist;
 		else
@@ -1668,11 +1669,11 @@ CAutomobile::PreRender(void)
 
 		// 1.0 if directly behind car, -1.0 if in front
 		// BUG on PC: Abs of DotProduct is taken
-		float behindness = DotProduct(lookVector, GetForward());
+		Real behindness = DotProduct(lookVector, GetForward());
 		behindness = Clamp(behindness, -1.0f, 1.0f);	// shouldn't be necessary
 		// 0.0 if behind car, PI if in front
 		// Abs not necessary
-		float angle = Abs(Acos(behindness));
+		Real angle = Abs(Acos(behindness));
 
 		// Headlights
 
@@ -1684,8 +1685,8 @@ CAutomobile::PreRender(void)
 		// Headlight coronas
 		if(behindness < 0.0f){
 			// In front of car
-			float intensity = -0.5f*behindness + 0.3f;
-			float size = 1.0f - behindness;
+			Real intensity = -0.5f*behindness + 0.3f;
+			Real size = 1.0f - behindness;
 
 			if(behindness < -0.97f && camDist < 30.0f){
 				// Directly in front and not too far away
@@ -1728,23 +1729,23 @@ CAutomobile::PreRender(void)
 			}else{
 				if(pHandling->Flags & HANDLING_HALOGEN_LIGHTS){
 					if(Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)this, 190*intensity, 190*intensity, 255*intensity, 255,
+						CCoronas::RegisterCorona((uintptr)this, (uint8)(int)(190*intensity), (uint8)(int)(190*intensity), (uint8)(int)(255*intensity), 255,
 							lightL, size, 50.0f*TheCamera.LODDistMultiplier,
 							CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
 							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
 					if(Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)this + 1, 190*intensity, 190*intensity, 255*intensity, 255,
+						CCoronas::RegisterCorona((uintptr)this + 1, (uint8)(int)(190*intensity), (uint8)(int)(190*intensity), (uint8)(int)(255*intensity), 255,
 							lightR, size, 50.0f*TheCamera.LODDistMultiplier,
 							CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
 							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
 				}else{
 					if(Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)this, 210*intensity, 210*intensity, 195*intensity, 255,
+						CCoronas::RegisterCorona((uintptr)this, (uint8)(int)(210*intensity), (uint8)(int)(210*intensity), (uint8)(int)(195*intensity), 255,
 							lightL, size, 50.0f*TheCamera.LODDistMultiplier,
 							CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
 							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
 					if(Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)this + 1, 210*intensity, 210*intensity, 195*intensity, 255,
+						CCoronas::RegisterCorona((uintptr)this + 1, (uint8)(int)(210*intensity), (uint8)(int)(210*intensity), (uint8)(int)(195*intensity), 255,
 							lightR, size, 50.0f*TheCamera.LODDistMultiplier,
 							CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
 							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
@@ -1774,20 +1775,20 @@ CAutomobile::PreRender(void)
 		// Taillight coronas
 		if(behindness > 0.0f){
 			// Behind car
-			float intensity = (behindness + 1.0f)*0.4f;
-			float size = (behindness + 1.0f)*0.5f;
+			Real intensity = (behindness + 1.0f)*0.4f;
+			Real size = (behindness + 1.0f)*0.5f;
 
 			if(m_fGasPedal < 0.0f){
 				// reversing
 				intensity += 0.4f;
 				size += 0.3f;
 				if(Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-					CCoronas::RegisterCorona((uintptr)this + 14, 128*intensity, 128*intensity, 128*intensity, 255,
+					CCoronas::RegisterCorona((uintptr)this + 14, (uint8)(int)(128*intensity), (uint8)(int)(128*intensity), (uint8)(int)(128*intensity), 255,
 						lightL, size, 50.0f*TheCamera.LODDistMultiplier,
 						CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
 						CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
 				if(Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-					CCoronas::RegisterCorona((uintptr)this + 15, 128*intensity, 128*intensity, 128*intensity, 255,
+					CCoronas::RegisterCorona((uintptr)this + 15, (uint8)(int)(128*intensity), (uint8)(int)(128*intensity), (uint8)(int)(128*intensity), 255,
 						lightR, size, 50.0f*TheCamera.LODDistMultiplier,
 						CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
 						CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
@@ -1810,12 +1811,12 @@ CAutomobile::PreRender(void)
 							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
 				}else{
 					if(Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)this + 14, 128*intensity, 0, 0, 255,
+						CCoronas::RegisterCorona((uintptr)this + 14, (uint8)(int)(128*intensity), 0, 0, 255,
 							lightL, size, 50.0f*TheCamera.LODDistMultiplier,
 							CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
 							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
 					if(Damage.GetLightStatus(VEHLIGHT_REAR_RIGHT) == LIGHT_STATUS_OK)
-						CCoronas::RegisterCorona((uintptr)this + 15, 128*intensity, 0, 0, 255,
+						CCoronas::RegisterCorona((uintptr)this + 15, (uint8)(int)(128*intensity), 0, 0, 255,
 							lightR, size, 50.0f*TheCamera.LODDistMultiplier,
 							CCoronas::TYPE_STREAK, CCoronas::FLARE_NONE, CCoronas::REFLECTION_ON,
 							CCoronas::LOSCHECK_OFF, CCoronas::STREAK_ON, angle);
@@ -1841,7 +1842,7 @@ CAutomobile::PreRender(void)
 			CVector pos = GetPosition();
 			CVector2D fwd(GetForward());
 			fwd.Normalise();
-			float f = headLightPos.y + 6.0f;
+			Real f = headLightPos.y + 6.0f;
 			pos += CVector(f*fwd.x, f*fwd.y, 2.0f);
 
 			if(Damage.GetLightStatus(VEHLIGHT_FRONT_LEFT) == LIGHT_STATUS_OK ||
@@ -1862,7 +1863,7 @@ CAutomobile::PreRender(void)
 			   Damage.GetLightStatus(VEHLIGHT_FRONT_RIGHT) == LIGHT_STATUS_OK)
 				CPointLights::AddLight(CPointLights::LIGHT_DIRECTIONAL, GetPosition(), GetForward(),
 					20.0f, 1.0f, 1.0f, 1.0f,
-					FindPlayerVehicle()->m_vecMoveSpeed.MagnitudeSqr2D() < sq(0.45f) ? CPointLights::FOG_NORMAL : CPointLights::FOG_NONE,
+					FindPlayerVehicle()->m_vecMoveSpeed.MagnitudeSqr2D() < SqrWide(0.45f) ? CPointLights::FOG_NORMAL : CPointLights::FOG_NONE,
 					false);
 			CVector pos = GetPosition() - 4.0f*GetForward();
 			if(Damage.GetLightStatus(VEHLIGHT_REAR_LEFT) == LIGHT_STATUS_OK ||
@@ -1888,7 +1889,7 @@ CAutomobile::PreRender(void)
 		if(m_fBrakePedal > 0.0f || m_fGasPedal < 0.0f){
 			CVector lookVector = GetPosition() - TheCamera.GetPosition();
 			lookVector.Normalise();
-			float behindness = DotProduct(lookVector, GetForward());
+			Real behindness = DotProduct(lookVector, GetForward());
 			if(behindness > 0.0f){
 				if(m_fGasPedal < 0.0f){
 					// reversing
@@ -2168,7 +2169,7 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 		colModel = GetColModel();
 
 	int numWheelCollisions = 0;
-	float prevRatios[4] = { 0.0f, 0.0f, 0.0f, 0.0f};
+	Real prevRatios[4] = { 0.0f, 0.0f, 0.0f, 0.0f};
 	for(i = 0; i < 4; i++)
 		prevRatios[i] = m_aSuspensionSpringRatio[i];
 
@@ -2200,9 +2201,9 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 
 					if(phys->GetModelIndex() == MI_BODYCAST && GetStatus() == STATUS_PLAYER){
 						// damage body cast
-						float speed = m_vecMoveSpeed.MagnitudeSqr();
+						Real speed = m_vecMoveSpeed.MagnitudeSqr();
 						if(speed > 0.1f){
-							CObject::nBodyCastHealth -= 0.1f*m_fMass*speed;
+							CObject::nBodyCastHealth -= (int16)(int)(0.1f*MASS_UNIT_KG*m_fMass*speed);	// 0.1 per kg
 							DMAudio.PlayOneShot(m_audioEntityId, SOUND_PED_BODYCAST_HIT, 0.0f);
 						}
 
@@ -2210,7 +2211,7 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 						if(phys->GetIsStatic()){
 							phys->SetIsStatic(false);
 							phys->m_nStaticFrames = 0;
-							phys->ApplyMoveForce(m_vecMoveSpeed / Sqrt(speed));
+							phys->ApplyMoveForce(m_vecMoveSpeed / Sqrt(speed) * KG(1.0f));	// 1 kg*u/frame
 							phys->AddToMovingList();
 						}
 					}
@@ -2237,14 +2238,14 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 }
 
 static int16 nLastControlInput;
-static float fMouseCentreRange = 0.35f;
-static float fMouseSteerSens = -0.0035f;
-static float fMouseCentreMult = 0.975f;
+static Real fMouseCentreRange = 0.35f;
+static Real fMouseSteerSens = -0.0035f;
+static Real fMouseCentreMult = 0.975f;
 
 void
 CAutomobile::ProcessControlInputs(uint8 pad)
 {
-	float speed = DotProduct(m_vecMoveSpeed, GetForward());
+	Real speed = DotProduct(m_vecMoveSpeed, GetForward());
 
 	if(CPad::GetPad(pad)->GetExitVehicle())
 		bIsHandbrakeOn = true;
@@ -2260,19 +2261,19 @@ CAutomobile::ProcessControlInputs(uint8 pad)
 				m_fSteerInput *= Pow(fMouseCentreMult, CTimer::GetTimeStep());
 		}else if(CPad::GetPad(pad)->GetSteeringLeftRight() || nLastControlInput != 2){
 			// mouse hasn't move, steer with pad like below
-			m_fSteerInput += (-CPad::GetPad(pad)->GetSteeringLeftRight()/128.0f - m_fSteerInput)*
+			m_fSteerInput += (-Real(CPad::GetPad(pad)->GetSteeringLeftRight())/128.0f - m_fSteerInput)*
 				0.2f*CTimer::GetTimeStep();
 			nLastControlInput = 0;
 		}
 	}else{
-		m_fSteerInput += (-CPad::GetPad(pad)->GetSteeringLeftRight()/128.0f - m_fSteerInput)*
+		m_fSteerInput += (-Real(CPad::GetPad(pad)->GetSteeringLeftRight())/128.0f - m_fSteerInput)*
 			0.2f*CTimer::GetTimeStep();
 		nLastControlInput = 0;
 	}
 	m_fSteerInput = Clamp(m_fSteerInput, -1.0f, 1.0f);
 
 	// Accelerate/Brake
-	float acceleration = (CPad::GetPad(pad)->GetAccelerate() - CPad::GetPad(pad)->GetBrake())/255.0f;
+	Real acceleration = Real(CPad::GetPad(pad)->GetAccelerate() - CPad::GetPad(pad)->GetBrake())/255.0f;
 	if(GetModelIndex() == MI_DODO && acceleration < 0.0f)
 		acceleration *= 0.3f;
 	if(Abs(speed) < 0.01f){
@@ -2319,7 +2320,7 @@ CAutomobile::ProcessControlInputs(uint8 pad)
 	}
 
 	// Actually turn wheels
-	static float fValue;	// why static?
+	static Real fValue;	// why static?
 	if(m_fSteerInput < 0.0f)
 		fValue = -sq(m_fSteerInput);
 	else
@@ -2392,8 +2393,8 @@ CAutomobile::FireTruckControl(void)
 		if (!CCamera::bFreeCam)
 #endif 
 		{
-			m_fCarGunLR += CPad::GetPad(0)->GetCarGunLeftRight() * 0.00025f * CTimer::GetTimeStep();
-			m_fCarGunUD += CPad::GetPad(0)->GetCarGunUpDown() * 0.0001f * CTimer::GetTimeStep();
+			m_fCarGunLR += Real(CPad::GetPad(0)->GetCarGunLeftRight()) * CTimer::GetTimeStep() / 4000.0f;	// * 0.00025: 16 steps of Q16.16
+			m_fCarGunUD += Real(CPad::GetPad(0)->GetCarGunUpDown()) * CTimer::GetTimeStep() / 10000.0f;	// * 0.0001
 		}
 		m_fCarGunUD = Clamp(m_fCarGunUD, 0.05f, 0.3f);
 
@@ -2405,7 +2406,7 @@ CAutomobile::FireTruckControl(void)
 			Cos(m_fCarGunLR) * Cos(m_fCarGunUD),
 			Sin(m_fCarGunUD));
 		cannonDir = Multiply3x3(GetMatrix(), cannonDir);
-		cannonDir.z += (CGeneral::GetRandomNumber()&0xF)/1000.0f;
+		cannonDir.z += Real(CGeneral::GetRandomNumber()&0xF)/1000.0f;
 		CWaterCannons::UpdateOne((uintptr)this, &cannonPos, &cannonDir);
 	}else if(GetStatus() == STATUS_PHYSICS){
 		CFire *fire = gFireManager.FindFurthestFire_NeverMindFireMen(GetPosition(), 10.0f, 35.0f);
@@ -2413,11 +2414,11 @@ CAutomobile::FireTruckControl(void)
 			return;
 
 		// Target cannon onto fire
-		float targetAngle = CGeneral::GetATanOfXY(fire->m_vecPos.x-GetPosition().x, fire->m_vecPos.y-GetPosition().y);
-		float fwdAngle = CGeneral::GetATanOfXY(GetForward().x, GetForward().y);
-		float targetCannonAngle = fwdAngle - targetAngle;
-		float angleDelta = CTimer::GetTimeStep()*0.01f;
-		float cannonDelta = targetCannonAngle - m_fCarGunLR;
+		Real targetAngle = CGeneral::GetATanOfXY(fire->m_vecPos.x-GetPosition().x, fire->m_vecPos.y-GetPosition().y);
+		Real fwdAngle = CGeneral::GetATanOfXY(GetForward().x, GetForward().y);
+		Real targetCannonAngle = fwdAngle - targetAngle;
+		Real angleDelta = CTimer::GetTimeStep()*0.01f;
+		Real cannonDelta = targetCannonAngle - m_fCarGunLR;
 		while(cannonDelta < PI) cannonDelta += TWOPI;
 		while(cannonDelta > PI) cannonDelta -= TWOPI;
 		if(Abs(cannonDelta) < angleDelta)
@@ -2428,7 +2429,7 @@ CAutomobile::FireTruckControl(void)
 			m_fCarGunLR -= angleDelta;
 
 		// Go up and down a bit
-		float upDown = Sin((float)(CTimer::GetTimeInMilliseconds() & 0xFFF)/0x1000 * TWOPI);
+		Real upDown = Sin((Real)(CTimer::GetTimeInMilliseconds() & 0xFFF)/0x1000 * TWOPI);
 		m_fCarGunUD = 0.2f + 0.2f*upDown;
 
 		// Spray water every once in a while
@@ -2440,7 +2441,7 @@ CAutomobile::FireTruckControl(void)
 				Cos(m_fCarGunLR) * Cos(m_fCarGunUD),
 				Sin(m_fCarGunUD));
 			cannonDir = Multiply3x3(GetMatrix(), cannonDir);
-			cannonDir.z += (CGeneral::GetRandomNumber()&0xF)/1000.0f;
+			cannonDir.z += Real(CGeneral::GetRandomNumber()&0xF)/1000.0f;
 			CWaterCannons::UpdateOne((uintptr)this, &cannonPos, &cannonDir);
 		}
 	}
@@ -2462,11 +2463,11 @@ CAutomobile::TankControl(void)
 		return;
 
 	// Rotate turret
-	float prevAngle = m_fCarGunLR;
+	Real prevAngle = m_fCarGunLR;
 #ifdef FREE_CAM
 	if(!CCamera::bFreeCam)
 #endif
-		m_fCarGunLR -= CPad::GetPad(0)->GetCarGunLeftRight() * 0.00015f * CTimer::GetTimeStep();
+		m_fCarGunLR -= Real(CPad::GetPad(0)->GetCarGunLeftRight()) * CTimer::GetTimeStep() * 3.0f / 20000.0f;	// * 0.00015
 
 	if(m_fCarGunLR < 0.0f)
 		m_fCarGunLR += TWOPI;
@@ -2484,8 +2485,8 @@ CAutomobile::TankControl(void)
 		CVector turretDir = CVector(Sin(-m_fCarGunLR), Cos(-m_fCarGunLR), 0.0f);
 		turretDir = Multiply3x3(GetMatrix(), turretDir);
 
-		float c = Cos(m_fCarGunLR);
-		float s = Sin(m_fCarGunLR);
+		Real c = Cos(m_fCarGunLR);
+		Real s = Sin(m_fCarGunLR);
 		CVector rotatedEnd(
 			c*baseToEnd.x - s*baseToEnd.y,
 			s*baseToEnd.x + c*baseToEnd.y,
@@ -2507,11 +2508,11 @@ CAutomobile::TankControl(void)
 		CExplosion::AddExplosion(nil, FindPlayerPed(), EXPLOSION_TANK_GRENADE, point2, 0);
 
 		// Add particles on the way to the explosion;
-		float shotDist = (point2 - point1).Magnitude();
-		int n = shotDist/4.0f;
+		Real shotDist = (point2 - point1).Magnitude();
+		int n = (int)(shotDist/4.0f);
 		RwRGBA black = { 0, 0, 0, 0 };
 		for(i = 0; i < n; i++){
-			float f = (float)i/n;
+			Real f = (Real)i/n;
 			CParticle::AddParticle(PARTICLE_HELI_DUST,
 				point1 + f*(point2 - point1),
 				CVector(0.0f, 0.0f, 0.0f),
@@ -2522,7 +2523,7 @@ CAutomobile::TankControl(void)
 		CVector shotDir = point2 - point1;
 		shotDir.Normalise();
 		for(i = 0; i < 15; i++){
-			float f = i/15.0f;
+			Real f = Real(i)/15.0f;
 			CParticle::AddParticle(PARTICLE_GUNSMOKE2, point1,
 				shotDir*CGeneral::GetRandomNumberInRange(0.3f, 1.0f)*f,
 				nil, CGeneral::GetRandomNumberInRange(0.5f, 1.5f)*f, black);
@@ -2564,10 +2565,10 @@ void
 CAutomobile::HydraulicControl(void)
 {
 	int i;
-	float wheelPositions[4];
+	Real wheelPositions[4];
 	CVehicleModelInfo *mi = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
 	CColModel *normalColModel = mi->GetColModel();
-	float wheelRadius = 0.5f*mi->m_wheelScale;
+	Real wheelRadius = 0.5f*mi->m_wheelScale;
 	CPlayerInfo *playerInfo = &CWorld::Players[CWorld::PlayerInFocus];
 	CColModel *specialColModel = &playerInfo->m_ColModel;
 
@@ -2601,12 +2602,12 @@ CAutomobile::HydraulicControl(void)
 
 	// Player car
 
-	float normalUpperLimit = pHandling->fSuspensionUpperLimit;
-	float normalLowerLimit = pHandling->fSuspensionLowerLimit;
-	float normalSpringLength = normalUpperLimit - normalLowerLimit;
-	float extendedUpperLimit = normalUpperLimit - 0.2f;
-	float extendedLowerLimit = normalLowerLimit - 0.2f;
-	float extendedSpringLength = extendedUpperLimit - extendedLowerLimit;
+	Real normalUpperLimit = pHandling->fSuspensionUpperLimit;
+	Real normalLowerLimit = pHandling->fSuspensionLowerLimit;
+	Real normalSpringLength = normalUpperLimit - normalLowerLimit;
+	Real extendedUpperLimit = normalUpperLimit - 0.2f;
+	Real extendedLowerLimit = normalLowerLimit - 0.2f;
+	Real extendedSpringLength = extendedUpperLimit - extendedLowerLimit;
 
 	if(!bUsingSpecialColModel){
 		// Init special col model
@@ -2628,7 +2629,7 @@ CAutomobile::HydraulicControl(void)
 		}
 
 		// Setup suspension
-		float normalLineLength = normalSpringLength + wheelRadius;
+		Real normalLineLength = normalSpringLength + wheelRadius;
 		CVector pos;
 		for(i = 0; i < 4; i++){
 			wheelPositions[i] = normalColModel->lines[i].p0.z - m_aSuspensionSpringRatio[i]*m_aSuspensionLineLength[i];
@@ -2650,10 +2651,10 @@ CAutomobile::HydraulicControl(void)
 
 		// Adjust col model
 		mi->GetWheelPosn(0, pos);
-		float minz = pos.z + extendedLowerLimit - wheelRadius;
+		Real minz = pos.z + extendedLowerLimit - wheelRadius;
 		if(minz < specialColModel->boundingBox.min.z)
 			specialColModel->boundingBox.min.z = minz;
-		float radius = Max(specialColModel->boundingBox.min.Magnitude(), specialColModel->boundingBox.max.Magnitude());
+		Real radius = Max(specialColModel->boundingBox.min.Magnitude(), specialColModel->boundingBox.max.Magnitude());
 		if(specialColModel->boundingSphere.radius < radius)
 			specialColModel->boundingSphere.radius = radius;
 		return;
@@ -2701,7 +2702,7 @@ CAutomobile::HydraulicControl(void)
 			}
 
 			// Reset suspension to normal
-			float normalLineLength = normalSpringLength + wheelRadius;
+			Real normalLineLength = normalSpringLength + wheelRadius;
 			CVector pos;
 			for(i = 0; i < 4; i++){
 				wheelPositions[i] = specialColModel->lines[i].p0.z - m_aSuspensionSpringRatio[i]*m_aSuspensionLineLength[i];
@@ -2722,7 +2723,7 @@ CAutomobile::HydraulicControl(void)
 			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
 		}else{
 			// Reset suspension to extended
-			float extendedLineLength = extendedSpringLength + wheelRadius;
+			Real extendedLineLength = extendedSpringLength + wheelRadius;
 			CVector pos;
 			for(i = 0; i < 4; i++){
 				wheelPositions[i] = specialColModel->lines[i].p0.z - m_aSuspensionSpringRatio[i]*m_aSuspensionLineLength[i];
@@ -2746,12 +2747,12 @@ CAutomobile::HydraulicControl(void)
 			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_2, 0.0f);
 		}
 	}else{
-		float suspChange[4];
-		float maxDelta = 0.0f;
-		float rear = CPad::GetPad(0)->GetCarGunUpDown()/128.0f;
-		float front = -rear;
-		float right = CPad::GetPad(0)->GetCarGunLeftRight()/128.0f;
-		float left = -right;
+		Real suspChange[4];
+		Real maxDelta = 0.0f;
+		Real rear = Real(CPad::GetPad(0)->GetCarGunUpDown())/128.0f;
+		Real front = -rear;
+		Real right = Real(CPad::GetPad(0)->GetCarGunLeftRight())/128.0f;
+		Real left = -right;
 		suspChange[CARWHEEL_FRONT_LEFT] = Max(front+left, 0.0f);
 		suspChange[CARWHEEL_REAR_LEFT] = Max(rear+left, 0.0f);
 		suspChange[CARWHEEL_FRONT_RIGHT] = Max(front+right, 0.0f);
@@ -2772,10 +2773,10 @@ CAutomobile::HydraulicControl(void)
 				if(suspChange[i] > 1.0f)
 					suspChange[i] = 1.0f;
 
-				float oldZ = specialColModel->lines[i].p1.z;
-				float upperLimit = suspChange[i]*(extendedUpperLimit-normalUpperLimit) + normalUpperLimit;
-				float springLength = suspChange[i]*(extendedSpringLength-normalSpringLength) + normalSpringLength;
-				float lineLength = springLength + wheelRadius;
+				Real oldZ = specialColModel->lines[i].p1.z;
+				Real upperLimit = suspChange[i]*(extendedUpperLimit-normalUpperLimit) + normalUpperLimit;
+				Real springLength = suspChange[i]*(extendedSpringLength-normalSpringLength) + normalSpringLength;
+				Real lineLength = springLength + wheelRadius;
 
 				wheelPositions[i] = specialColModel->lines[i].p0.z - m_aSuspensionSpringRatio[i]*m_aSuspensionLineLength[i];
 				mi->GetWheelPosn(i, pos);
@@ -2814,9 +2815,9 @@ CAutomobile::HydraulicControl(void)
 				if(suspChange[i] > 1.0f)
 					suspChange[i] = 1.0f;
 
-				float upperLimit = suspChange[i]*(normalUpperLimit-extendedUpperLimit) + extendedUpperLimit;
-				float springLength = suspChange[i]*(normalSpringLength-extendedSpringLength) + extendedSpringLength;
-				float lineLength = springLength + wheelRadius;
+				Real upperLimit = suspChange[i]*(normalUpperLimit-extendedUpperLimit) + extendedUpperLimit;
+				Real springLength = suspChange[i]*(normalSpringLength-extendedSpringLength) + extendedSpringLength;
+				Real lineLength = springLength + wheelRadius;
 
 				wheelPositions[i] = specialColModel->lines[i].p0.z - m_aSuspensionSpringRatio[i]*m_aSuspensionLineLength[i];
 				mi->GetWheelPosn(i, pos);
@@ -2837,9 +2838,9 @@ CAutomobile::HydraulicControl(void)
 			}
 		}
 
-		float limitDiff = extendedLowerLimit - normalLowerLimit;
+		Real limitDiff = extendedLowerLimit - normalLowerLimit;
 		if(limitDiff != 0.0f && Abs(maxDelta/limitDiff) > 0.01f){
-			float f = (maxDelta + limitDiff)/2.0f/limitDiff;
+			Real f = (maxDelta + limitDiff)/2.0f/limitDiff;
 			f = Clamp(f, 0.0f, 1.0f);
 			DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_HYDRAULIC_3, f);
 			if(f < 0.4f || f > 0.6f)
@@ -2854,7 +2855,7 @@ CAutomobile::HydraulicControl(void)
 	if(setPrevRatio)
 		for(i = 0; i < 4; i++){
 			// wheel radius in relation to suspension line
-			float wheelRadius = 1.0f - m_aSuspensionSpringLength[i]/m_aSuspensionLineLength[i];
+			Real wheelRadius = 1.0f - m_aSuspensionSpringLength[i]/m_aSuspensionLineLength[i];
 			m_aSuspensionSpringRatioPrev[i] = (m_aSuspensionSpringRatio[i]-wheelRadius)/(1.0f-wheelRadius);
 		}
 }
@@ -2871,9 +2872,9 @@ CAutomobile::ProcessBuoyancy(void)
 		ApplyTurnForce(impulse, point);
 
 		CVector initialSpeed = m_vecMoveSpeed;
-		float timeStep = Max(CTimer::GetTimeStep(), 0.01f);
-		float impulseRatio = impulse.z / (GRAVITY * m_fMass * timeStep);
-		float waterResistance = Pow(1.0f - 0.05f*impulseRatio, CTimer::GetTimeStep());
+		Real timeStep = Max(CTimer::GetTimeStep(), 0.01f);
+		Real impulseRatio = impulse.z / (GRAVITY * m_fMass * timeStep);
+		Real waterResistance = Pow(1.0f - 0.05f*impulseRatio, CTimer::GetTimeStep());
 		m_vecMoveSpeed *= waterResistance;
 		m_vecTurnSpeed *= waterResistance;
 
@@ -2902,9 +2903,9 @@ CAutomobile::ProcessBuoyancy(void)
 		if(initialSpeed.z < -0.3f && impulse.z > 0.3f){
 #if defined(PC_PARTICLE) || defined (PS2_ALTERNATIVE_CARSPLASH)
 			RwRGBA color;
-			color.red = (0.5f * CTimeCycle::GetDirectionalRed() + CTimeCycle::GetAmbientRed())*0.45f*255;
-			color.green = (0.5f * CTimeCycle::GetDirectionalGreen() + CTimeCycle::GetAmbientGreen())*0.45f*255;
-			color.blue = (0.5f * CTimeCycle::GetDirectionalBlue() + CTimeCycle::GetAmbientBlue())*0.45f*255;
+			color.red = (int)((0.5f * CTimeCycle::GetDirectionalRed() + CTimeCycle::GetAmbientRed())*0.45f*255);
+			color.green = (int)((0.5f * CTimeCycle::GetDirectionalGreen() + CTimeCycle::GetAmbientGreen())*0.45f*255);
+			color.blue = (int)((0.5f * CTimeCycle::GetDirectionalBlue() + CTimeCycle::GetAmbientBlue())*0.45f*255);
 			color.alpha = CGeneral::GetRandomNumberInRange(0, 32) + 128;
 			CParticleObject::AddObject(POBJECT_CAR_WATER_SPLASH, GetPosition(),
 				CVector(0.0f, 0.0f, CGeneral::GetRandomNumberInRange(0.15f, 0.3f)),
@@ -2914,8 +2915,8 @@ CAutomobile::ProcessBuoyancy(void)
 	
 			for ( int32 i = 0; i < 360; i += 4 )
 			{
-				float fSin = Sin(float(i));
-				float fCos = Cos(float(i));
+				Real fSin = Sin(Real(i));
+				Real fCos = Cos(Real(i));
 				
 				CVector dir(fSin*0.01f, fCos*0.01f, CGeneral::GetRandomNumberInRange(0.25f, 0.45f));
 				
@@ -2925,7 +2926,7 @@ CAutomobile::ProcessBuoyancy(void)
 	
 				for ( int32 j = 0; j < 3; j++ )
 				{
-					float fMul = 1.5f * float(j + 1);
+					Real fMul = 1.5f * Real(j + 1);
 					
 					CParticle::AddParticle(PARTICLE_CAR_SPLASH,
 						pos + CVector(fSin * fMul, fCos * fMul, 0.0f),
@@ -2943,7 +2944,7 @@ CAutomobile::ProcessBuoyancy(void)
 
 		if(nGenerateWaterCircles > 0 && nGenerateWaterCircles <= CTimer::GetTimeInMilliseconds()){
 			CVector pos = GetPosition();
-			float waterLevel = 0.0f;
+			Real waterLevel = 0.0f;
 			if(CWaterLevel::GetWaterLevel(pos.x, pos.y, pos.z, &waterLevel, false))
 				pos.z = waterLevel;
 			static RwRGBA black;
@@ -2963,7 +2964,7 @@ CAutomobile::ProcessBuoyancy(void)
 
 		if(nGenerateRaindrops > 0 && nGenerateRaindrops <= CTimer::GetTimeInMilliseconds()){
 			CVector pos = GetPosition();
-			float waterLevel = 0.0f;
+			Real waterLevel = 0.0f;
 			if(CWaterLevel::GetWaterLevel(pos.x, pos.y, pos.z, &waterLevel, false))
 				pos.z = waterLevel;
 			static RwRGBA black;
@@ -2991,19 +2992,19 @@ CAutomobile::ProcessBuoyancy(void)
 				CVector moveForce = CTimer::GetTimeStep() * (m_fMass * (vSpeed * -0.003f));
 				ApplyMoveForce(moveForce.x, moveForce.y, moveForce.z);
 #endif
-				float fSpeed = vSpeed.MagnitudeSqr();
+				Real fSpeed = vSpeed.MagnitudeSqr();
 #ifdef PC_PARTICLE
 				if(fSpeed > sq(0.05f)){
 					fSpeed = Sqrt(fSpeed);
 
-					float size = Min((fSpeed < 0.15f ? 0.25f : 0.75f)*fSpeed, 0.6f);
+					Real size = Min((fSpeed < 0.15f ? Real(0.25f) : Real(0.75f))*fSpeed, 0.6f);
 					CVector right = 0.2f*fSpeed*GetRight() + 0.2f*vSpeed;
 
 					CParticle::AddParticle(PARTICLE_PED_SPLASH,
 						pos + GetPosition(), -0.5f*right,
 						nil, size, splashCol,
-						CGeneral::GetRandomNumberInRange(0.0f, 10.0f),
-						CGeneral::GetRandomNumberInRange(0.0f, 90.0f), 1, 0);
+						CGeneral::GetRandomNumberInRange(0, 10),
+						CGeneral::GetRandomNumberInRange(0, 90), 1, 0);
 
 					CParticle::AddParticle(PARTICLE_RUBBER_SMOKE,
 						pos + GetPosition(), -0.6f*right,
@@ -3019,7 +3020,7 @@ CAutomobile::ProcessBuoyancy(void)
 					{
 						fSpeed = Sqrt(fSpeed);
 						CRGBA color(155, 185, 155, 255);
-						float boxY = GetColModel()->boundingBox.max.y;
+						Real boxY = GetColModel()->boundingBox.max.y;
 						CVector right = 0.5f * GetRight();
 						
 						if ( i == 2 )
@@ -3186,8 +3187,8 @@ CAutomobile::PlaceOnRoadProperly(void)
 	CColPoint point;
 	CEntity *entity;
 	CColModel *colModel = GetColModel();
-	float lenFwd, lenBack;
-	float frontZ, rearZ;
+	Real lenFwd, lenBack;
+	Real frontZ, rearZ;
 
 	lenFwd = colModel->boundingBox.max.y;
 	lenBack = -colModel->boundingBox.min.y;
@@ -3214,10 +3215,10 @@ CAutomobile::PlaceOnRoadProperly(void)
 		rearZ = m_fMapObjectHeightBehind;
 	}
 
-	float len = lenFwd + lenBack;
-	float angle = Atan((frontZ - rearZ)/len);
-	float c = Cos(angle);
-	float s = Sin(angle);
+	Real len = lenFwd + lenBack;
+	Real angle = Atan((frontZ - rearZ)/len);
+	Real c = Cos(angle);
+	Real s = Sin(angle);
 
 	GetMatrix().GetRight() = CVector((front.y - rear.y) / len, -(front.x - rear.x) / len, 0.0f);
 	GetMatrix().GetForward() = CVector(-c * GetRight().y, c * GetRight().x, s);
@@ -3226,10 +3227,10 @@ CAutomobile::PlaceOnRoadProperly(void)
 }
 
 void
-CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
+CAutomobile::VehicleDamage(Real impulse, uint16 damagedPiece)
 {
 	int i;
-	float damageMultiplier = 0.2f;
+	Real damageMultiplier = 0.2f;
 	bool doubleMoney = false;
 
 	if(impulse == 0.0f){
@@ -3237,6 +3238,12 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 		damagedPiece = m_nDamagePieceType;
 		damageMultiplier = 1.0f;
 	}
+#ifdef GTA_NGAGE
+	// The thresholds and damage formulas below are in kg*units/frame; the
+	// physics works in 16 kg units. Capped so that impulse*4 still fits a
+	// Real: 8000 is far beyond every damage threshold.
+	impulse = impulse > KG(8000.0f) ? Real(8000.0f) : MassToKg(impulse);
+#endif
 
 	CVector pos(0.0f, 0.0f, 0.0f);
 
@@ -3259,7 +3266,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 			FindPlayerPed()->SetWantedLevelNoDrop(1);
 
 		if(GetStatus() == STATUS_PLAYER && impulse > 50.0f){
-			uint8 freq = Min(0.4f*impulse*2000.0f/m_fMass + 100.0f, 250.0f);
+			uint8 freq = (int)Min(0.4f*2000.0f*(impulse/MASS_UNIT_KG/m_fMass) + 100.0f, 250.0f);	// kg impulse / mass, ratio first (range)
 			CPad::GetPad(0)->StartShake(40000/freq, freq);
 		}
 
@@ -3283,7 +3290,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 			oldLightStatus[i] = Damage.GetLightStatus((eLights)i);
 
 		if(GetUp().z > 0.0f || m_vecMoveSpeed.MagnitudeSqr() > 0.1f){
-			float impulseMult = bMoreResistantToDamage ? 0.5f : 4.0f;
+			Real impulseMult = bMoreResistantToDamage ? Real(0.5f) : Real(4.0f);
 
 			switch(damagedPiece){
 			case CAR_PIECE_BUMP_FRONT:
@@ -3412,7 +3419,12 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 			}
 
 			if(m_pDamageEntity && m_pDamageEntity == FindPlayerVehicle() && impulse > 10.0f){
-				int money = (doubleMoney ? 2 : 1) * impulse*pHandling->nMonetaryValue/1000000.0f;
+				#ifdef GTA_NGAGE
+			// impulse * value / 1e6 in integers: impulse*value overflows a Real
+			int money = (doubleMoney ? 2 : 1) * ((int)impulse * (pHandling->nMonetaryValue / 1000) / 1000);
+#else
+			int money = (doubleMoney ? 2 : 1) * impulse*pHandling->nMonetaryValue/1000000.0f;
+#endif
 				money = Min(money, 40);
 				if(money > 2){
 					sprintf(gString, "$%d", money);
@@ -3421,13 +3433,13 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 			}
 		}
 
-		float damage = (impulse-25.0f)*pHandling->fCollisionDamageMultiplier*0.6f*damageMultiplier;
+		Real damage = (impulse-25.0f)*pHandling->fCollisionDamageMultiplier*0.6f*damageMultiplier;
 
 		if(GetModelIndex() == MI_SECURICA && m_pDamageEntity && m_pDamageEntity->GetStatus() == STATUS_PLAYER)
 			damage *= 7.0f;
 
 		if(damage > 0.0f){
-			int oldHealth = m_fHealth;
+			int oldHealth = (int)m_fHealth;
 			if(this == FindPlayerVehicle()){
 				m_fHealth -= bTakeLessDamage ? damage/6.0f : damage/2.0f;
 			}else{
@@ -3468,7 +3480,7 @@ CAutomobile::VehicleDamage(float impulse, uint16 damagedPiece)
 }
 
 void
-CAutomobile::dmgDrawCarCollidingParticles(const CVector &pos, float amount)
+CAutomobile::dmgDrawCarCollidingParticles(const CVector &pos, Real amount)
 {
 	int i, n;
 
@@ -3516,7 +3528,7 @@ CAutomobile::AddDamagedVehicleParticles(void)
 	if(engineStatus < ENGINE_STATUS_STEAM1)
 		return;
 
-	float fwdSpeed = DotProduct(m_vecMoveSpeed, GetForward()) * 180.0f;
+	Real fwdSpeed = DotProduct(m_vecMoveSpeed, GetForward()) * 180.0f;
 	CVector direction = 0.5f*m_vecMoveSpeed;
 	CVector damagePos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->m_positions[CAR_POS_HEADLIGHTS];
 
@@ -3658,12 +3670,12 @@ CAutomobile::SetComponentRotation(int32 component, CVector rotation)
 }
 
 void
-CAutomobile::OpenDoor(int32 component, eDoors door, float openRatio)
+CAutomobile::OpenDoor(int32 component, eDoors door, Real openRatio)
 {
 	CMatrix mat(RwFrameGetMatrix(m_aCarNodes[component]));
 	CVector pos = mat.GetPosition();
-	float axes[3] = { 0.0f, 0.0f, 0.0f };
-	float wasClosed = false;
+	Real axes[3] = { 0.0f, 0.0f, 0.0f };
+	Real wasClosed = false;
 
 	if(Doors[door].IsClosed()){
 		// enable angle cull for closed doors
@@ -3678,7 +3690,7 @@ CAutomobile::OpenDoor(int32 component, eDoors door, float openRatio)
 		HideAllComps();
 		// turn off angle cull for swinging door
 		RwFrameForAllObjects(m_aCarNodes[component], CVehicleModelInfo::SetAtomicFlagCB, (void*)ATOMIC_FLAG_NOCULL);
-		DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_DOOR_OPEN_BONNET + door, 0.0f);
+		DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_DOOR_OPEN_BONNET + (int)door, 0.0f);
 	}
 
 	if(!wasClosed && openRatio == 0.0f){
@@ -3686,7 +3698,7 @@ CAutomobile::OpenDoor(int32 component, eDoors door, float openRatio)
 		if(Damage.GetDoorStatus(door) == DOOR_STATUS_SWINGING)
 			Damage.SetDoorStatus(door, DOOR_STATUS_OK);	// huh?
 		ShowAllComps();
-		DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_DOOR_CLOSE_BONNET + door, 0.0f);
+		DMAudio.PlayOneShot(m_audioEntityId, SOUND_CAR_DOOR_CLOSE_BONNET + (int)door, 0.0f);
 	}
 
 	axes[Doors[door].m_nAxis] = Doors[door].m_fAngle;
@@ -3695,10 +3707,10 @@ CAutomobile::OpenDoor(int32 component, eDoors door, float openRatio)
 	mat.UpdateRW();
 }
 
-inline void ProcessDoorOpenAnimation(CAutomobile *car, uint32 component, eDoors door, float time, float start, float end)
+inline void ProcessDoorOpenAnimation(CAutomobile *car, uint32 component, eDoors door, Real time, Real start, Real end)
 {
 	if(time > start && time < end){
-		float ratio = (time - start)/(end - start);
+		Real ratio = (time - start)/(end - start);
 		if(car->Doors[door].GetAngleOpenRatio() < ratio)
 			car->OpenDoor(component, door, ratio);
 	}else if(time > end){
@@ -3706,10 +3718,10 @@ inline void ProcessDoorOpenAnimation(CAutomobile *car, uint32 component, eDoors 
 	}
 }
 
-inline void ProcessDoorCloseAnimation(CAutomobile *car, uint32 component, eDoors door, float time, float start, float end)
+inline void ProcessDoorCloseAnimation(CAutomobile *car, uint32 component, eDoors door, Real time, Real start, Real end)
 {
 	if(time > start && time < end){
-		float ratio = 1.0f - (time - start)/(end - start);
+		Real ratio = 1.0f - (time - start)/(end - start);
 		if(car->Doors[door].GetAngleOpenRatio() > ratio)
 			car->OpenDoor(component, door, ratio);
 	}else if(time > end){
@@ -3717,16 +3729,16 @@ inline void ProcessDoorCloseAnimation(CAutomobile *car, uint32 component, eDoors
 	}
 }
 
-inline void ProcessDoorOpenCloseAnimation(CAutomobile *car, uint32 component, eDoors door, float time, float start, float mid, float end)
+inline void ProcessDoorOpenCloseAnimation(CAutomobile *car, uint32 component, eDoors door, Real time, Real start, Real mid, Real end)
 {
 	if(time > start && time < mid){
 		// open
-		float ratio = (time - start)/(mid - start);
+		Real ratio = (time - start)/(mid - start);
 		if(car->Doors[door].GetAngleOpenRatio() < ratio)
 			car->OpenDoor(component, door, ratio);
 	}else if(time > mid && time < end){
 		// close
-		float ratio = 1.0f - (time - mid)/(end - mid);
+		Real ratio = 1.0f - (time - mid)/(end - mid);
 		if(car->Doors[door].GetAngleOpenRatio() > ratio)
 			car->OpenDoor(component, door, ratio);
 	}else if(time > end){
@@ -3734,7 +3746,7 @@ inline void ProcessDoorOpenCloseAnimation(CAutomobile *car, uint32 component, eD
 	}
 }
 void
-CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, float time)
+CAutomobile::ProcessOpenDoor(uint32 component, uint32 anim, Real time)
 {
 	eDoors door;
 
@@ -3960,7 +3972,7 @@ CAutomobile::SetUpWheelColModel(CColModel *colModel)
 	return true;
 }
 
-float fBurstForceMult = 0.03f;
+Real fBurstForceMult = 0.03f;
 
 // this isn't used in III yet
 void
@@ -4031,7 +4043,7 @@ CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 
 	// Removing that makes this func. return false for van doors.
 	doorPos.z += 0.5f;
-	float length = dist.Magnitude();
+	Real length = dist.Magnitude();
 	CVector pedPos = seatPos + dist*((length+0.6f)/length);
 
 	if(!CWorld::GetIsLineOfSightClear(seatPos, pedPos, true, false, false, true, false, false))
@@ -4041,7 +4053,7 @@ CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 	if(CWorld::ProcessVerticalLine(doorPos, 1000.0f, colpoint, ent, true, false, false, true, false, false, nil))
 		if(colpoint.point.z > doorPos.z && colpoint.point.z < doorPos.z + 0.6f)
 			return false;
-	float upperZ = colpoint.point.z;
+	Real upperZ = colpoint.point.z;
 	if(!CWorld::ProcessVerticalLine(doorPos, -1000.0f, colpoint, ent, true, false, false, true, false, false, nil))
 		return false;
 	if(upperZ != 0.0f && upperZ < colpoint.point.z)
@@ -4049,7 +4061,7 @@ CAutomobile::IsRoomForPedToLeaveCar(uint32 component, CVector *doorOffset)
 	return true;
 }
 
-float
+Real
 CAutomobile::GetHeightAboveRoad(void)
 {
 	return m_fHeightAboveRoad;
@@ -4136,7 +4148,7 @@ CAutomobile::SetupSuspensionLines(void)
 	// adjust col model to include suspension lines
 	if(colModel->boundingBox.min.z > colModel->lines[0].p1.z)
 		colModel->boundingBox.min.z = colModel->lines[0].p1.z;
-	float radius = Max(colModel->boundingBox.min.Magnitude(), colModel->boundingBox.max.Magnitude());
+	Real radius = Max(colModel->boundingBox.min.Magnitude(), colModel->boundingBox.max.Magnitude());
 	if(colModel->boundingSphere.radius < radius)
 		colModel->boundingSphere.radius = radius;
 
@@ -4154,7 +4166,7 @@ CAutomobile::ScanForCrimes(void)
 	if(FindPlayerVehicle() && FindPlayerVehicle()->IsCar())
 		if(FindPlayerVehicle()->IsAlarmOn())
 			// if player's alarm is on, increase wanted level
-			if((FindPlayerVehicle()->GetPosition() - GetPosition()).MagnitudeSqr() < sq(20.0f))
+			if((FindPlayerVehicle()->GetPosition() - GetPosition()).MagnitudeSqr() < SqrWide(20.0f))
 				CWorld::Players[CWorld::PlayerInFocus].m_pPed->SetWantedLevelNoDrop(1);
 }
 
@@ -4272,10 +4284,10 @@ CPed::MakeTyresMuddySectorList(CPtrList &list)
 										((CAutomobile*)veh)->m_aWheelSkidmarkBloody[wheel] = true;
 										DMAudio.PlayOneShot(veh->m_audioEntityId, SOUND_SPLATTER, 0.0f);
 									}
-									veh->ApplyMoveForce(CVector(0.0f, 0.0f, 50.0f));
+									veh->ApplyMoveForce(CVector(0.0f, 0.0f, KG(50.0f)));
 									
 									CVector vehAndWheelDist = wheelPos - veh->GetPosition();
-									veh->ApplyTurnForce(CVector(0.0f, 0.0f, 50.0f), vehAndWheelDist);
+									veh->ApplyTurnForce(CVector(0.0f, 0.0f, KG(50.0f)), vehAndWheelDist);
 
 									if (veh == FindPlayerVehicle()) {
 										CPad::GetPad(0)->StartShake(300, 70);
@@ -4316,7 +4328,7 @@ CAutomobile::ProcessAutoBusDoors(void)
 					OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT, 0.0f);
 				}else{
 					OpenDoor(CAR_DOOR_LF, DOOR_FRONT_LEFT,
-						1.0f - (CTimer::GetTimeInMilliseconds() - (m_nBusDoorTimerEnd-500))/500.0f);
+						1.0f - Real((int)(CTimer::GetTimeInMilliseconds() - (m_nBusDoorTimerEnd-500)))/500.0f);
 				}
 			}
 
@@ -4326,7 +4338,7 @@ CAutomobile::ProcessAutoBusDoors(void)
 					OpenDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT, 0.0f);
 				}else{
 					OpenDoor(CAR_DOOR_RF, DOOR_FRONT_RIGHT,
-						1.0f - (CTimer::GetTimeInMilliseconds() - (m_nBusDoorTimerEnd-500))/500.0f);
+						1.0f - Real((int)(CTimer::GetTimeInMilliseconds() - (m_nBusDoorTimerEnd-500)))/500.0f);
 				}
 			}
 		}
@@ -4351,7 +4363,7 @@ CAutomobile::ProcessSwingingDoor(int32 component, eDoors door)
 
 	CMatrix mat(RwFrameGetMatrix(m_aCarNodes[component]));
 	CVector pos = mat.GetPosition();
-	float axes[3] = { 0.0f, 0.0f, 0.0f };
+	Real axes[3] = { 0.0f, 0.0f, 0.0f };
 
 	Doors[door].Process(this);
 	axes[Doors[door].m_nAxis] = Doors[door].m_fAngle;
@@ -4487,8 +4499,8 @@ CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 	obj->AttachToRwObject((RwObject*)atomic);
 
 	// init object
-	obj->m_fMass = 10.0f;
-	obj->m_fTurnMass = 25.0f;
+	obj->m_fMass = KG(10.0f);
+	obj->m_fTurnMass = KG(25.0f);
 	obj->m_fAirResistance = 0.97f;
 	obj->m_fElasticity = 0.1f;
 	obj->m_fBuoyancy = obj->m_fMass*GRAVITY/0.75f;
@@ -4502,9 +4514,9 @@ CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 	// life time - the more objects the are, the shorter this one will live
 	CObject::nNoTempObjects++;
 	if(CObject::nNoTempObjects > 20)
-		obj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000/5.0f;
+		obj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000/5;
 	else if(CObject::nNoTempObjects > 10)
-		obj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000/2.0f;
+		obj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000/2;
 	else
 		obj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000;
 
@@ -4531,14 +4543,14 @@ CAutomobile::SpawnFlyingComponent(int32 component, uint32 type)
 		dist += GetUp();
 		if(GetUp().z > 0.0f){
 			// simulate fast upward movement if going fast
-			float speed = CVector2D(m_vecMoveSpeed).Magnitude();
+			Real speed = CVector2D(m_vecMoveSpeed).Magnitude();
 			obj->GetMatrix().Translate(GetUp()*speed);
 		}
 	}
-	obj->ApplyMoveForce(dist);
+	obj->ApplyMoveForce(dist * KG(1.0f));	// 1 kg*u/frame
 
 	if(type == COMPGROUP_WHEEL){
-		obj->m_fTurnMass = 5.0f;
+		obj->m_fTurnMass = KG(5.0f);
 		obj->m_vecTurnSpeed.x = 0.5f;
 		obj->m_fAirResistance = 0.99f;
 	}

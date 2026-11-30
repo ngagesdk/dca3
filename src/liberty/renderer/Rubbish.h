@@ -6,7 +6,7 @@ enum {
 
 #ifdef RW_DC // Frogbull (not Dirty) Hack that allow less Debris on screen for the Dreamcast Port
 	NUM_RUBBISH_SHEETS = 16 // NUM_RUBBISH_SHEETS must be a multiple of 4 (4 or 8 is the minimum value I think, max value is 64)
-#elif SQUEEZE_PERFORMANCE
+#elif defined(SQUEEZE_PERFORMANCE)	// was "#elif SQUEEZE_PERFORMANCE": an error when it is defined empty
 	NUM_RUBBISH_SHEETS = 32
 #else
 	NUM_RUBBISH_SHEETS = 64 // NB: not all values are allowed, check the code
@@ -19,15 +19,15 @@ class COneSheet
 public:
 	CVector m_basePos;
 	CVector m_animatedPos;
-	float m_targetZ;
+	Real m_targetZ;
 	int8 m_state;
 	int8 m_animationType;
 	uint32 m_moveStart;
 	uint32 m_moveDuration;
-	float m_animHeight;
-	float m_xDist;
-	float m_yDist;
-	float m_angle;
+	Real m_animHeight;
+	Real m_xDist;
+	Real m_yDist;
+	Real m_angle;
 	bool m_isVisible;
 	bool m_targetIsVisible;
 	COneSheet *m_next;

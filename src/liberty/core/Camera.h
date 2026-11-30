@@ -40,7 +40,7 @@ enum
 #define DEFAULT_CAR_ZOOM_VALUE_2 (1.9f)
 #define DEFAULT_CAR_ZOOM_VALUE_3 (3.9f)
 
-const float DefaultFOV = 70.0f; // beta: 80.0f
+const Real DefaultFOV = 70.0f; // beta: 80.0f
 
 class CCam
 {
@@ -117,50 +117,50 @@ public:
 	int     m_iRunningVectorCounter;
 	int     DirectionWasLooking;
 
-	float   f_max_role_angle; //=DEGTORAD(5.0f);    
-	float   f_Roll; //used for adding a slight roll to the camera in the
-	float	f_rollSpeed;
-	float   m_fSyphonModeTargetZOffSet;
-	float	m_fRoadOffSet;
-	float   m_fAmountFractionObscured;
-	float   m_fAlphaSpeedOverOneFrame;
-	float   m_fBetaSpeedOverOneFrame;
-	float   m_fBufferedTargetBeta;
-	float   m_fBufferedTargetOrientation;
-	float   m_fBufferedTargetOrientationSpeed;
-	float   m_fCamBufferedHeight;
-	float   m_fCamBufferedHeightSpeed;
-	float   m_fCloseInPedHeightOffset;
-	float   m_fCloseInPedHeightOffsetSpeed;
-	float   m_fCloseInCarHeightOffset;
-	float   m_fCloseInCarHeightOffsetSpeed;
-	float   m_fDimensionOfHighestNearCar;       
-	float   m_fDistanceBeforeChanges;
-	float   m_fFovSpeedOverOneFrame;
-	float   m_fMinDistAwayFromCamWhenInterPolating;
-	float   m_fPedBetweenCameraHeightOffset;
-	float   m_fPlayerInFrontSyphonAngleOffSet;
-	float   m_fRadiusForDead;
-	float   m_fRealGroundDist; //used for follow ped mode
-	float   m_fTargetBeta;
-	float   m_fTimeElapsedFloat;  
+	Real   f_max_role_angle; //=DEGTORAD(5.0f);    
+	Real   f_Roll; //used for adding a slight roll to the camera in the
+	Real	f_rollSpeed;
+	Real   m_fSyphonModeTargetZOffSet;
+	Real	m_fRoadOffSet;
+	Real   m_fAmountFractionObscured;
+	Real   m_fAlphaSpeedOverOneFrame;
+	Real   m_fBetaSpeedOverOneFrame;
+	Real   m_fBufferedTargetBeta;
+	Real   m_fBufferedTargetOrientation;
+	Real   m_fBufferedTargetOrientationSpeed;
+	Real   m_fCamBufferedHeight;
+	Real   m_fCamBufferedHeightSpeed;
+	Real   m_fCloseInPedHeightOffset;
+	Real   m_fCloseInPedHeightOffsetSpeed;
+	Real   m_fCloseInCarHeightOffset;
+	Real   m_fCloseInCarHeightOffsetSpeed;
+	Real   m_fDimensionOfHighestNearCar;       
+	Real   m_fDistanceBeforeChanges;
+	Real   m_fFovSpeedOverOneFrame;
+	Real   m_fMinDistAwayFromCamWhenInterPolating;
+	Real   m_fPedBetweenCameraHeightOffset;
+	Real   m_fPlayerInFrontSyphonAngleOffSet;
+	Real   m_fRadiusForDead;
+	Real   m_fRealGroundDist; //used for follow ped mode
+	Real   m_fTargetBeta;
+	RealAccum m_fTimeElapsedFloat;	// ms since the fly-by started (a Real would wrap after 32.7 s)  
   
-	float   m_fTransitionBeta;
-	float   m_fTrueBeta;
-	float   m_fTrueAlpha;
-	float   m_fInitialPlayerOrientation; //used for first person
+	Real   m_fTransitionBeta;
+	Real   m_fTrueBeta;
+	Real   m_fTrueAlpha;
+	Real   m_fInitialPlayerOrientation; //used for first person
 
-	float   Alpha;
-	float   AlphaSpeed;
-	float   FOV;
-	float   FOVSpeed;
-	float   Beta;
-	float   BetaSpeed;
-	float   Distance;
-	float   DistanceSpeed;
-	float   CA_MIN_DISTANCE;
-	float   CA_MAX_DISTANCE;
-	float   SpeedVar;
+	Real   Alpha;
+	Real   AlphaSpeed;
+	Real   FOV;
+	Real   FOVSpeed;
+	Real   Beta;
+	Real   BetaSpeed;
+	Real   Distance;
+	Real   DistanceSpeed;
+	Real   CA_MIN_DISTANCE;
+	Real   CA_MAX_DISTANCE;
+	Real   SpeedVar;
 
 	CVector m_cvecSourceSpeedOverOneFrame;
 	CVector m_cvecTargetSpeedOverOneFrame;
@@ -181,9 +181,9 @@ public:
 	CVector m_arrPreviousVectors[NUMBER_OF_VECTORS_FOR_AVERAGE];    // used to average stuff
 	CEntity *CamTargetEntity;
 
-	float       m_fCameraDistance;
-	float       m_fIdealAlpha;
-	float       m_fPlayerVelocity;
+	Real       m_fCameraDistance;
+	Real       m_fIdealAlpha;
+	Real       m_fPlayerVelocity;
 	CAutomobile  *m_pLastCarEntered; // So interpolation works
 	CPed         *m_pLastPedLookedAt;// So interpolation works 
 	bool        m_bFirstPersonRunAboutActive;
@@ -194,72 +194,72 @@ public:
 	void ProcessSpecialHeightRoutines(void);
 	void GetVectorsReadyForRW(void);
 	CVector DoAverageOnVector(const CVector &vec);
-	float GetPedBetaAngleForClearView(const CVector &Target, float Dist, float BetaOffset, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies);
-	void WorkOutCamHeightWeeCar(CVector &TargetCoors, float TargetOrientation);
-	void WorkOutCamHeight(const CVector &TargetCoors, float TargetOrientation, float TargetHeight);
-	bool RotCamIfInFrontCar(CVector &TargetCoors, float TargetOrientation);
-	bool FixCamIfObscured(CVector &TargetCoors, float TargetHeight, float TargetOrientation);
-	void Cam_On_A_String_Unobscured(const CVector &TargetCoors, float BaseDist);
+	Real GetPedBetaAngleForClearView(const CVector &Target, Real Dist, Real BetaOffset, bool checkBuildings, bool checkVehicles, bool checkPeds, bool checkObjects, bool checkDummies);
+	void WorkOutCamHeightWeeCar(CVector &TargetCoors, Real TargetOrientation);
+	void WorkOutCamHeight(const CVector &TargetCoors, Real TargetOrientation, Real TargetHeight);
+	bool RotCamIfInFrontCar(CVector &TargetCoors, Real TargetOrientation);
+	bool FixCamIfObscured(CVector &TargetCoors, Real TargetHeight, Real TargetOrientation);
+	void Cam_On_A_String_Unobscured(const CVector &TargetCoors, Real BaseDist);
 	void FixCamWhenObscuredByVehicle(const CVector &TargetCoors);
 	void LookBehind(void);
 	void LookLeft(void);
 	void LookRight(void);
 	void ClipIfPedInFrontOfPlayer(void);
-	void KeepTrackOfTheSpeed(const CVector &source, const CVector &target, const CVector &up, const float &alpha, const float &beta, const float &fov);
+	void KeepTrackOfTheSpeed(const CVector &source, const CVector &target, const CVector &up, const Real &alpha, const Real &beta, const Real &fov);
 	bool Using3rdPersonMouseCam(void);
 	bool GetWeaponFirstPersonOn(void);
 	bool IsTargetInWater(const CVector &CamCoors);
-	void AvoidWallsTopDownPed(const CVector &TargetCoors, const CVector &Offset, float *Adjuster, float *AdjusterSpeed, float yDistLimit);
+	void AvoidWallsTopDownPed(const CVector &TargetCoors, const CVector &Offset, Real *Adjuster, Real *AdjusterSpeed, Real yDistLimit);
 	void PrintMode(void);
 
-	void Process_Debug(const CVector&, float, float, float);
+	void Process_Debug(const CVector&, Real, Real, Real);
 #ifdef GTA_SCENE_EDIT
-	void Process_Editor(const CVector&, float, float, float);
+	void Process_Editor(const CVector&, Real, Real, Real);
 #endif
-	void Process_ModelView(const CVector &CameraTarget, float, float, float);
-	void Process_FollowPed(const CVector &CameraTarget, float TargetOrientation, float, float);
-	void Process_FollowPedWithMouse(const CVector &CameraTarget, float TargetOrientation, float, float);
-	void Process_BehindCar(const CVector &CameraTarget, float TargetOrientation, float, float);
-	void Process_Cam_On_A_String(const CVector &CameraTarget, float TargetOrientation, float, float);
-	void Process_TopDown(const CVector &CameraTarget, float TargetOrientation, float SpeedVar, float TargetSpeedVar);
-	void Process_TopDownPed(const CVector &CameraTarget, float TargetOrientation, float, float);
-	void Process_Rocket(const CVector &CameraTarget, float, float, float);
-	void Process_M16_1stPerson(const CVector &CameraTarget, float, float, float);
-	void Process_1stPerson(const CVector &CameraTarget, float, float, float);
-	void Process_1rstPersonPedOnPC(const CVector &CameraTarget, float TargetOrientation, float, float);
-	void Process_Sniper(const CVector &CameraTarget, float, float, float);
-	void Process_Syphon(const CVector &CameraTarget, float, float, float);
-	void Process_Syphon_Crim_In_Front(const CVector &CameraTarget, float, float, float);
-	void Process_BehindBoat(const CVector &CameraTarget, float TargetOrientation, float, float);
-	void Process_Fight_Cam(const CVector &CameraTarget, float TargetOrientation, float, float);
-	void Process_FlyBy(const CVector&, float, float, float);
-	void Process_WheelCam(const CVector&, float, float, float);
-	void Process_Fixed(const CVector &CameraTarget, float, float, float);
-	void Process_Player_Fallen_Water(const CVector &CameraTarget, float TargetOrientation, float, float);
-	void Process_Circle(const CVector &CameraTarget, float, float, float);
-	void Process_SpecialFixedForSyphon(const CVector &CameraTarget, float, float, float);
+	void Process_ModelView(const CVector &CameraTarget, Real, Real, Real);
+	void Process_FollowPed(const CVector &CameraTarget, Real TargetOrientation, Real, Real);
+	void Process_FollowPedWithMouse(const CVector &CameraTarget, Real TargetOrientation, Real, Real);
+	void Process_BehindCar(const CVector &CameraTarget, Real TargetOrientation, Real, Real);
+	void Process_Cam_On_A_String(const CVector &CameraTarget, Real TargetOrientation, Real, Real);
+	void Process_TopDown(const CVector &CameraTarget, Real TargetOrientation, Real SpeedVar, Real TargetSpeedVar);
+	void Process_TopDownPed(const CVector &CameraTarget, Real TargetOrientation, Real, Real);
+	void Process_Rocket(const CVector &CameraTarget, Real, Real, Real);
+	void Process_M16_1stPerson(const CVector &CameraTarget, Real, Real, Real);
+	void Process_1stPerson(const CVector &CameraTarget, Real, Real, Real);
+	void Process_1rstPersonPedOnPC(const CVector &CameraTarget, Real TargetOrientation, Real, Real);
+	void Process_Sniper(const CVector &CameraTarget, Real, Real, Real);
+	void Process_Syphon(const CVector &CameraTarget, Real, Real, Real);
+	void Process_Syphon_Crim_In_Front(const CVector &CameraTarget, Real, Real, Real);
+	void Process_BehindBoat(const CVector &CameraTarget, Real TargetOrientation, Real, Real);
+	void Process_Fight_Cam(const CVector &CameraTarget, Real TargetOrientation, Real, Real);
+	void Process_FlyBy(const CVector&, Real, Real, Real);
+	void Process_WheelCam(const CVector&, Real, Real, Real);
+	void Process_Fixed(const CVector &CameraTarget, Real, Real, Real);
+	void Process_Player_Fallen_Water(const CVector &CameraTarget, Real TargetOrientation, Real, Real);
+	void Process_Circle(const CVector &CameraTarget, Real, Real, Real);
+	void Process_SpecialFixedForSyphon(const CVector &CameraTarget, Real, Real, Real);
 	void ProcessPedsDeadBaby(void);
 	bool ProcessArrestCamOne(void);
 	bool ProcessArrestCamTwo(void);
 
 	/* Some of the unused PS2 cams */
-	void Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, float, float, float);
-	void Process_ReactionCam(const CVector &CameraTarget, float TargetOrientation, float, float);
-	void Process_FollowPed_WithBinding(const CVector &CameraTarget, float TargetOrientation, float, float);
+	void Process_Chris_With_Binding_PlusRotation(const CVector &CameraTarget, Real, Real, Real);
+	void Process_ReactionCam(const CVector &CameraTarget, Real TargetOrientation, Real, Real);
+	void Process_FollowPed_WithBinding(const CVector &CameraTarget, Real TargetOrientation, Real, Real);
 	// TODO:
 	// CCam::Process_CushyPillows_Arse
 	// CCam::Process_Look_At_Cars
 	// CCam::Process_CheesyZoom
 	// CCam::Process_Aiming
-	void Process_Bill(const CVector &CameraTarget, float TargetOrientation, float SpeedVar, float TargetSpeedVar);
-	void Process_Im_The_Passenger_Woo_Woo(const CVector &CameraTarget, float TargetOrientation, float, float);
-	void Process_Blood_On_The_Tracks(const CVector &CameraTarget, float TargetOrientation, float, float);
-	void Process_Cam_Running_Side_Train(const CVector &CameraTarget, float TargetOrientation, float, float);
-	void Process_Cam_On_Train_Roof(const CVector &CameraTarget, float TargetOrientation, float, float);
+	void Process_Bill(const CVector &CameraTarget, Real TargetOrientation, Real SpeedVar, Real TargetSpeedVar);
+	void Process_Im_The_Passenger_Woo_Woo(const CVector &CameraTarget, Real TargetOrientation, Real, Real);
+	void Process_Blood_On_The_Tracks(const CVector &CameraTarget, Real TargetOrientation, Real, Real);
+	void Process_Cam_Running_Side_Train(const CVector &CameraTarget, Real TargetOrientation, Real, Real);
+	void Process_Cam_On_Train_Roof(const CVector &CameraTarget, Real TargetOrientation, Real, Real);
 
 	// custom stuff
-	void Process_FollowPed_Rotation(const CVector &CameraTarget, float TargetOrientation, float, float);
-	void Process_FollowCar_SA(const CVector &CameraTarget, float TargetOrientation, float, float);
+	void Process_FollowPed_Rotation(const CVector &CameraTarget, Real TargetOrientation, Real, Real);
+	void Process_FollowCar_SA(const CVector &CameraTarget, Real TargetOrientation, Real, Real);
 };
 
 VALIDATE_SIZE(CCam, 0x1A4);
@@ -268,7 +268,7 @@ class CCamPathSplines
 {
 public:
 	enum {MAXPATHLENGTH=800};
-	float m_arr_PathData[MAXPATHLENGTH];
+	Real m_arr_PathData[MAXPATHLENGTH];
 	CCamPathSplines(void);
 };
 
@@ -278,14 +278,14 @@ struct CTrainCamNode
 	CVector m_cvecPointToLookAt;
 	CVector m_cvecMinPointInRange;
 	CVector m_cvecMaxPointInRange;
-	float m_fDesiredFOV;
-	float m_fNearClip;
+	Real m_fDesiredFOV;
+	Real m_fNearClip;
 };
 
 struct CQueuedMode
 {
 	int16 Mode;
-	float Duration;
+	Real Duration;
 	int16 MinZoom;
 	int16 MaxZoom;
 };
@@ -416,69 +416,69 @@ public:
 	int m_iZoneCullFrameNumWereAt;
 	int WhoIsInControlOfTheCamera;
 
-	float CamFrontXNorm;
-	float CamFrontYNorm;
+	Real CamFrontXNorm;
+	Real CamFrontYNorm;
 #ifdef FIX_BUGS
 	int32 CarZoomIndicator;
 #else
-	float CarZoomIndicator;
+	Real CarZoomIndicator;
 #endif
-	float CarZoomValue;
-	float CarZoomValueSmooth;
+	Real CarZoomValue;
+	Real CarZoomValueSmooth;
 
-	float DistanceToWater;
+	Real DistanceToWater;
 #ifndef PS2_CAM_TRANSITION
-	float FOVDuringInter;
+	Real FOVDuringInter;
 #endif
-	float LODDistMultiplier;
-	float GenerationDistMultiplier;
+	Real LODDistMultiplier;
+	Real GenerationDistMultiplier;
 #ifndef PS2_CAM_TRANSITION
-	float m_fAlphaSpeedAtStartInter;
-	float m_fAlphaWhenInterPol;
-	float m_fAlphaDuringInterPol;
-	float m_fBetaDuringInterPol;
-	float m_fBetaSpeedAtStartInter;
-	float m_fBetaWhenInterPol;
-	float m_fFOVWhenInterPol;
-	float m_fFOVSpeedAtStartInter;
-	float m_fStartingBetaForInterPol;
-	float m_fStartingAlphaForInterPol;
+	Real m_fAlphaSpeedAtStartInter;
+	Real m_fAlphaWhenInterPol;
+	Real m_fAlphaDuringInterPol;
+	Real m_fBetaDuringInterPol;
+	Real m_fBetaSpeedAtStartInter;
+	Real m_fBetaWhenInterPol;
+	Real m_fFOVWhenInterPol;
+	Real m_fFOVSpeedAtStartInter;
+	Real m_fStartingBetaForInterPol;
+	Real m_fStartingAlphaForInterPol;
 #endif
-	float m_PedOrientForBehindOrInFront;
-	float m_CameraAverageSpeed;
-	float m_CameraSpeedSoFar;
-	float m_fCamShakeForce;
-	float m_fCarZoomValueScript;
-	float m_fFovForTrain;
-	float m_fFOV_Wide_Screen;
-	float m_fNearClipScript;
-	float m_fOldBetaDiff;
-	float m_fPedZoomValue;
+	Real m_PedOrientForBehindOrInFront;
+	Real m_CameraAverageSpeed;
+	Real m_CameraSpeedSoFar;
+	Real m_fCamShakeForce;
+	Real m_fCarZoomValueScript;
+	Real m_fFovForTrain;
+	Real m_fFOV_Wide_Screen;
+	Real m_fNearClipScript;
+	Real m_fOldBetaDiff;
+	Real m_fPedZoomValue;
 
-	float m_fPedZoomValueScript;
-	float m_fPedZoomValueSmooth;
-	float m_fPositionAlongSpline;
-	float m_ScreenReductionPercentage;
-	float m_ScreenReductionSpeed;
-	float m_AlphaForPlayerAnim1rstPerson;
-	float Orientation;
+	Real m_fPedZoomValueScript;
+	Real m_fPedZoomValueSmooth;
+	Real m_fPositionAlongSpline;
+	Real m_ScreenReductionPercentage;
+	Real m_ScreenReductionSpeed;
+	Real m_AlphaForPlayerAnim1rstPerson;
+	Real Orientation;
 #ifdef FIX_BUGS
 	int32 PedZoomIndicator;
 #else
-	float PedZoomIndicator;
+	Real PedZoomIndicator;
 #endif
-	float PlayerExhaustion;
-	float SoundDistUp, SoundDistLeft, SoundDistRight;
-	float SoundDistUpAsRead, SoundDistLeftAsRead, SoundDistRightAsRead;
-	float SoundDistUpAsReadOld, SoundDistLeftAsReadOld, SoundDistRightAsReadOld;
-	float m_fWideScreenReductionAmount;
-	float m_fStartingFOVForInterPol;
+	Real PlayerExhaustion;
+	Real SoundDistUp, SoundDistLeft, SoundDistRight;
+	Real SoundDistUpAsRead, SoundDistLeftAsRead, SoundDistRightAsRead;
+	Real SoundDistUpAsReadOld, SoundDistLeftAsReadOld, SoundDistRightAsReadOld;
+	Real m_fWideScreenReductionAmount;
+	Real m_fStartingFOVForInterPol;
 
 	// not static yet
-	float m_fMouseAccelHorzntl;// acceleration multiplier for 1st person controls
-	float m_fMouseAccelVertical;// acceleration multiplier for 1st person controls
-	float m_f3rdPersonCHairMultX;
-	float m_f3rdPersonCHairMultY;
+	Real m_fMouseAccelHorzntl;// acceleration multiplier for 1st person controls
+	Real m_fMouseAccelVertical;// acceleration multiplier for 1st person controls
+	Real m_f3rdPersonCHairMultX;
+	Real m_f3rdPersonCHairMultY;
 
 
 	CCam Cams[3];
@@ -525,16 +525,16 @@ public:
 	CVector m_vecOldSourceForInter;
 	CVector m_vecOldFrontForInter;
 	CVector m_vecOldUpForInter;
-	float m_vecOldFOVForInter;
-	float m_fFLOATingFade;
-	float m_fFLOATingFadeMusic;
-	float m_fTimeToFadeOut;
-	float m_fTimeToFadeMusic;
-	float m_fFractionInterToStopMoving;
-	float m_fFractionInterToStopCatchUp;
-	float m_fGaitSwayBuffer;
-	float m_fScriptPercentageInterToStopMoving;
-	float m_fScriptPercentageInterToCatchUp;
+	Real m_vecOldFOVForInter;
+	Real m_fFLOATingFade;
+	Real m_fFLOATingFadeMusic;
+	Real m_fTimeToFadeOut;
+	Real m_fTimeToFadeMusic;
+	Real m_fFractionInterToStopMoving;
+	Real m_fFractionInterToStopCatchUp;
+	Real m_fGaitSwayBuffer;
+	Real m_fScriptPercentageInterToStopMoving;
+	Real m_fScriptPercentageInterToCatchUp;
 
 	uint32  m_fScriptTimeForInterPolation;
 
@@ -555,14 +555,14 @@ public:
 
 	// High level and misc
 	CCamera(void);
-	CCamera(float);
+	CCamera(Real);
 	void Init(void);
 	void Process(void);
 	void CamControl(void);
 	void UpdateTargetEntity(void);
 	void UpdateSoundDistances(void);
 	void InitialiseCameraForDebugMode(void);
-	void CamShake(float strength, float x, float y, float z);
+	void CamShake(Real strength, Real x, Real y, Real z);
 	bool Get_Just_Switched_Status() { return m_bJust_Switched; }
 
 	// Who's in control
@@ -576,7 +576,7 @@ public:
 	// Transition
 	void StartTransition(int16 mode);
 	void StartTransitionWhenNotFinishedInter(int16 mode);
-	void StoreValuesDuringInterPol(CVector &source, CVector &target, CVector &up, float &FOV);
+	void StoreValuesDuringInterPol(CVector &source, CVector &target, CVector &up, Real &FOV);
 
 	// Widescreen borders
 	void SetWideScreenOn(void);
@@ -598,19 +598,19 @@ public:
 	// Script
 	void LoadPathSplines(int file);
 	void FinishCutscene(void);
-	float GetPositionAlongSpline(void) { return m_fPositionAlongSpline; }
+	Real GetPositionAlongSpline(void) { return m_fPositionAlongSpline; }
 	uint32 GetCutSceneFinishTime(void);
 	void SetCamCutSceneOffSet(const CVector &pos);
-	void SetPercentAlongCutScene(float percent);
-	void SetParametersForScriptInterpolation(float stopMoving, float catchUp, int32 time);
+	void SetPercentAlongCutScene(Real percent);
+	void SetParametersForScriptInterpolation(Real stopMoving, Real catchUp, int32 time);
 	void SetZoomValueFollowPedScript(int16 dist);
 	void SetZoomValueCamStringScript(int16 dist);
-	void SetNearClipScript(float);
+	void SetNearClipScript(Real);
 
 	// Fading
 	void ProcessFade(void);
 	void ProcessMusicFade(void);
-	void Fade(float timeout, int16 direction);
+	void Fade(Real timeout, int16 direction);
 	void SetFadeColour(uint8 r, uint8 g, uint8 b);
 	bool GetFading(void);
 	int GetFadingDirection(void);
@@ -630,8 +630,8 @@ public:
 	void SetNewPlayerWeaponMode(int16 mode, int16 minZoom, int16 maxZoom);
 	void ClearPlayerWeaponMode(void);
 	void UpdateAimingCoors(CVector const &coors);
-	bool Find3rdPersonCamTargetVector(float dist, CVector pos, CVector &source, CVector &target);
-	float Find3rdPersonQuickAimPitch(void);
+	bool Find3rdPersonCamTargetVector(Real dist, CVector pos, CVector &source, CVector &target);
+	Real Find3rdPersonQuickAimPitch(void);
 
 	// Physical camera
 	void SetRwCamera(RwCamera *cam);
@@ -639,8 +639,8 @@ public:
 	CVector &GetGameCamPosition(void) { return m_vecGameCamPos; }
 	void CalculateDerivedValues(void);
 	bool IsPointVisible(const CVector &center, const CMatrix *mat);
-	bool IsSphereVisible(const CVector &center, float radius, Const CMatrix *mat);
-	bool IsSphereVisible(const CVector &center, float radius);
+	bool IsSphereVisible(const CVector &center, Real radius, Const CMatrix *mat);
+	bool IsSphereVisible(const CVector &center, Real radius);
 	bool IsBoxVisible(CVUVECTOR *box, const CMatrix *mat);
 };
 
@@ -648,6 +648,6 @@ VALIDATE_SIZE(CCamera, 0xE9D8);
 
 extern CCamera TheCamera;
 
-void CamShakeNoPos(CCamera*, float);
-void MakeAngleLessThan180(float &Angle);
-void WellBufferMe(float Target, float *CurrentValue, float *CurrentSpeed, float MaxSpeed, float Acceleration, bool IsAngle);
+void CamShakeNoPos(CCamera*, Real);
+void MakeAngleLessThan180(Real &Angle);
+void WellBufferMe(Real Target, Real *CurrentValue, Real *CurrentSpeed, Real MaxSpeed, Real Acceleration, bool IsAngle);

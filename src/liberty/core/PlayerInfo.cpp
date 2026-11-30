@@ -148,7 +148,7 @@ CPlayerInfo::Process(void)
 						} else {
 							CVector sth = 0.7f * veh->GetRight() + veh->GetPosition();
 							bool found = false;
-							float groundZ = CWorld::FindGroundZFor3DCoord(sth.x, sth.y, 2.0f + sth.z, &found);
+							Real groundZ = CWorld::FindGroundZFor3DCoord(sth.x, sth.y, 2.0f + sth.z, &found);
 
 							if (found)
 								sth.z = 1.0f + groundZ;
@@ -172,7 +172,7 @@ CPlayerInfo::Process(void)
 			// Enter vehicle
 			if (CPad::GetPad(0)->ExitVehicleJustDown()) {
 				bool weAreOnBoat = false;
-				float lastCloseness = 0.0f;
+				Real lastCloseness = 0.0f;
 				CVehicle *carBelow = nil;
 				CEntity *surfaceBelow = m_pPed->m_pCurrentPhysSurface;
 				if (surfaceBelow && surfaceBelow->IsVehicle()) {
@@ -190,10 +190,10 @@ CPlayerInfo::Process(void)
 				}
 				// Find closest car
 				if (!weAreOnBoat) {
-					float minX = m_pPed->GetPosition().x - 10.0f;
-					float maxX = 10.0f + m_pPed->GetPosition().x;
-					float minY = m_pPed->GetPosition().y - 10.0f;
-					float maxY = 10.0f + m_pPed->GetPosition().y;
+					Real minX = m_pPed->GetPosition().x - 10.0f;
+					Real maxX = 10.0f + m_pPed->GetPosition().x;
+					Real minY = m_pPed->GetPosition().y - 10.0f;
+					Real maxY = 10.0f + m_pPed->GetPosition().y;
 
 					int minXSector = CWorld::GetSectorIndexX(minX);
 					if (minXSector < 0) minXSector = 0;
@@ -344,7 +344,7 @@ CPlayerInfo::LoadPlayerInfo(uint8 *buf, uint32 size)
 }
 
 void
-CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, float unk2, float unk3, float unk4, float* lastCloseness, CVehicle** closestCarOutput)
+CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, Real unk1, Real unk2, Real unk3, Real unk4, Real* lastCloseness, CVehicle** closestCarOutput)
 {
 	for (CPtrNode* node = carList.first; node; node = node->next) {
 		CVehicle *car = (CVehicle*)node->item;
@@ -358,7 +358,7 @@ CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, 
 				CVector carCentre = car->GetBoundCentre();
 
 				if (Abs(ped->GetPosition().z - carCentre.z) < 2.0f) {
-					float dist = (ped->GetPosition() - carCentre).Magnitude2D();
+					Real dist = (ped->GetPosition() - carCentre).Magnitude2D();
 					if (dist <= 10.0f && !CCranes::IsThisCarBeingCarriedByAnyCrane(car)) {
 						EvaluateCarPosition(car, ped, dist, lastCloseness, closestCarOutput);
 					}
@@ -370,11 +370,11 @@ CPlayerInfo::FindClosestCarSectorList(CPtrList& carList, CPed* ped, float unk1, 
 
 // lastCloseness is passed to other calls of this function
 void
-CPlayerInfo::EvaluateCarPosition(CEntity *carToTest, CPed *player, float carBoundCentrePedDist, float *lastCloseness, CVehicle **closestCarOutput)
+CPlayerInfo::EvaluateCarPosition(CEntity *carToTest, CPed *player, Real carBoundCentrePedDist, Real *lastCloseness, CVehicle **closestCarOutput)
 {
 	// This dist used for determining the angle to face
 	CVector2D dist(carToTest->GetPosition() - player->GetPosition());
-	float neededTurn = CGeneral::GetATanOfXY(player->GetForward().x, player->GetForward().y) - CGeneral::GetATanOfXY(dist.x, dist.y);
+	Real neededTurn = CGeneral::GetATanOfXY(player->GetForward().x, player->GetForward().y) - CGeneral::GetATanOfXY(dist.x, dist.y);
 	while (neededTurn >= PI) {
 		neededTurn -= 2 * PI;
 	}
@@ -385,7 +385,7 @@ CPlayerInfo::EvaluateCarPosition(CEntity *carToTest, CPed *player, float carBoun
 
 	// This dist used for evaluating cars' distances, weird...
 	// Accounts inverted needed turn (or needed turn in long way) and car dist.
-	float closeness = (1.0f - Abs(neededTurn) / TWOPI) * (10.0f - carBoundCentrePedDist);
+	Real closeness = (1.0f - Abs(neededTurn) / TWOPI) * (10.0f - carBoundCentrePedDist);
 	if (closeness > *lastCloseness) {
 		*lastCloseness = closeness;
 		*closestCarOutput = (CVehicle*)carToTest;
@@ -493,7 +493,7 @@ FindPlayerCentreOfWorld_NoSniperShift(void)
 	return FindPlayerPed()->GetPosition();
 }
 
-float
+Real
 FindPlayerHeading(void)
 {
 	if(CWorld::Players[CWorld::PlayerInFocus].m_pRemoteVehicle)

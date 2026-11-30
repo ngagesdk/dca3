@@ -10,7 +10,7 @@
 #include "Vehicle.h"
 
 void
-CRemote::GivePlayerRemoteControlledCar(float x, float y, float z, float rot, uint16 model)
+CRemote::GivePlayerRemoteControlledCar(Real x, Real y, Real z, Real rot, uint16 model)
 {
 	CAutomobile *car = new CAutomobile(model, MISSION_VEHICLE);
 	bool found;
@@ -26,7 +26,7 @@ CRemote::GivePlayerRemoteControlledCar(float x, float y, float z, float rot, uin
 	car->AutoPilot.m_nCarMission = MISSION_NONE;
 	car->AutoPilot.m_nTempAction = TEMPACT_NONE;
 	car->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_STOP_FOR_CARS;
-	car->AutoPilot.m_nCruiseSpeed = car->AutoPilot.m_fMaxTrafficSpeed = 9.0f;
+	car->AutoPilot.m_nCruiseSpeed = (uint8)(int)(car->AutoPilot.m_fMaxTrafficSpeed = 9.0f);
 	car->AutoPilot.m_nNextLane = car->AutoPilot.m_nCurrentLane = 0;
 	car->bEngineOn = true;
 	CWorld::Add(car);

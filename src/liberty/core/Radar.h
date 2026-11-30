@@ -81,7 +81,7 @@ struct sRadarTrace
 	uint16 m_BlipIndex;
 	bool m_bDim;
 	bool m_bInUse;
-	float m_Radius;
+	Real m_Radius;
 	int16 m_wScale;
 	uint16 m_eBlipDisplay; // eBlipDisplay
 	uint16 m_eRadarSprite; // eRadarSprite
@@ -121,7 +121,7 @@ VALIDATE_SIZE(sRadarTrace, 0x30);
 class CRadar
 {
 public:
-	static float m_radarRange;
+	static Real m_radarRange;
 	static sRadarTrace ms_RadarTrace[NUMRADARBLIPS];
 	static CSprite2d AsukaSprite;
 	static CSprite2d BombSprite;
@@ -144,18 +144,18 @@ public:
 	static CSprite2d TonySprite;
 	static CSprite2d WeaponSprite;
 	static CSprite2d *RadarSprites[RADAR_SPRITE_COUNT];
-	static float cachedCos;
-	static float cachedSin;
+	static Real cachedCos;
+	static Real cachedSin;
 #ifdef MENU_MAP
 	static CSprite2d WaypointSprite;
 	static int TargetMarkerId;
 	static CVector TargetMarkerPos;
 
 	static void InitFrontEndMap();
-	static void DrawYouAreHereSprite(float, float);
-	static void ToggleTargetMarker(float, float);
+	static void DrawYouAreHereSprite(Real, Real);
+	static void ToggleTargetMarker(Real, Real);
 #endif
-	static uint8 CalculateBlipAlpha(float dist);
+	static uint8 CalculateBlipAlpha(Real dist);
 	static void ChangeBlipBrightness(int32 i, int32 bright);
 	static void ChangeBlipColour(int32 i, int32);
 	static void ChangeBlipDisplay(int32 i, eBlipDisplay display);
@@ -170,13 +170,13 @@ public:
 	static void DrawRadarMap();
 	static void DrawRadarMask();
 	static void DrawRadarSection(int32 x, int32 y);
-	static void DrawRadarSprite(uint16 sprite, float x, float y, uint8 alpha);
-	static void DrawRotatingRadarSprite(CSprite2d* sprite, float x, float y, float angle, int32 alpha);
+	static void DrawRadarSprite(uint16 sprite, Real x, Real y, uint8 alpha);
+	static void DrawRotatingRadarSprite(CSprite2d* sprite, Real x, Real y, Real angle, int32 alpha);
 	static int32 GetActualBlipArrayIndex(int32 i);
 	static int32 GetNewUniqueBlipIndex(int32 i);
 	static uint32 GetRadarTraceColour(uint32 color, bool bright);
 	static void Initialise();
-	static float LimitRadarPoint(CVector2D &point);
+	static Real LimitRadarPoint(CVector2D &point);
 	static void LoadAllRadarBlips(uint8 *buf, uint32 size);
 	static void LoadTextures();
 	static void RemoveRadarSections();
@@ -185,9 +185,9 @@ public:
 	static int32 SetCoordBlip(eBlipType type, CVector pos, int32, eBlipDisplay);
 	static int32 SetEntityBlip(eBlipType type, int32, int32, eBlipDisplay);
 	static void SetRadarMarkerState(int32 i, bool flag);
-	static void ShowRadarMarker(CVector pos, uint32 color, float radius);
-	static void ShowRadarTrace(float x, float y, uint32 size, uint8 red, uint8 green, uint8 blue, uint8 alpha);
-	static void ShowRadarTraceWithHeight(float x, float y, uint32 size, uint8 red, uint8 green, uint8 blue, uint8 alpha, uint8 mode);
+	static void ShowRadarMarker(CVector pos, uint32 color, Real radius);
+	static void ShowRadarTrace(Real x, Real y, uint32 size, uint8 red, uint8 green, uint8 blue, uint8 alpha);
+	static void ShowRadarTraceWithHeight(Real x, Real y, uint32 size, uint8 red, uint8 green, uint8 blue, uint8 alpha, uint8 mode);
 	static void Shutdown();
 	static void StreamRadarSections(const CVector &posn);
 	static void StreamRadarSections(int32 x, int32 y);

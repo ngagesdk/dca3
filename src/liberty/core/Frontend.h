@@ -514,8 +514,8 @@ struct CCustomScreenLayout {
 	int8 font;
 	int8 alignment;
 	bool showLeftRightHelper;
-	float fontScaleX;
-	float fontScaleY;
+	Real fontScaleX;
+	Real fontScaleY;
 };
 
 struct CCFO
@@ -551,15 +551,15 @@ struct CCFOSelect : CCFO
 	}
 };
 
-// Value is float in here
+// Value is Real in here
 struct CCFOSlider : CCFO
 {
 	ChangeFuncFloat changeFunc;
-	float min;
-	float max;
+	Real min;
+	Real max;
 
 	CCFOSlider() {};
-	CCFOSlider(float* value, const char* saveCat, const char* save, float min, float max, ChangeFuncFloat changeFunc = nil){
+	CCFOSlider(Real* value, const char* saveCat, const char* save, Real min, Real max, ChangeFuncFloat changeFunc = nil){
 		this->value = value;
 		this->saveCat = saveCat;
 		this->save = save;
@@ -634,7 +634,7 @@ public:
 	tSkinInfo m_pSkinListHead;
 	tSkinInfo *m_pSelectedSkin;
 	int32 m_nFirstVisibleRowOnList;
-	float m_nScrollbarTopMargin;
+	Real m_nScrollbarTopMargin;
 	int32 m_nTotalListRow;
 	int32 m_nSkinsTotal;
  char _unk0[4];
@@ -718,7 +718,7 @@ public:
 	static int8 m_PrefsDMA;
 	static int32 m_PrefsLanguage;
 	static int32 m_PrefsBrightness;
-	static float m_PrefsLOD;
+	static Real m_PrefsLOD;
 	static int8 m_bFrontEnd_ReloadObrTxtGxt;
 	static int32 m_PrefsMusicVolume;
 	static int32 m_PrefsSfxVolume;
@@ -747,9 +747,9 @@ public:
 
 #ifdef MENU_MAP
 	static bool bMenuMapActive;
-	static float fMapSize;
-	static float fMapCenterY;
-	static float fMapCenterX;
+	static Real fMapSize;
+	static Real fMapCenterY;
+	static Real fMapCenterX;
 	static CSprite2d m_aMapSprites[NUM_MAP_SPRITES];
 	void PrintMap();
 #endif
@@ -793,7 +793,7 @@ public:
 	void CheckSliderMovement(int);
 	int CostructStatLine(int);
 	void DisplayHelperText();
-	int DisplaySlider(float, float, float, float, float, float);
+	int DisplaySlider(Real, Real, Real, Real, Real, Real);
 	void DoSettingsBeforeStartingAGame();
 	void Draw();
 	void DrawControllerBound(int32, int32, int32, int8);
@@ -826,8 +826,8 @@ public:
 	void SaveSettings();
 	void SetHelperText(int text);
 	void ShutdownJustMenu();
-	float StretchX(float);
-	float StretchY(float);
+	Real StretchX(Real);
+	Real StretchY(Real);
 	void SwitchMenuOnAndOff();
 	void UnloadTextures();
 	void WaitForUserCD();

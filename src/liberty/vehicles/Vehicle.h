@@ -122,12 +122,12 @@ public:
 	int8 m_nGettingInFlags;
 	int8 m_nGettingOutFlags;
 	uint8 m_nNumMaxPassengers;
-	float field_1D0[4];
+	Real field_1D0[4];
 	CEntity *m_pCurGroundEntity;
 	CFire *m_pCarFire;
-	float m_fSteerAngle;
-	float m_fGasPedal;
-	float m_fBrakePedal;
+	Real m_fSteerAngle;
+	Real m_fGasPedal;
+	Real m_fBrakePedal;
 	uint8 VehicleCreatedBy;
 
 	// cf. https://github.com/DK22Pac/plugin-sdk/blob/master/plugin_sa/game_sa/CVehicle.h from R*
@@ -169,16 +169,16 @@ public:
 	int8 m_nPacManPickupsCarried;
 	uint8 m_nRoadblockType;
 	int16 m_nRoadblockNode;
-	float m_fHealth;           // 1000.0f = full health. 250.0f = fire. 0 -> explode
+	Real m_fHealth;           // 1000.0f = full health. 250.0f = fire. 0 -> explode
 	uint8 m_nCurrentGear;
-	float m_fChangeGearTime;
+	Real m_fChangeGearTime;
 	uint32 m_nGunFiringTime;    // last time when gun on vehicle was fired (used on boats)
 	uint32 m_nTimeOfDeath;
 	uint16 m_nTimeBlocked;
 	int16 m_nBombTimer;        // goes down with each frame
 	CEntity *m_pBlowUpEntity;
-	float m_fMapObjectHeightAhead;	// front Z?
-	float m_fMapObjectHeightBehind;	// rear Z?
+	Real m_fMapObjectHeightAhead;	// front Z?
+	Real m_fMapObjectHeightBehind;	// rear Z?
 	eCarLock m_nDoorLock;
 	int8 m_nLastWeaponDamage; // see eWeaponType, -1 if no damage
 	uint8 m_nRadioStation;
@@ -189,7 +189,7 @@ public:
 	bool m_bSirenOrAlarm;
 	int8 m_comedyControlState;
 	CStoredCollPoly m_aCollPolys[2];     // poly which is under front/rear part of car
-	float m_fSteerInput;
+	Real m_fSteerInput;
 	eVehicleType m_vehType;
 
 	static void *operator new(size_t) throw();
@@ -210,8 +210,8 @@ public:
 	virtual void GetComponentWorldPosition(int32 component, CVector &pos) {}
 	virtual bool IsComponentPresent(int32 component) { return false; }
 	virtual void SetComponentRotation(int32 component, CVector rotation) {}
-	virtual void OpenDoor(int32, eDoors door, float) {}
-	virtual void ProcessOpenDoor(uint32, uint32, float) {}
+	virtual void OpenDoor(int32, eDoors door, Real) {}
+	virtual void ProcessOpenDoor(uint32, uint32, Real) {}
 	virtual bool IsDoorReady(eDoors door) { return false; }
 	virtual bool IsDoorFullyOpen(eDoors door) { return false; }
 	virtual bool IsDoorClosed(eDoors door) { return false; }
@@ -221,7 +221,7 @@ public:
 	virtual bool SetUpWheelColModel(CColModel *colModel) { return false; }
 	virtual void BurstTyre(uint8 tyre) {}
 	virtual bool IsRoomForPedToLeaveCar(uint32 component, CVector *forcedDoorPos) { return false;}
-	virtual float GetHeightAboveRoad(void);
+	virtual Real GetHeightAboveRoad(void);
 	virtual void PlayCarHorn(void) {}
 #ifdef COMPATIBLE_SAVES
 	virtual void Save(uint8*& buf);
@@ -237,12 +237,12 @@ public:
 
 	void FlyingControl(eFlightModel flightModel);
 	void ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint,
-		int32 wheelsOnGround, float thrust, float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus);
-	void ProcessBikeWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint, int32 wheelsOnGround, float thrust,
-	                      float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, eBikeWheelSpecial special, uint16 wheelStatus);
+		int32 wheelsOnGround, Real thrust, Real brake, Real adhesion, int8 wheelId, Real *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus);
+	void ProcessBikeWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint, int32 wheelsOnGround, Real thrust,
+	                      Real brake, Real adhesion, int8 wheelId, Real *wheelSpeed, tWheelState *wheelState, eBikeWheelSpecial special, uint16 wheelStatus);
 	void ExtinguishCarFire(void);
 	void ProcessDelayedExplosion(void);
-	float ProcessWheelRotation(tWheelState state, const CVector &fwd, const CVector &speed, float radius);
+	Real ProcessWheelRotation(tWheelState state, const CVector &fwd, const CVector &speed, Real radius);
 	bool IsLawEnforcementVehicle(void);
 	void ChangeLawEnforcerState(uint8 enable);
 	bool UsesSiren(uint32 id);
@@ -263,9 +263,9 @@ public:
 	void RemovePassenger(CPed *passenger);
 	void RemoveDriver(void);
 	void ProcessCarAlarm(void);
-	bool IsSphereTouchingVehicle(float sx, float sy, float sz, float radius);
+	bool IsSphereTouchingVehicle(Real sx, Real sy, Real sz, Real radius);
 	bool ShufflePassengersToMakeSpace(void);
-	void InflictDamage(CEntity *damagedBy, eWeaponType weaponType, float damage);
+	void InflictDamage(CEntity *damagedBy, eWeaponType weaponType, Real damage);
 	void DoFixedMachineGuns(void);
 
 #ifdef FIX_BUGS

@@ -40,12 +40,12 @@ CFire::~CFire() {}
 void
 CFire::ProcessFire(void)
 {
-	float fDamagePlayer;
-	float fDamagePeds;
-	float fDamageVehicle;
+	Real fDamagePlayer;
+	Real fDamagePeds;
+	Real fDamageVehicle;
 	int16 nRandNumber;
-	float fGreen;
-	float fRed;
+	Real fGreen;
+	Real fRed;
 	CVector lightpos;
 	CVector firePos;
 	CPed *ped = (CPed *)m_pEntity;
@@ -135,8 +135,8 @@ CFire::ProcessFire(void)
 			CShadows::StoreStaticShadow((uintptr)this, SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &lightpos, 7.0f, 0.0f, 0.0f, -7.0f, 0, nRandNumber / 2,
 			                            nRandNumber / 2, 0, 10.0f, 1.0f, 40.0f, 0, 0.0f);
 		}
-		fGreen = nRandNumber / 128.f;
-		fRed = nRandNumber / 128.f;
+		fGreen = Real(nRandNumber) / 128;
+		fRed = Real(nRandNumber) / 128;
 
 		CPointLights::AddLight(CPointLights::LIGHT_POINT, m_vecPos, CVector(0.0f, 0.0f, 0.0f), 12.0f, fRed, fGreen, 0, 0, 0);
 	} else {
@@ -174,7 +174,7 @@ CFire::Extinguish(void)
 }
 
 void
-CFireManager::StartFire(CVector pos, float size, bool propagation)
+CFireManager::StartFire(CVector pos, Real size, bool propagation)
 {
 	CFire *fire = GetNextFreeFire();
 
@@ -195,7 +195,7 @@ CFireManager::StartFire(CVector pos, float size, bool propagation)
 }
 
 CFire *
-CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, float strength, bool propagation)
+CFireManager::StartFire(CEntity *entityOnFire, CEntity *fleeFrom, Real strength, bool propagation)
 {
 	CPed *ped = (CPed *)entityOnFire;
 	CVehicle *veh = (CVehicle *)entityOnFire;
@@ -285,11 +285,11 @@ CFireManager::Update(void)
 	}
 }
 
-CFire* CFireManager::FindNearestFire(CVector vecPos, float *pDistance)
+CFire* CFireManager::FindNearestFire(CVector vecPos, Real *pDistance)
 {
 	for (int i = 0; i < MAX_FIREMEN_ATTENDING; i++) {
 		int fireId = -1;
-		float minDistance = 999999;
+		Real minDistance = 999999;
 		for (int j = 0; j < NUM_FIRES; j++) {
 			if (!m_aFires[j].m_bIsOngoing)
 				continue;
@@ -297,7 +297,7 @@ CFire* CFireManager::FindNearestFire(CVector vecPos, float *pDistance)
 				continue;
 			if (m_aFires[j].m_nFiremenPuttingOut != i)
 				continue;
-			float distance = (m_aFires[j].m_vecPos - vecPos).Magnitude2D();
+			Real distance = (m_aFires[j].m_vecPos - vecPos).Magnitude2D();
 			if (distance < minDistance) {
 				minDistance = distance;
 				fireId = j;
@@ -311,11 +311,11 @@ CFire* CFireManager::FindNearestFire(CVector vecPos, float *pDistance)
 }
 
 CFire *
-CFireManager::FindFurthestFire_NeverMindFireMen(CVector coords, float minRange, float maxRange)
+CFireManager::FindFurthestFire_NeverMindFireMen(CVector coords, Real minRange, Real maxRange)
 {
 	int furthestFire = -1;
-	float lastFireDist = 0.0f;
-	float fireDist;
+	Real lastFireDist = 0.0f;
+	Real fireDist;
 
 	for (int i = 0; i < NUM_FIRES; i++) {
 		if (m_aFires[i].m_bIsOngoing && !m_aFires[i].m_bIsScriptFire) {
@@ -349,18 +349,18 @@ CFireManager::GetTotalActiveFires(void) const
 }
 
 void
-CFireManager::ExtinguishPoint(CVector point, float range)
+CFireManager::ExtinguishPoint(CVector point, Real range)
 {
 	for (int i = 0; i < NUM_FIRES; i++) {
 		if (m_aFires[i].m_bIsOngoing) {
-			if ((point - m_aFires[i].m_vecPos).MagnitudeSqr() < sq(range))
+			if ((point - m_aFires[i].m_vecPos).MagnitudeSqr() < SqrWide(range))
 				m_aFires[i].Extinguish();
 		}
 	}
 }
 
 int32
-CFireManager::StartScriptFire(const CVector &pos, CEntity *target, float strength, bool propagation)
+CFireManager::StartScriptFire(const CVector &pos, CEntity *target, Real strength, bool propagation)
 {
 	CFire *fire;
 	CPed *ped = (CPed *)target;

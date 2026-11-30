@@ -170,7 +170,7 @@ CVehicle::SetupLighting(void)
 		WorldReplaceNormalLightsWithScorched(Scene.world, 0.1f);
 	}else{
 		CVector coors = GetPosition();
-		float lighting = CPointLights::GenerateLightsAffectingObject(&coors);
+		Real lighting = CPointLights::GenerateLightsAffectingObject(&coors);
 		if(!bHasBlip && lighting != 1.0f){
 			SetAmbientAndDirectionalColours(lighting);
 			return true;
@@ -186,53 +186,53 @@ CVehicle::RemoveLighting(bool reset)
 	CRenderer::RemoveVehiclePedLights(this, reset);
 }
 
-float
+Real
 CVehicle::GetHeightAboveRoad(void)
 {
 	return -1.0f * GetColModel()->boundingBox.min.z;
 }
 
-const float fRCPropFallOff = 3.0f;
-const float fRCAeroThrust = 0.003f;
-const float fRCSideSlipMult = 0.1f;
-const float fRCRudderMult = 0.2f;
-const float fRCYawMult = -0.01f;
-const float fRCRollMult = 0.02f;
-const float fRCRollStabilise = -0.08f;
-const float fRCPitchMult = 0.005f;
-const float fRCTailMult = 0.3f;
-const float fRCFormLiftMult = 0.02f;
-const float fRCAttackLiftMult = 0.25f;
+const Real fRCPropFallOff = 3.0f;
+const Real fRCAeroThrust = 0.003f;
+const Real fRCSideSlipMult = 0.1f;
+const Real fRCRudderMult = 0.2f;
+const Real fRCYawMult = -0.01f;
+const Real fRCRollMult = 0.02f;
+const Real fRCRollStabilise = -0.08f;
+const Real fRCPitchMult = 0.005f;
+const Real fRCTailMult = 0.3f;
+const Real fRCFormLiftMult = 0.02f;
+const Real fRCAttackLiftMult = 0.25f;
 const CVector vecRCAeroResistance(0.998f, 0.998f, 0.9f);
 
-const float fSeaPropFallOff = 2.3f;
-const float fSeaThrust = 0.002f;
-const float fSeaSideSlipMult = 0.1f;
-const float fSeaRudderMult = 0.01f;
-const float fSeaYawMult = -0.0003f;
-const float fSeaRollMult = 0.0015f;
-const float fSeaRollStabilise = -0.01f;
-const float fSeaPitchMult = 0.0002f;
-const float fSeaTailMult = 0.01f;
-const float fSeaFormLiftMult = 0.012f;
-const float fSeaAttackLiftMult = 0.1f;
+const Real fSeaPropFallOff = 2.3f;
+const Real fSeaThrust = 0.002f;
+const Real fSeaSideSlipMult = 0.1f;
+const Real fSeaRudderMult = 0.01f;
+const Real fSeaYawMult = -0.0003f;
+const Real fSeaRollMult = 0.0015f;
+const Real fSeaRollStabilise = -0.01f;
+const Real fSeaPitchMult = 0.0002f;
+const Real fSeaTailMult = 0.01f;
+const Real fSeaFormLiftMult = 0.012f;
+const Real fSeaAttackLiftMult = 0.1f;
 const CVector vecSeaAeroResistance(0.995f, 0.995f, 0.85f);
 
-const float fSpeedResistanceY = 500.0f;
-const float fSpeedResistanceZ = 500.0f;
+const Real fSpeedResistanceY = 500.0f;
+const Real fSpeedResistanceZ = 500.0f;
 
 const CVector vecHeliMoveRes(0.995f, 0.995f, 0.99f);
 const CVector vecRCHeliMoveRes(0.99f, 0.99f, 0.99f);
-const float fThrustVar = 0.3f;
-const float fRotorFallOff = 0.75f;
-const float fStabiliseVar = 0.015f;
-const float fPitchBrake = 10.0f;
-const float fPitchVar = 0.006f;
-const float fRollVar = 0.006f;
-const float fYawVar = -0.001f;
+const Real fThrustVar = 0.3f;
+const Real fRotorFallOff = 0.75f;
+const Real fStabiliseVar = 0.015f;
+const Real fPitchBrake = 10.0f;
+const Real fPitchVar = 0.006f;
+const Real fRollVar = 0.006f;
+const Real fYawVar = -0.001f;
 const CVector vecHeliResistance(0.81f, 0.85f, 0.99f);
 const CVector vecRCHeliResistance(0.92f, 0.92f, 0.998f);
-const float fSpinSpeedRes = 20.0f;
+const Real fSpinSpeedRes = 20.0f;
 
 void
 CVehicle::FlyingControl(eFlightModel flightModel)
@@ -243,16 +243,16 @@ CVehicle::FlyingControl(eFlightModel flightModel)
 		// This seems pretty magic
 
 		// Move Left/Right
-		float moveSpeed = m_vecMoveSpeed.Magnitude();
-		float sideSpeed = DotProduct(m_vecMoveSpeed, GetRight());
-		float sideImpulse = -1.0f * sideSpeed / moveSpeed;
-		float fwdSpeed = DotProduct(m_vecMoveSpeed, GetForward());
-		float magic = m_vecMoveSpeed.MagnitudeSqr() * sq(fwdSpeed);
-		float turnImpulse = (sideImpulse*0.003f + m_fSteerAngle*0.001f) *
+		Real moveSpeed = m_vecMoveSpeed.Magnitude();
+		Real sideSpeed = DotProduct(m_vecMoveSpeed, GetRight());
+		Real sideImpulse = -1.0f * sideSpeed / moveSpeed;
+		Real fwdSpeed = DotProduct(m_vecMoveSpeed, GetForward());
+		Real magic = m_vecMoveSpeed.MagnitudeSqr() * sq(fwdSpeed);
+		Real turnImpulse = (sideImpulse*0.003f + m_fSteerAngle*0.001f) *
 			magic*m_fTurnMass*CTimer::GetTimeStep();
 		ApplyTurnForce(turnImpulse*GetRight(), -4.0f*GetForward());
 
-		float impulse = sideImpulse*0.2f *
+		Real impulse = sideImpulse*0.2f *
 			magic*m_fMass*CTimer::GetTimeStep();
 		ApplyMoveForce(impulse*GetRight());
 		ApplyTurnForce(impulse*GetRight(), 2.0f*GetUp());
@@ -260,9 +260,9 @@ CVehicle::FlyingControl(eFlightModel flightModel)
 
 		// Move Up/Down
 		moveSpeed = m_vecMoveSpeed.Magnitude();
-		float upSpeed = DotProduct(m_vecMoveSpeed, GetUp());
-		float upImpulse = -1.0f * upSpeed / moveSpeed;
-		turnImpulse = (upImpulse*0.002f + -CPad::GetPad(0)->GetSteeringUpDown()/128.0f*0.001f) *
+		Real upSpeed = DotProduct(m_vecMoveSpeed, GetUp());
+		Real upImpulse = -1.0f * upSpeed / moveSpeed;
+		turnImpulse = (upImpulse*0.002f + -Real(CPad::GetPad(0)->GetSteeringUpDown())/128.0f*0.001f) *
 			magic*m_fTurnMass*CTimer::GetTimeStep();
 		ApplyTurnForce(turnImpulse*GetUp(), -4.0f*GetForward());
 
@@ -281,7 +281,7 @@ CVehicle::FlyingControl(eFlightModel flightModel)
 		if(moveSpeed > SQR(1.5f))
 			m_vecMoveSpeed *= 1.5f/Sqrt(moveSpeed);
 
-		float turnSpeed = m_vecTurnSpeed.MagnitudeSqr();
+		Real turnSpeed = m_vecTurnSpeed.MagnitudeSqr();
 		if(turnSpeed > SQR(0.2f))
 			m_vecTurnSpeed *= 0.2f/Sqrt(turnSpeed);
 		break;
@@ -291,41 +291,41 @@ CVehicle::FlyingControl(eFlightModel flightModel)
 	case FLIGHT_MODEL_SEAPLANE:
 	{
 		// thrust
-		float fThrust = flightModel == FLIGHT_MODEL_RCPLANE ? fRCAeroThrust : fSeaThrust;
-		float fThrustFallOff = flightModel == FLIGHT_MODEL_RCPLANE ? fRCPropFallOff : fSeaPropFallOff;
+		Real fThrust = flightModel == FLIGHT_MODEL_RCPLANE ? fRCAeroThrust : fSeaThrust;
+		Real fThrustFallOff = flightModel == FLIGHT_MODEL_RCPLANE ? fRCPropFallOff : fSeaPropFallOff;
 		
-		float fForwSpeed = DotProduct(GetMoveSpeed(), GetForward());
+		Real fForwSpeed = DotProduct(GetMoveSpeed(), GetForward());
 		CVector vecTail = GetColModel()->boundingBox.min.y * GetForward();
-		float fPedalState = (CPad::GetPad(0)->GetAccelerate() - CPad::GetPad(0)->GetBrake()) / 255.0f;
+		Real fPedalState = Real(CPad::GetPad(0)->GetAccelerate() - CPad::GetPad(0)->GetBrake()) / 255.0f;
 		if (fForwSpeed > 0.1f || (flightModel == FLIGHT_MODEL_RCPLANE && fForwSpeed > 0.02f))
 			fPedalState += 1.0f;
 		else if (fForwSpeed > 0.0f && fPedalState < 0.0f)
 			fPedalState = 0.0f;
-		float fThrustAccel = (fPedalState - fThrustFallOff * fForwSpeed) * fThrust;
+		Real fThrustAccel = (fPedalState - fThrustFallOff * fForwSpeed) * fThrust;
 			
 		ApplyMoveForce(fThrustAccel * GetForward() * m_fMass * CTimer::GetTimeStep());
 
 		// left/right
-		float fSideSpeed = -DotProduct(GetMoveSpeed(), GetRight());
-		float fSteerLR = CPad::GetPad(0)->GetSteeringLeftRight() / 128.0f;
-		float fSideSlipAccel;
+		Real fSideSpeed = -DotProduct(GetMoveSpeed(), GetRight());
+		Real fSteerLR = Real(CPad::GetPad(0)->GetSteeringLeftRight()) / 128.0f;
+		Real fSideSlipAccel;
 		if (flightModel == FLIGHT_MODEL_RCPLANE)
 			fSideSlipAccel = Abs(fSideSpeed) * fSideSpeed * fRCSideSlipMult;
 		else
 			fSideSlipAccel = Abs(fSideSpeed) * fSideSpeed * fSeaSideSlipMult;
 		ApplyMoveForce(m_fMass * GetRight() * fSideSlipAccel * CTimer::GetTimeStep());
 
-		float fYaw = -DotProduct(GetSpeed(vecTail), GetRight());
-		float fYawAccel;
+		Real fYaw = -DotProduct(GetSpeed(vecTail), GetRight());
+		Real fYawAccel;
 		if (flightModel == FLIGHT_MODEL_RCPLANE)
 			fYawAccel = fRCRudderMult * fYaw * Abs(fYaw) + fRCYawMult * fSteerLR * fForwSpeed;
 		else
 			fYawAccel = fSeaRudderMult * fYaw * Abs(fYaw) + fSeaYawMult * fSteerLR * fForwSpeed;
 		ApplyTurnForce(fYawAccel * GetRight() * m_fTurnMass * CTimer::GetTimeStep(), vecTail);
 
-		float fRollAccel;
+		Real fRollAccel;
 		if (flightModel == FLIGHT_MODEL_RCPLANE) {
-			float fDirectionMultiplier = CPad::GetPad(0)->GetLookRight();
+			Real fDirectionMultiplier = CPad::GetPad(0)->GetLookRight();
 			if (CPad::GetPad(0)->GetLookLeft())
 				fDirectionMultiplier = -1;
 			fRollAccel = (0.5f * fDirectionMultiplier + fSteerLR) * fRCRollMult;
@@ -336,8 +336,8 @@ CVehicle::FlyingControl(eFlightModel flightModel)
 
 		CVector vecFRight = CrossProduct(GetForward(), CVector(0.0f, 0.0f, 1.0f));
 		CVector vecStabilise = (GetUp().z > 0.0f) ? vecFRight : -vecFRight;
-		float fStabiliseDirection = (GetRight().z > 0.0f) ? -1.0f : 1.0f;
-		float fStabiliseSpeed;
+		Real fStabiliseDirection = (GetRight().z > 0.0f) ? Real(-1.0f) : Real(1.0f);
+		Real fStabiliseSpeed;
 		if (flightModel == FLIGHT_MODEL_RCPLANE)
 			fStabiliseSpeed = fRCRollStabilise * fStabiliseDirection * (1.0f - DotProduct(GetRight(), vecStabilise)) * (1.0f - Abs(GetForward().z));
 		else
@@ -345,22 +345,22 @@ CVehicle::FlyingControl(eFlightModel flightModel)
 		ApplyTurnForce(fStabiliseSpeed * m_fTurnMass * GetRight(), GetUp()); // no CTimer::GetTimeStep(), is it right? VC doesn't have it too
 
 		// up/down
-		float fTail = -DotProduct(GetSpeed(vecTail), GetUp());
-		float fSteerUD = -CPad::GetPad(0)->GetSteeringUpDown() / 128.0f;
-		float fPitchAccel;
+		Real fTail = -DotProduct(GetSpeed(vecTail), GetUp());
+		Real fSteerUD = -Real(CPad::GetPad(0)->GetSteeringUpDown()) / 128.0f;
+		Real fPitchAccel;
 		if (flightModel == FLIGHT_MODEL_RCPLANE)
 			fPitchAccel = fRCTailMult * fTail * Abs(fTail) + fRCPitchMult * fSteerUD * fForwSpeed;
 		else
 			fPitchAccel = fSeaTailMult * fTail * Abs(fTail) + fSeaPitchMult * fSteerUD * fForwSpeed;
 		ApplyTurnForce(fPitchAccel * m_fTurnMass * GetUp() * CTimer::GetTimeStep(), vecTail);
 
-		float fLift = DotProduct(GetMoveSpeed(), GetUp()) / Max(0.01f, GetMoveSpeed().Magnitude()); //accel*angle
-		float fLiftAccel;
+		Real fLift = DotProduct(GetMoveSpeed(), GetUp()) / Max(0.01f, GetMoveSpeed().Magnitude()); //accel*angle
+		Real fLiftAccel;
 		if (flightModel == FLIGHT_MODEL_RCPLANE)
 			fLiftAccel = (fRCFormLiftMult - fRCAttackLiftMult * fLift) * SQR(fForwSpeed);
 		else
 			fLiftAccel = (fSeaFormLiftMult - fSeaAttackLiftMult * fLift) * SQR(fForwSpeed);
-		float fLiftImpulse = fLiftAccel * m_fMass * CTimer::GetTimeStep();
+		Real fLiftImpulse = fLiftAccel * m_fMass * CTimer::GetTimeStep();
 		if (GRAVITY * CTimer::GetTimeStep() * m_fMass < fLiftImpulse) {
 			if (flightModel == FLIGHT_MODEL_RCPLANE && GetPosition().z > 50.0f)
 				fLiftImpulse = CTimer::GetTimeStep() * 0.9f*GRAVITY * m_fMass;
@@ -374,12 +374,12 @@ CVehicle::FlyingControl(eFlightModel flightModel)
 			vecResistance = vecRCAeroResistance;
 		else
 			vecResistance = vecSeaAeroResistance;
-		float rX = Pow(vecResistance.x, CTimer::GetTimeStep());
-		float rY = Pow(vecResistance.y, CTimer::GetTimeStep());
-		float rZ = Pow(vecResistance.z, CTimer::GetTimeStep());
+		Real rX = Pow(vecResistance.x, CTimer::GetTimeStep());
+		Real rY = Pow(vecResistance.y, CTimer::GetTimeStep());
+		Real rZ = Pow(vecResistance.z, CTimer::GetTimeStep());
 		CVector vecTurnSpeed = Multiply3x3(m_vecTurnSpeed, GetMatrix());
 		vecTurnSpeed.x *= rX;
-		float fResistance = vecTurnSpeed.y * (1.0f / (fSpeedResistanceY * SQR(vecTurnSpeed.y) + 1.0f)) * rY - vecTurnSpeed.y;
+		Real fResistance = vecTurnSpeed.y * (1.0f / (fSpeedResistanceY * SQR(vecTurnSpeed.y) + 1.0f)) * rY - vecTurnSpeed.y;
 		vecTurnSpeed.z *= rZ;
 		m_vecTurnSpeed = Multiply3x3(GetMatrix(), vecTurnSpeed);
 		ApplyTurnForce(-GetUp() * fResistance * m_fTurnMass, GetRight() + Multiply3x3(GetMatrix(), m_vecCentreOfMass));
@@ -392,15 +392,15 @@ CVehicle::FlyingControl(eFlightModel flightModel)
 			vecMoveResistance = vecHeliMoveRes;
 		else
 			vecMoveResistance = vecRCHeliMoveRes;
-		float rmX = Pow(vecMoveResistance.x, CTimer::GetTimeStep());
-		float rmY = Pow(vecMoveResistance.y, CTimer::GetTimeStep());
-		float rmZ = Pow(vecMoveResistance.z, CTimer::GetTimeStep());
+		Real rmX = Pow(vecMoveResistance.x, CTimer::GetTimeStep());
+		Real rmY = Pow(vecMoveResistance.y, CTimer::GetTimeStep());
+		Real rmZ = Pow(vecMoveResistance.z, CTimer::GetTimeStep());
 		m_vecMoveSpeed.x *= rmX;
 		m_vecMoveSpeed.y *= rmY;
 		m_vecMoveSpeed.z *= rmZ;
 		if (GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_PLAYER_REMOTE)
 			return;
-		float fThrust;
+		Real fThrust;
 		if (bCheat5)
 			fThrust = CPad::GetPad(0)->GetSteeringUpDown() * fThrustVar / 128.0f + 0.95f;
 		else
@@ -415,18 +415,18 @@ CVehicle::FlyingControl(eFlightModel flightModel)
 		if (GetUp().z > 0.0f)
 			ApplyTurnForce(-CVector(GetUp().x, GetUp().y, 0.0f) * fStabiliseVar * m_fTurnMass * CTimer::GetTimeStep(), GetUp());
 
-		float fRoll, fPitch, fYaw;
+		Real fRoll, fPitch, fYaw;
 		if (bCheat5) {
-			fPitch = CPad::GetPad(0)->GetCarGunUpDown() / 128.0f;
-			fRoll = -CPad::GetPad(0)->GetSteeringLeftRight() / 128.0f;
-			fYaw = CPad::GetPad(0)->GetCarGunLeftRight() / 128.0f;
+			fPitch = Real(CPad::GetPad(0)->GetCarGunUpDown()) / 128.0f;
+			fRoll = -Real(CPad::GetPad(0)->GetSteeringLeftRight()) / 128.0f;
+			fYaw = Real(CPad::GetPad(0)->GetCarGunLeftRight()) / 128.0f;
 		}
 		else {
-			fPitch = CPad::GetPad(0)->GetSteeringUpDown() / 128.0f;
+			fPitch = Real(CPad::GetPad(0)->GetSteeringUpDown()) / 128.0f;
 			fRoll = CPad::GetPad(0)->GetLookLeft();
 			if (CPad::GetPad(0)->GetLookRight())
 				fRoll = -1.0f;
-			fYaw = CPad::GetPad(0)->GetSteeringLeftRight() / 128.0f;
+			fYaw = Real(CPad::GetPad(0)->GetSteeringLeftRight()) / 128.0f;
 		}
 		if (CPad::GetPad(0)->GetHorn()) {
 			fYaw = 0.0f;
@@ -442,12 +442,12 @@ CVehicle::FlyingControl(eFlightModel flightModel)
 			vecResistance = vecHeliResistance;
 		else
 			vecResistance = vecRCHeliResistance;
-		float rX = Pow(vecResistance.x, CTimer::GetTimeStep());
-		float rY = Pow(vecResistance.y, CTimer::GetTimeStep());
-		float rZ = Pow(vecResistance.z, CTimer::GetTimeStep());
+		Real rX = Pow(vecResistance.x, CTimer::GetTimeStep());
+		Real rY = Pow(vecResistance.y, CTimer::GetTimeStep());
+		Real rZ = Pow(vecResistance.z, CTimer::GetTimeStep());
 		CVector vecTurnSpeed = Multiply3x3(m_vecTurnSpeed, GetMatrix());
-		float fResistanceMultiplier = Pow(1.0f / (fSpinSpeedRes * SQR(vecTurnSpeed.z) + 1.0f) * rZ, CTimer::GetTimeStep());
-		float fResistance = vecTurnSpeed.z * fResistanceMultiplier - vecTurnSpeed.z;
+		Real fResistanceMultiplier = Pow(1.0f / (fSpinSpeedRes * SQR(vecTurnSpeed.z) + 1.0f) * rZ, CTimer::GetTimeStep());
+		Real fResistance = vecTurnSpeed.z * fResistanceMultiplier - vecTurnSpeed.z;
 		vecTurnSpeed.x *= rX;
 		vecTurnSpeed.y *= rY;
 		vecTurnSpeed.z *= fResistanceMultiplier;
@@ -458,12 +458,12 @@ CVehicle::FlyingControl(eFlightModel flightModel)
 	}
 }
 
-float fBurstSpeedMax = 0.3f;
-float fBurstTyreMod = 0.1f;
+Real fBurstSpeedMax = 0.3f;
+Real fBurstTyreMod = 0.1f;
 
 void
 CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint,
-	int32 wheelsOnGround, float thrust, float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus)
+	int32 wheelsOnGround, Real thrust, Real brake, Real adhesion, int8 wheelId, Real *wheelSpeed, tWheelState *wheelState, uint16 wheelStatus)
 {
 	// BUG: using statics here is probably a bad idea
 	static bool bAlreadySkidding = false;	// this is never reset
@@ -475,16 +475,16 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 #endif
 
 	// how much force we want to apply in these axes
-	float fwd = 0.0f;
-	float right = 0.0f;
+	Real fwd = 0.0f;
+	Real right = 0.0f;
 
 	bBraking = brake != 0.0f;
 	if(bBraking)
 		thrust = 0.0f;
 	bDriving = thrust != 0.0f;
 
-	float contactSpeedFwd = DotProduct(wheelContactSpeed, wheelFwd);
-	float contactSpeedRight = DotProduct(wheelContactSpeed, wheelRight);
+	Real contactSpeedFwd = DotProduct(wheelContactSpeed, wheelFwd);
+	Real contactSpeedRight = DotProduct(wheelContactSpeed, wheelRight);
 
 	if(*wheelState != WHEEL_STATE_NORMAL)
 		bAlreadySkidding = true;
@@ -506,7 +506,7 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 		//right *= CTimer::GetTimeStepFix();
 
 		if(wheelStatus == WHEEL_STATUS_BURST){
-			float fwdspeed = Min(contactSpeedFwd, fBurstSpeedMax);
+			Real fwdspeed = Min(contactSpeedFwd, fBurstSpeedMax);
 			right += fwdspeed * CGeneral::GetRandomNumberInRange(-fBurstTyreMod, fBurstTyreMod);
 		}
 	}
@@ -533,10 +533,11 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 
 		if(!bBraking){
 			if(m_fGasPedal < 0.01f){
+				// fWheelFriction is per kg
 				if(GetModelIndex() == MI_RCBANDIT)
-					brake = 0.2f * mod_HandlingManager.fWheelFriction / pHandling->fMass;
+					brake = 0.2f * mod_HandlingManager.fWheelFriction / pHandling->fMass / MASS_UNIT_KG;
 				else
-					brake = mod_HandlingManager.fWheelFriction / pHandling->fMass;
+					brake = mod_HandlingManager.fWheelFriction / pHandling->fMass / MASS_UNIT_KG;
 #ifdef FIX_BUGS
 				brake *= CTimer::GetTimeStepFix();
 #endif
@@ -557,8 +558,9 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 		}
 	}
 
-	float speedSq = sq(right) + sq(fwd);
-	if(sq(adhesion) < speedSq){
+	// squares of per-frame speeds (~1e-4) need Wide's fraction bits
+	Wide speedSq = SqrWide(right) + SqrWide(fwd);
+	if(SqrWide(adhesion) < speedSq){
 		if(*wheelState != WHEEL_STATE_FIXED){
 			if(bDriving && contactSpeedFwd < 0.2f)
 				*wheelState = WHEEL_STATE_SPINNING;
@@ -566,19 +568,19 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 				*wheelState = WHEEL_STATE_SKIDDING;
 		}
 
-		float l = Sqrt(speedSq);
-		float tractionLoss = bAlreadySkidding ? 1.0f : pHandling->fTractionLoss;
+		Real l = Sqrt(speedSq);
+		Real tractionLoss = bAlreadySkidding ? 1.0f : pHandling->fTractionLoss;
 		right *= adhesion * tractionLoss / l;
 		fwd *= adhesion * tractionLoss / l;
 	}
 
 	if(fwd != 0.0f || right != 0.0f){
 		CVector direction = fwd*wheelFwd + right*wheelRight;
-		float speed = direction.Magnitude();
+		Real speed = direction.Magnitude();
 		direction.Normalise();
 
-		float impulse = speed*m_fMass;
-		float turnImpulse = speed*GetMass(wheelContactPoint, direction);
+		Real impulse = speed*m_fMass;
+		Real turnImpulse = speed*GetMass(wheelContactPoint, direction);
 
 		ApplyMoveForce(impulse * direction);
 		ApplyTurnForce(turnImpulse * direction, wheelContactPoint);
@@ -586,16 +588,16 @@ CVehicle::ProcessWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelCon
 }
 
 void
-CVehicle::ProcessBikeWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint, int32 wheelsOnGround, float thrust,
-                           float brake, float adhesion, int8 wheelId, float *wheelSpeed, tWheelState *wheelState, eBikeWheelSpecial special, uint16 wheelStatus)
+CVehicle::ProcessBikeWheel(CVector &wheelFwd, CVector &wheelRight, CVector &wheelContactSpeed, CVector &wheelContactPoint, int32 wheelsOnGround, Real thrust,
+                           Real brake, Real adhesion, int8 wheelId, Real *wheelSpeed, tWheelState *wheelState, eBikeWheelSpecial special, uint16 wheelStatus)
 {
 	// TODO: mobile code
 }
 
-float
-CVehicle::ProcessWheelRotation(tWheelState state, const CVector &fwd, const CVector &speed, float radius)
+Real
+CVehicle::ProcessWheelRotation(tWheelState state, const CVector &fwd, const CVector &speed, Real radius)
 {
-	float angularVelocity;
+	Real angularVelocity;
 	switch(state){
 	case WHEEL_STATE_SPINNING:
 		angularVelocity = -1.1f;	// constant speed forward
@@ -611,7 +613,7 @@ CVehicle::ProcessWheelRotation(tWheelState state, const CVector &fwd, const CVec
 }
 
 void
-CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage)
+CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, Real damage)
 {
 	if (!bCanBeDamaged)
 		return;
@@ -662,12 +664,12 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 			if (m_randomSeed < DAMAGE_FLEE_IN_CAR_PROBABILITY_VALUE) {
 				CCarCtrl::SwitchVehicleToRealPhysics(this);
 				AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
-				AutoPilot.m_nCruiseSpeed = GAME_SPEED_TO_CARAI_SPEED * pHandling->Transmission.fMaxCruiseVelocity;
+				AutoPilot.m_nCruiseSpeed = (int32)(GAME_SPEED_TO_CARAI_SPEED * pHandling->Transmission.fMaxCruiseVelocity);
 				SetStatus(STATUS_PHYSICS);
 			}
 		}
 		m_nLastWeaponDamage = weaponType;
-		float oldHealth = m_fHealth;
+		Real oldHealth = m_fHealth;
 		if (m_fHealth > damage) {
 			m_fHealth -= damage;
 			if (VehicleCreatedBy == RANDOM_VEHICLE &&
@@ -706,7 +708,7 @@ CVehicle::InflictDamage(CEntity* damagedBy, eWeaponType weaponType, float damage
 			m_fHealth = 0.0f;
 			if (weaponType == WEAPONTYPE_EXPLOSION) {
 				// between 1000 and 3047. Also not very nice: can't be saved by respray or cheat
-				m_nBombTimer = 1000 + CGeneral::GetRandomNumber() & 0x7FF;
+				m_nBombTimer = (1000 + CGeneral::GetRandomNumber()) & 0x7FF;
 				m_pBlowUpEntity = damagedBy;
 				if (damagedBy)
 					damagedBy->RegisterReference((CEntity**)&m_pBlowUpEntity);
@@ -729,7 +731,7 @@ CVehicle::DoFixedMachineGuns(void)
 	if(CPad::GetPad(0)->GetCarGunFired() && !bGunSwitchedOff){
 		if(CTimer::GetTimeInMilliseconds() > m_nGunFiringTime + 150){
 			CVector source, target;
-			float dx, dy, len;
+			Real dx, dy, len;
 
 			dx = GetForward().x;
 			dy = GetForward().y;
@@ -743,18 +745,18 @@ CVehicle::DoFixedMachineGuns(void)
 			source = GetMatrix() * CVector(2.0f, 2.5f, 1.0f);
 			target = source + CVector(dx, dy, 0.0f)*60.0f;
 			target += CVector(
-				((CGeneral::GetRandomNumber()&0xFF)-128) * 0.015f,
-				((CGeneral::GetRandomNumber()&0xFF)-128) * 0.015f,
-				((CGeneral::GetRandomNumber()&0xFF)-128) * 0.02f);
+				Real((CGeneral::GetRandomNumber()&0xFF)-128) * 0.015f,
+				Real((CGeneral::GetRandomNumber()&0xFF)-128) * 0.015f,
+				Real((CGeneral::GetRandomNumber()&0xFF)-128) * 0.02f);
 			CWeapon::DoTankDoomAiming(this, pDriver, &source, &target);
 			FireOneInstantHitRound(&source, &target, 15);
 
 			source = GetMatrix() * CVector(-2.0f, 2.5f, 1.0f);
 			target = source + CVector(dx, dy, 0.0f)*60.0f;
 			target += CVector(
-				((CGeneral::GetRandomNumber()&0xFF)-128) * 0.015f,
-				((CGeneral::GetRandomNumber()&0xFF)-128) * 0.015f,
-				((CGeneral::GetRandomNumber()&0xFF)-128) * 0.02f);
+				Real((CGeneral::GetRandomNumber()&0xFF)-128) * 0.015f,
+				Real((CGeneral::GetRandomNumber()&0xFF)-128) * 0.015f,
+				Real((CGeneral::GetRandomNumber()&0xFF)-128) * 0.02f);
 			CWeapon::DoTankDoomAiming(this, pDriver, &source, &target);
 			FireOneInstantHitRound(&source, &target, 15);
 
@@ -851,7 +853,7 @@ CVehicle::ProcessDelayedExplosion(void)
 	if(m_nBombTimer == 0)
 		return;
 
-	int tick = CTimer::GetTimeStep()/60.0f*1000.0f;
+	int tick = (int)(CTimer::GetTimeStep()/60.0f*1000.0f);
 	int16 prev = m_nBombTimer;
 	if(tick > m_nBombTimer)
 		m_nBombTimer = 0;
@@ -1013,9 +1015,9 @@ CVehicle::CanPedEnterCar(void)
 	// can't enter when car is on side
 	if(GetUp().z > 0.1f || GetUp().z < -0.1f){
 		// also when car is moving too fast
-		if(m_vecMoveSpeed.MagnitudeSqr() > sq(0.2f))
+		if(m_vecMoveSpeed.MagnitudeSqr() > SqrWide(0.2f))
 			return false;
-		if(m_vecTurnSpeed.MagnitudeSqr() > sq(0.2f))
+		if(m_vecTurnSpeed.MagnitudeSqr() > SqrWide(0.2f))
 			return false;
 		return true;
 	}
@@ -1218,9 +1220,9 @@ CVehicle::ProcessCarAlarm(void)
 }
 
 bool
-CVehicle::IsSphereTouchingVehicle(float sx, float sy, float sz, float radius)
+CVehicle::IsSphereTouchingVehicle(Real sx, Real sy, Real sz, Real radius)
 {
-	float x, y, z;
+	Real x, y, z;
 	// sphere relative to vehicle
 	CVector sph = CVector(sx, sy, sz) - GetPosition();
 	CColModel *colmodel = GetColModel();

@@ -305,20 +305,20 @@ void KangarooCheat()
 {
 	wchar *string;
 	CPed *playerPed = FindPlayerPed();
-	int m_fMass;
+	Real m_fMass;	// was int; holds a mass, KG() units on the N-Gage
 
 	if (playerPed->m_ped_flagI80) {
 		string = TheText.Get("CHEATOF");
-		m_fMass = 70.0f;
+		m_fMass = KG(70.0f);
 	} else {
 		string = TheText.Get("CHEAT1");
-		m_fMass = 15.0f;
+		m_fMass = KG(15.0f);
 	}
 	CHud::SetHelpMessage(string, true);
 	playerPed->m_ped_flagI80 = !playerPed->m_ped_flagI80;
 
 	playerPed->m_fMass = m_fMass;
-	playerPed->m_fAirResistance = 0.4f / m_fMass;
+	playerPed->m_fAirResistance = 0.4f / m_fMass / MASS_UNIT_KG;	// per kg
 }
 #endif
 
@@ -580,8 +580,8 @@ void CPad::UpdateMouse()
 
 			PCTempMouseControllerState.Clear();
 
-			PCTempMouseControllerState.x = (float)(signX * state.lX);
-			PCTempMouseControllerState.y = (float)(signy * state.lY);
+			PCTempMouseControllerState.x = (Real)(signX * state.lX);
+			PCTempMouseControllerState.y = (Real)(signy * state.lY);
 			PCTempMouseControllerState.LMB = state.rgbButtons[0] & 128;
 			PCTempMouseControllerState.RMB = state.rgbButtons[1] & 128;
 			PCTempMouseControllerState.MMB = state.rgbButtons[2] & 128;
@@ -620,8 +620,8 @@ void CPad::UpdateMouse()
 
 		PCTempMouseControllerState.Clear();
 
-		PCTempMouseControllerState.x = (float)(signX * (xpos - PSGLOBAL(lastMousePos.x)));
-		PCTempMouseControllerState.y = (float)(signy * (ypos - PSGLOBAL(lastMousePos.y)));
+		PCTempMouseControllerState.x = (Real)(signX * (xpos - PSGLOBAL(lastMousePos.x)));
+		PCTempMouseControllerState.y = (Real)(signy * (ypos - PSGLOBAL(lastMousePos.y)));
 		PCTempMouseControllerState.LMB = glfwGetMouseButton(PSGLOBAL(window), GLFW_MOUSE_BUTTON_LEFT);
 		PCTempMouseControllerState.RMB = glfwGetMouseButton(PSGLOBAL(window), GLFW_MOUSE_BUTTON_RIGHT);
 		PCTempMouseControllerState.MMB = glfwGetMouseButton(PSGLOBAL(window), GLFW_MOUSE_BUTTON_MIDDLE);
@@ -727,7 +727,7 @@ void CPad::StartShake(int16 nDur, uint8 nFreq)
 	}
 }
 
-void CPad::StartShake_Distance(int16 nDur, uint8 nFreq, float fX, float fY, float fZ)
+void CPad::StartShake_Distance(int16 nDur, uint8 nFreq, Real fX, Real fY, Real fZ)
 {
 	if ( !CMenuManager::m_PrefsUseVibration )
 		return;
@@ -735,7 +735,7 @@ void CPad::StartShake_Distance(int16 nDur, uint8 nFreq, float fX, float fY, floa
 	if ( CCutsceneMgr::IsRunning() || CGame::playingIntro )
 		return;
 
-	float fDist = ( TheCamera.GetPosition() - CVector(fX, fY, fZ) ).Magnitude();
+	Real fDist = ( TheCamera.GetPosition() - CVector(fX, fY, fZ) ).Magnitude();
 
 	if ( fDist < 70.0f )
 	{
@@ -754,7 +754,7 @@ void CPad::StartShake_Distance(int16 nDur, uint8 nFreq, float fX, float fY, floa
 	}
 }
 
-void CPad::StartShake_Train(float fX, float fY)
+void CPad::StartShake_Train(Real fX, Real fY)
 {
 	if ( !CMenuManager::m_PrefsUseVibration )
 		return;
@@ -765,7 +765,7 @@ void CPad::StartShake_Train(float fX, float fY)
 	if (FindPlayerVehicle() != nil && FindPlayerVehicle()->IsTrain() )
 		return;
 
-	float fDist = ( TheCamera.GetPosition() - CVector(fX, fY, 0.0f) ).Magnitude2D();
+	Real fDist = ( TheCamera.GetPosition() - CVector(fX, fY, 0.0f) ).Magnitude2D();
 
 	if ( fDist < 70.0f )
 	{
@@ -1073,10 +1073,10 @@ void CPad::AffectFromXinput(uint32 pad)
 #ifdef REGISTER_START_BUTTON
 		PCTempJoyState.Start = (xstate.Gamepad.wButtons & XINPUT_GAMEPAD_START) ? 255 : 0;
 #endif
-		float lx = (float)xstate.Gamepad.sThumbLX / (float)0x7FFF;
-		float ly = (float)xstate.Gamepad.sThumbLY / (float)0x7FFF;
-		float rx = (float)xstate.Gamepad.sThumbRX / (float)0x7FFF;
-		float ry = (float)xstate.Gamepad.sThumbRY / (float)0x7FFF;
+		Real lx = (Real)xstate.Gamepad.sThumbLX / (Real)0x7FFF;
+		Real ly = (Real)xstate.Gamepad.sThumbLY / (Real)0x7FFF;
+		Real rx = (Real)xstate.Gamepad.sThumbRX / (Real)0x7FFF;
+		Real ry = (Real)xstate.Gamepad.sThumbRY / (Real)0x7FFF;
 
 		if (Abs(lx) > 0.3f || Abs(ly) > 0.3f) {
 			PCTempJoyState.LeftStickX = (int32)(lx * 128.0f);
@@ -1092,8 +1092,8 @@ void CPad::AffectFromXinput(uint32 pad)
 
 		memset(&VibrationState, 0, sizeof(XINPUT_VIBRATION));
 
-		uint16 iLeftMotor = (uint16)((float)ShakeFreq / 255.0f * (float)0xffff);
-		uint16 iRightMotor = (uint16)((float)ShakeFreq / 255.0f * (float)0xffff);
+		uint16 iLeftMotor = (uint16)((Real)ShakeFreq / 255.0f * (Real)0xffff);
+		uint16 iRightMotor = (uint16)((Real)ShakeFreq / 255.0f * (Real)0xffff);
 
 		if (ShakeDur < CTimer::GetTimeStepInMilliseconds())
 			ShakeDur = 0;
@@ -3732,7 +3732,7 @@ int16 CPad::SniperModeLookUpDown(void)
 
 int16 CPad::LookAroundLeftRight(void)
 {
-float axis = 0;
+Real axis = 0;
 #ifdef RW_DC
 
 	switch (CPad::GetPad(0)->Mode)
@@ -3764,7 +3764,7 @@ float axis = 0;
 	}
 
 #else
-	float axis = GetPad(0)->NewState.RightStickX;
+	Real axis = GetPad(0)->NewState.RightStickX;
 #endif	
 
 	if ( Abs(axis) > 85 && !GetLookBehindForPed() )

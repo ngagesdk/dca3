@@ -71,7 +71,7 @@ int32 CCarCtrl::NumLawEnforcerCars;
 int32 CCarCtrl::NumAmbulancesOnDuty;
 int32 CCarCtrl::NumFiretrucksOnDuty;
 bool CCarCtrl::bCarsGeneratedAroundCamera;
-float CCarCtrl::CarDensityMultiplier = 1.0f;
+Real CCarCtrl::CarDensityMultiplier = 1.0f;
 int32 CCarCtrl::NumMissionCars;
 int32 CCarCtrl::NumRandomCars;
 int32 CCarCtrl::NumParkedCars;
@@ -116,7 +116,7 @@ CCarCtrl::GenerateOneRandomCar()
 	CVector2D vecPlayerSpeed = FindPlayerSpeed();
 	CZoneInfo zone;
 	CTheZones::GetZoneInfoForTimeOfDay(&vecTargetPos, &zone);
-	pPlayer->m_nTrafficMultiplier = pPlayer->m_fRoadDensity * zone.carDensity;
+	pPlayer->m_nTrafficMultiplier = (int16)(pPlayer->m_fRoadDensity * zone.carDensity);
 	if (NumRandomCars >= pPlayer->m_nTrafficMultiplier * CarDensityMultiplier * CIniFile::CarNumberMultiplier)
 		return;
 	if (NumFiretrucksOnDuty + NumAmbulancesOnDuty + NumParkedCars + NumMissionCars + NumLawEnforcerCars + NumRandomCars >= MaxNumberOfCarsInUse)
@@ -140,16 +140,16 @@ CCarCtrl::GenerateOneRandomCar()
 			/* In particular it means that cop cars never spawn if player has wanted level of 1. */
 			return;
 	}
-	float frontX, frontY;
-	float preferredDistance, angleLimit;
+	Real frontX, frontY;
+	Real preferredDistance, angleLimit;
 	bool invertAngleLimitTest;
 	CVector spawnPosition;
 	int32 curNodeId, nextNodeId;
-	float positionBetweenNodes;
+	Real positionBetweenNodes;
 	bool testForCollision;
 	CVehicle* pPlayerVehicle = FindPlayerVehicle();
 	CVector2D vecPlayerVehicleSpeed;
-	float fPlayerVehicleSpeed;
+	Real fPlayerVehicleSpeed;
 	if (pPlayerVehicle) {
 		vecPlayerVehicleSpeed = FindPlayerVehicle()->GetMoveSpeed();
 		fPlayerVehicleSpeed = vecPlayerVehicleSpeed.Magnitude();
@@ -355,8 +355,8 @@ CCarCtrl::GenerateOneRandomCar()
 	pVehicle->AutoPilot.m_nNextPathNodeInfo = connectionId;
 	pVehicle->AutoPilot.m_nNextLane = pVehicle->AutoPilot.m_nCurrentLane = CGeneral::GetRandomNumber() % lanesOnCurrentRoad;
 	CColBox* boundingBox = &CModelInfo::GetColModel(pVehicle->GetModelIndex())->boundingBox;
-	float carLength = 1.0f + (boundingBox->max.y - boundingBox->min.y) / 2;
-	float distanceBetweenNodes = (pCurNode->GetPosition() - pNextNode->GetPosition()).Magnitude2D();
+	Real carLength = 1.0f + (boundingBox->max.y - boundingBox->min.y) / 2;
+	Real distanceBetweenNodes = (pCurNode->GetPosition() - pNextNode->GetPosition()).Magnitude2D();
 	/* If car is so long that it doesn't fit between two car nodes, place it directly in the middle. */
 	/* Otherwise put it at least in a way that full vehicle length fits between two nodes. */
 	if (distanceBetweenNodes / 2 < carLength)
@@ -378,8 +378,8 @@ CCarCtrl::GenerateOneRandomCar()
 	pVehicle->AutoPilot.m_nCurrentPathNodeInfo = nextConnection;
 	pVehicle->AutoPilot.m_nCurrentDirection = (ThePaths.ConnectedNode(newLink + pCurNode->firstLink) >= curNodeId) ? 1 : -1;
 	CVector2D vecBetweenNodes = pNextNode->GetPosition() - pCurNode->GetPosition();
-	float forwardX, forwardY;
-	float distBetweenNodes = vecBetweenNodes.Magnitude();
+	Real forwardX, forwardY;
+	Real distBetweenNodes = vecBetweenNodes.Magnitude();
 	if (distanceBetweenNodes == 0.0f){
 		forwardX = 1.0f;
 		forwardY = 0.0f;
@@ -393,20 +393,20 @@ CCarCtrl::GenerateOneRandomCar()
 	pVehicle->GetRight() = CVector(forwardY, -forwardX, 0.0f);
 	pVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
 
-	float currentPathLinkForwardX = pVehicle->AutoPilot.m_nCurrentDirection * ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo].GetDirX();
-	float currentPathLinkForwardY = pVehicle->AutoPilot.m_nCurrentDirection * ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo].GetDirY();
-	float nextPathLinkForwardX = pVehicle->AutoPilot.m_nNextDirection * ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo].GetDirX();
-	float nextPathLinkForwardY = pVehicle->AutoPilot.m_nNextDirection * ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo].GetDirY();
+	Real currentPathLinkForwardX = pVehicle->AutoPilot.m_nCurrentDirection * ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo].GetDirX();
+	Real currentPathLinkForwardY = pVehicle->AutoPilot.m_nCurrentDirection * ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo].GetDirY();
+	Real nextPathLinkForwardX = pVehicle->AutoPilot.m_nNextDirection * ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo].GetDirX();
+	Real nextPathLinkForwardY = pVehicle->AutoPilot.m_nNextDirection * ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo].GetDirY();
 
 #ifdef FIX_BUGS
 	CCarPathLink* pCurrentLink;
 	CCarPathLink* pNextLink;
 	CVector positionOnCurrentLinkIncludingLane;
 	CVector positionOnNextLinkIncludingLane;
-	float directionCurrentLinkX;
-	float directionCurrentLinkY;
-	float directionNextLinkX;
-	float directionNextLinkY;
+	Real directionCurrentLinkX;
+	Real directionCurrentLinkY;
+	Real directionNextLinkX;
+	Real directionNextLinkY;
 	if (positionBetweenNodes < 0.5f) {
 		pCurrentLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo];
 		pNextLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
@@ -423,19 +423,19 @@ CCarCtrl::GenerateOneRandomCar()
 		directionNextLinkX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
 		directionNextLinkY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
 		/* We want to make a path between two links that may not have the same forward directions a curve. */
-		pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
+		pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = RealMulToInt(CCurves::CalcSpeedScaleFactor(
 			&positionOnCurrentLinkIncludingLane,
 			&positionOnNextLinkIncludingLane,
 			directionCurrentLinkX, directionCurrentLinkY,
 			directionNextLinkX, directionNextLinkY
-		) * (1000.0f / pVehicle->AutoPilot.m_fMaxTrafficSpeed);
+		) / pVehicle->AutoPilot.m_fMaxTrafficSpeed, 1000);
 		pVehicle->AutoPilot.m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() -
-			(uint32)((0.5f + positionBetweenNodes) * pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve);
+			(uint32)RealMulToInt(0.5f + positionBetweenNodes, pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve);
 	}
 	else {
 		PickNextNodeRandomly(pVehicle);
 		pVehicle->AutoPilot.m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() -
-			(uint32)((positionBetweenNodes - 0.5f) * pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve);
+			(uint32)RealMulToInt(positionBetweenNodes - 0.5f, pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve);
 
 		pCurrentLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo];
 		pNextLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
@@ -464,19 +464,19 @@ CCarCtrl::GenerateOneRandomCar()
 		pNextLink->GetX() + ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardY,
 		pNextLink->GetY() - ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardX,
 		0.0f);
-	float directionCurrentLinkX = pCurrentLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
-	float directionCurrentLinkY = pCurrentLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
-	float directionNextLinkX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
-	float directionNextLinkY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
+	Real directionCurrentLinkX = pCurrentLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
+	Real directionCurrentLinkY = pCurrentLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
+	Real directionNextLinkX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
+	Real directionNextLinkY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
 	/* We want to make a path between two links that may not have the same forward directions a curve. */
-	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
+	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = RealMulToInt(CCurves::CalcSpeedScaleFactor(
 		&positionOnCurrentLinkIncludingLane,
 		&positionOnNextLinkIncludingLane,
 		directionCurrentLinkX, directionCurrentLinkY,
 		directionNextLinkX, directionNextLinkY
-	) * (1000.0f / pVehicle->AutoPilot.m_fMaxTrafficSpeed);
+	) / pVehicle->AutoPilot.m_fMaxTrafficSpeed, 1000);
 	pVehicle->AutoPilot.m_nTimeEnteredCurve = CTimer::GetTimeInMilliseconds() -
-		(0.5f + positionBetweenNodes) * pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve;
+		RealMulToInt(0.5f + positionBetweenNodes, pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve);
 #endif
 	CVector directionCurrentLink(directionCurrentLinkX, directionCurrentLinkY, 0.0f);
 	CVector directionNextLink(directionNextLinkX, directionNextLinkY, 0.0f);
@@ -496,7 +496,7 @@ CCarCtrl::GenerateOneRandomCar()
 	CVector finalPosition = positionIncludingCurve + vectorBetweenNodes * 2.0f / vectorBetweenNodes.Magnitude();
 	finalPosition.z = positionBetweenNodes * pNextNode->GetZ() +
 		(1.0f - positionBetweenNodes) * pCurNode->GetZ();
-	float groundZ = INFINITE_Z;
+	Real groundZ = INFINITE_Z;
 	CColPoint colPoint;
 	CEntity* pEntity;
 	if (CWorld::ProcessVerticalLine(finalPosition, 1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil))
@@ -557,7 +557,7 @@ CCarCtrl::GenerateOneRandomCar()
 		return;
 	}
 	CVehicleModelInfo* pVehicleModel = pVehicle->GetModelInfo();
-	float radiusToTest = pVehicleModel->GetColModel()->boundingSphere.radius;
+	Real radiusToTest = pVehicleModel->GetColModel()->boundingSphere.radius;
 	if (testForCollision){
 		CWorld::FindObjectsKindaColliding(pVehicle->GetPosition(), radiusToTest + 20.0f, true, &colliding, 2, nil, false, true, false, false, false);
 		if (colliding){
@@ -729,8 +729,8 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 			delete pVehicle;
 			return;
 		}
-		float distanceToPlayer = (pVehicle->GetPosition() - vecPlayerPos).Magnitude2D();
-		float threshold = 50.0f;
+		Real distanceToPlayer = (pVehicle->GetPosition() - vecPlayerPos).Magnitude2D();
+		Real threshold = 50.0f;
 #ifndef EXTENDED_OFFSCREEN_DESPAWN_RANGE
 		if (pVehicle->GetIsOnScreen() ||
 			TheCamera.Cams[TheCamera.ActiveCam].LookingLeft ||
@@ -777,7 +777,7 @@ CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 		if (pVehicle->m_nTimeOfDeath != 0) {
 			if (CTimer::GetTimeInMilliseconds() > pVehicle->m_nTimeOfDeath + 60000 &&
 				!(pVehicle->GetIsOnScreen() && CRenderer::IsEntityCullZoneVisible(pVehicle))) {
-				if ((pVehicle->GetPosition() - vecPlayerPos).MagnitudeSqr() > SQR(7.5f)) {
+				if ((pVehicle->GetPosition() - vecPlayerPos).MagnitudeSqr() > SqrWide(7.5f)) {
 					if (!CGarages::IsPointWithinHideOutGarage(pVehicle->GetPosition())) {
 						CWorld::Remove(pVehicle);
 						delete pVehicle;
@@ -822,10 +822,10 @@ CCarCtrl::UpdateCarOnRails(CVehicle* pVehicle)
 		return;
 	CCarPathLink* pCurrentLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nCurrentPathNodeInfo];
 	CCarPathLink* pNextLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
-	float currentPathLinkForwardX = pCurrentLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
-	float currentPathLinkForwardY = pCurrentLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
-	float nextPathLinkForwardX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
-	float nextPathLinkForwardY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
+	Real currentPathLinkForwardX = pCurrentLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
+	Real currentPathLinkForwardY = pCurrentLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
+	Real nextPathLinkForwardX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
+	Real nextPathLinkForwardY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
 	CVector positionOnCurrentLinkIncludingLane(
 		pCurrentLink->GetX() + ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForwardY,
 		pCurrentLink->GetY() - ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForwardX,
@@ -853,16 +853,16 @@ CCarCtrl::UpdateCarOnRails(CVehicle* pVehicle)
 	pVehicle->SetMoveSpeed(directionIncludingCurve / GAME_SPEED_TO_CARAI_SPEED);
 }
 
-float
+Real
 CCarCtrl::FindMaximumSpeedForThisCarInTraffic(CVehicle* pVehicle)
 {
 	if (pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_AVOID_CARS ||
 		pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_PLOUGH_THROUGH)
 		return pVehicle->AutoPilot.m_nCruiseSpeed;
-	float left = pVehicle->GetPosition().x - DISTANCE_TO_SCAN_FOR_DANGER;
-	float right = pVehicle->GetPosition().x + DISTANCE_TO_SCAN_FOR_DANGER;
-	float top = pVehicle->GetPosition().y - DISTANCE_TO_SCAN_FOR_DANGER;
-	float bottom = pVehicle->GetPosition().y + DISTANCE_TO_SCAN_FOR_DANGER;
+	Real left = pVehicle->GetPosition().x - DISTANCE_TO_SCAN_FOR_DANGER;
+	Real right = pVehicle->GetPosition().x + DISTANCE_TO_SCAN_FOR_DANGER;
+	Real top = pVehicle->GetPosition().y - DISTANCE_TO_SCAN_FOR_DANGER;
+	Real bottom = pVehicle->GetPosition().y + DISTANCE_TO_SCAN_FOR_DANGER;
 	int xstart = Max(0, CWorld::GetSectorIndexX(left));
 	int xend = Min(NUMSECTORS_X - 1, CWorld::GetSectorIndexX(right));
 	int ystart = Max(0, CWorld::GetSectorIndexY(top));
@@ -870,7 +870,7 @@ CCarCtrl::FindMaximumSpeedForThisCarInTraffic(CVehicle* pVehicle)
 	assert(xstart <= xend);
 	assert(ystart <= yend);
 
-	float maxSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
+	Real maxSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
 
 	CWorld::AdvanceCurrentScanCode();
 
@@ -893,10 +893,10 @@ void
 CCarCtrl::ScanForPedDanger(CVehicle* pVehicle)
 {
 	bool storedSlowDownFlag = pVehicle->AutoPilot.m_bSlowedDownBecauseOfPeds;
-	float left = pVehicle->GetPosition().x - DISTANCE_TO_SCAN_FOR_DANGER;
-	float right = pVehicle->GetPosition().x + DISTANCE_TO_SCAN_FOR_DANGER;
-	float top = pVehicle->GetPosition().y - DISTANCE_TO_SCAN_FOR_DANGER;
-	float bottom = pVehicle->GetPosition().y + DISTANCE_TO_SCAN_FOR_DANGER;
+	Real left = pVehicle->GetPosition().x - DISTANCE_TO_SCAN_FOR_DANGER;
+	Real right = pVehicle->GetPosition().x + DISTANCE_TO_SCAN_FOR_DANGER;
+	Real top = pVehicle->GetPosition().y - DISTANCE_TO_SCAN_FOR_DANGER;
+	Real bottom = pVehicle->GetPosition().y + DISTANCE_TO_SCAN_FOR_DANGER;
 	int xstart = Max(0, CWorld::GetSectorIndexX(left));
 	int xend = Min(NUMSECTORS_X - 1, CWorld::GetSectorIndexX(right));
 	int ystart = Max(0, CWorld::GetSectorIndexY(top));
@@ -904,7 +904,7 @@ CCarCtrl::ScanForPedDanger(CVehicle* pVehicle)
 	assert(xstart <= xend);
 	assert(ystart <= yend);
 
-	float maxSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
+	Real maxSpeed = pVehicle->AutoPilot.m_nCruiseSpeed;
 
 	CWorld::AdvanceCurrentScanCode();
 
@@ -922,14 +922,14 @@ CCarCtrl::ScanForPedDanger(CVehicle* pVehicle)
 void
 CCarCtrl::SlowCarOnRailsDownForTrafficAndLights(CVehicle* pVehicle)
 {
-	float maxSpeed;
+	Real maxSpeed;
 	if (CTrafficLights::ShouldCarStopForLight(pVehicle, false) || CTrafficLights::ShouldCarStopForBridge(pVehicle)){
 		CCarAI::CarHasReasonToStop(pVehicle);
 		maxSpeed = 0.0f;
 	}else{
 		maxSpeed = FindMaximumSpeedForThisCarInTraffic(pVehicle);
 	}
-	float curSpeed = pVehicle->AutoPilot.m_fMaxTrafficSpeed;
+	Real curSpeed = pVehicle->AutoPilot.m_fMaxTrafficSpeed;
 	if (maxSpeed >= curSpeed){
 		if (maxSpeed > curSpeed)
 			pVehicle->AutoPilot.ModifySpeed(Min(maxSpeed, curSpeed + 0.05f * CTimer::GetTimeStep()));
@@ -941,10 +941,10 @@ CCarCtrl::SlowCarOnRailsDownForTrafficAndLights(CVehicle* pVehicle)
 	}
 }
 
-void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
+void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, Real x_inf, Real y_inf, Real x_sup, Real y_sup, Real* pSpeed, Real curSpeed)
 {
-	float frontOffset = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.y;
-	float frontSafe = frontOffset + SAFE_DISTANCE_TO_PED;
+	Real frontOffset = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.y;
+	Real frontSafe = frontOffset + SAFE_DISTANCE_TO_PED;
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next){
 		CPed* pPed = (CPed*)pNode->item;
 		if (pPed->m_scanCode == CWorld::GetCurrentScanCode())
@@ -960,17 +960,17 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, f
 		if (ABS(vecPedPos.z - pVehicle->GetPosition().z) >= 4.0f)
 			continue;
 		CVector vecToPed = vecPedPos - pVehicle->GetPosition();
-		float dotDirection = DotProduct(pVehicle->GetForward(), vecToPed);
-		float dotVelocity = DotProduct(pVehicle->GetForward(), pVehicle->GetMoveSpeed());
+		Real dotDirection = DotProduct(pVehicle->GetForward(), vecToPed);
+		Real dotVelocity = DotProduct(pVehicle->GetForward(), pVehicle->GetMoveSpeed());
 		if (dotDirection <= frontOffset) /* If already run him over, don't care */
 			continue;
-		float distanceUntilHit = dotDirection - frontOffset;
-		float movementTowardsPedPerSecond = GAME_SPEED_TO_METERS_PER_SECOND * dotVelocity;
+		Real distanceUntilHit = dotDirection - frontOffset;
+		Real movementTowardsPedPerSecond = GAME_SPEED_TO_METERS_PER_SECOND * dotVelocity;
 		if (4 * movementTowardsPedPerSecond <= distanceUntilHit)
 			/* If car isn't projected to hit a ped in 4 seconds, don't care */
 			continue;
-		float sidewaysDistance = ABS(DotProduct(pVehicle->GetRight(), vecToPed));
-		float sideLength = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.x;
+		Real sidewaysDistance = ABS(DotProduct(pVehicle->GetRight(), vecToPed));
+		Real sideLength = pVehicle->GetModelInfo()->GetColModel()->boundingBox.max.x;
 		if (pVehicle->m_vehType == VEHICLE_TYPE_BIKE)
 			sideLength *= 1.6f;
 		if (sideLength + 0.5f < sidewaysDistance)
@@ -1001,13 +1001,13 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, f
 					if (pVehicle->GetStatus() == STATUS_PLAYER &&
 					  pPed->GetPedState() != PED_FLEE_ENTITY &&
 					  pPed->CharCreatedBy == RANDOM_CHAR){
-						float angleCarToPed = CGeneral::GetRadianAngleBetweenPoints(
+						Real angleCarToPed = CGeneral::GetRadianAngleBetweenPoints(
 							pVehicle->GetPosition().x, pVehicle->GetPosition().y,
 							pPed->GetPosition().x, pPed->GetPosition().y
 						);
 						angleCarToPed = CGeneral::LimitRadianAngle(angleCarToPed);
 						pPed->m_headingRate = CGeneral::LimitRadianAngle(pPed->m_headingRate);
-						float visibilityAngle = ABS(angleCarToPed - pPed->m_headingRate);
+						Real visibilityAngle = ABS(angleCarToPed - pPed->m_headingRate);
 						if (visibilityAngle > PI)
 							visibilityAngle = TWOPI - visibilityAngle;
 						if (visibilityAngle < HALFPI || pVehicle->m_nCarHornTimer){
@@ -1051,7 +1051,7 @@ void CCarCtrl::SlowCarDownForPedsSectorList(CPtrList& lst, CVehicle* pVehicle, f
 	}
 }
 
-void CCarCtrl::SlowCarDownForCarsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pSpeed, float curSpeed)
+void CCarCtrl::SlowCarDownForCarsSectorList(CPtrList& lst, CVehicle* pVehicle, Real x_inf, Real y_inf, Real x_sup, Real y_sup, Real* pSpeed, Real curSpeed)
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next){
 		CVehicle* pTestVehicle = (CVehicle*)pNode->item;
@@ -1072,7 +1072,7 @@ void CCarCtrl::SlowCarDownForCarsSectorList(CPtrList& lst, CVehicle* pVehicle, f
 	}
 }
 
-void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, float* pSpeed, float curSpeed)
+void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, Real* pSpeed, Real curSpeed)
 {
 	CVector forwardA = pVehicle->GetForward();
 	((CVector2D)forwardA).NormaliseSafe();
@@ -1083,13 +1083,13 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle,
 	forwardA.z = forwardB.z = 0.0f;
 	CVehicle* pOtherVehicle = (CVehicle*)pOtherEntity;
 	/* why is the argument CEntity if it's always CVehicle anyway and is casted? */
-	float speedOtherX = GAME_SPEED_TO_CARAI_SPEED * pOtherVehicle->GetMoveSpeed().x;
-	float speedOtherY = GAME_SPEED_TO_CARAI_SPEED * pOtherVehicle->GetMoveSpeed().y;
-	float projectionX = speedOtherX - forwardA.x * curSpeed;
-	float projectionY = speedOtherY - forwardA.y * curSpeed;
-	float proximityA = TestCollisionBetween2MovingRects(pOtherVehicle, pVehicle, projectionX, projectionY, &forwardA, &forwardB, 0);
-	float proximityB = TestCollisionBetween2MovingRects(pVehicle, pOtherVehicle, -projectionX, -projectionY, &forwardB, &forwardA, 1);
-	float minProximity = Min(proximityA, proximityB);
+	Real speedOtherX = GAME_SPEED_TO_CARAI_SPEED * pOtherVehicle->GetMoveSpeed().x;
+	Real speedOtherY = GAME_SPEED_TO_CARAI_SPEED * pOtherVehicle->GetMoveSpeed().y;
+	Real projectionX = speedOtherX - forwardA.x * curSpeed;
+	Real projectionY = speedOtherY - forwardA.y * curSpeed;
+	Real proximityA = TestCollisionBetween2MovingRects(pOtherVehicle, pVehicle, projectionX, projectionY, &forwardA, &forwardB, 0);
+	Real proximityB = TestCollisionBetween2MovingRects(pVehicle, pOtherVehicle, -projectionX, -projectionY, &forwardB, &forwardA, 1);
+	Real minProximity = Min(proximityA, proximityB);
 	if (minProximity >= 0.0f && minProximity < 1.0f){
 		minProximity = Max(0.0f, (minProximity - 0.2f) * 1.25f);
 		pVehicle->AutoPilot.m_bSlowedDownBecauseOfCars = true;
@@ -1113,21 +1113,21 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle,
 	}
 }
 
-float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle* pVehicleA, CVehicle* pVehicleB, float projectionX, float projectionY, CVector* pForwardA, CVector* pForwardB, uint8 id)
+Real CCarCtrl::TestCollisionBetween2MovingRects(CVehicle* pVehicleA, CVehicle* pVehicleB, Real projectionX, Real projectionY, CVector* pForwardA, CVector* pForwardB, uint8 id)
 {
 	CVector2D vecBToA = pVehicleA->GetPosition() - pVehicleB->GetPosition();
-	float lenB = pVehicleB->GetModelInfo()->GetColModel()->boundingBox.max.y;
-	float widthB = pVehicleB->GetModelInfo()->GetColModel()->boundingBox.max.x;
-	float backLenB = -pVehicleB->GetModelInfo()->GetColModel()->boundingBox.min.y;
-	float lenA = pVehicleA->GetModelInfo()->GetColModel()->boundingBox.max.y;
-	float widthA = pVehicleA->GetModelInfo()->GetColModel()->boundingBox.max.x;
-	float backLenA = -pVehicleA->GetModelInfo()->GetColModel()->boundingBox.min.y;
-	float proximity = 1.0f;
-	float fullWidthB = 2.0f * widthB;
-	float fullLenB = lenB + backLenB;
+	Real lenB = pVehicleB->GetModelInfo()->GetColModel()->boundingBox.max.y;
+	Real widthB = pVehicleB->GetModelInfo()->GetColModel()->boundingBox.max.x;
+	Real backLenB = -pVehicleB->GetModelInfo()->GetColModel()->boundingBox.min.y;
+	Real lenA = pVehicleA->GetModelInfo()->GetColModel()->boundingBox.max.y;
+	Real widthA = pVehicleA->GetModelInfo()->GetColModel()->boundingBox.max.x;
+	Real backLenA = -pVehicleA->GetModelInfo()->GetColModel()->boundingBox.min.y;
+	Real proximity = 1.0f;
+	Real fullWidthB = 2.0f * widthB;
+	Real fullLenB = lenB + backLenB;
 	for (int i = 0; i < 4; i++){
-		float testedOffsetX;
-		float testedOffsetY;
+		Real testedOffsetX;
+		Real testedOffsetY;
 		switch (i) {
 		case 0: /* Front right corner */
 			testedOffsetX = vecBToA.x + widthA * pForwardB->y + lenA * pForwardB->x;
@@ -1149,13 +1149,13 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle* pVehicleA, CVehicle* 
 			break;
 		}
 		/* Testing width collision */
-		float baseWidthProximity = 0.0f;
-		float fullWidthProximity = 1.0f;
-		float widthDistance = testedOffsetX * pForwardA->y - testedOffsetY * pForwardA->x;
-		float widthProjection = projectionX * pForwardA->y - projectionY * pForwardA->x;
+		Real baseWidthProximity = 0.0f;
+		Real fullWidthProximity = 1.0f;
+		Real widthDistance = testedOffsetX * pForwardA->y - testedOffsetY * pForwardA->x;
+		Real widthProjection = projectionX * pForwardA->y - projectionY * pForwardA->x;
 		if (widthDistance > widthB){
 			if (widthProjection < 0.0f){
-				float proximityWidth = -(widthDistance - widthB) / widthProjection;
+				Real proximityWidth = -(widthDistance - widthB) / widthProjection;
 				if (proximityWidth < 1.0f){
 					baseWidthProximity = proximityWidth;
 					fullWidthProximity = Min(1.0f, proximityWidth - fullWidthB / widthProjection);
@@ -1168,7 +1168,7 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle* pVehicleA, CVehicle* 
 			}
 		}else if (widthDistance < -widthB){
 			if (widthProjection > 0.0f) {
-				float proximityWidth = -(widthDistance + widthB) / widthProjection;
+				Real proximityWidth = -(widthDistance + widthB) / widthProjection;
 				if (proximityWidth < 1.0f) {
 					baseWidthProximity = proximityWidth;
 					fullWidthProximity = Min(1.0f, proximityWidth + fullWidthB / widthProjection);
@@ -1187,13 +1187,13 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle* pVehicleA, CVehicle* 
 			fullWidthProximity = -(widthB + widthDistance) / widthProjection;
 		}
 		/* Testing length collision */
-		float baseLengthProximity = 0.0f;
-		float fullLengthProximity = 1.0f;
-		float lenDistance = testedOffsetX * pForwardA->x + testedOffsetY * pForwardA->y;
-		float lenProjection = projectionX * pForwardA->x + projectionY * pForwardA->y;
+		Real baseLengthProximity = 0.0f;
+		Real fullLengthProximity = 1.0f;
+		Real lenDistance = testedOffsetX * pForwardA->x + testedOffsetY * pForwardA->y;
+		Real lenProjection = projectionX * pForwardA->x + projectionY * pForwardA->y;
 		if (lenDistance > lenB) {
 			if (lenProjection < 0.0f) {
-				float proximityLength = -(lenDistance - lenB) / lenProjection;
+				Real proximityLength = -(lenDistance - lenB) / lenProjection;
 				if (proximityLength < 1.0f) {
 					baseLengthProximity = proximityLength;
 					fullLengthProximity = Min(1.0f, proximityLength - fullLenB / lenProjection);
@@ -1209,7 +1209,7 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle* pVehicleA, CVehicle* 
 		}
 		else if (lenDistance < -backLenB) {
 			if (lenProjection > 0.0f) {
-				float proximityLength = -(lenDistance + backLenB) / lenProjection;
+				Real proximityLength = -(lenDistance + backLenB) / lenProjection;
 				if (proximityLength < 1.0f) {
 					baseLengthProximity = proximityLength;
 					fullLengthProximity = Min(1.0f, proximityLength + fullLenB / lenProjection);
@@ -1229,20 +1229,20 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle* pVehicleA, CVehicle* 
 		else if (lenProjection < 0.0f) {
 			fullLengthProximity = -(backLenB + lenDistance) / lenProjection;
 		}
-		float baseProximity = Max(baseWidthProximity, baseLengthProximity);
+		Real baseProximity = Max(baseWidthProximity, baseLengthProximity);
 		if (baseProximity < fullWidthProximity && baseProximity < fullLengthProximity)
 			proximity = Min(proximity, baseProximity);
 	}
 	return proximity;
 }
 
-float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle* pVehicle, CPhysical* pTarget, float angleToTarget, float angleForward)
+Real CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle* pVehicle, CPhysical* pTarget, Real angleToTarget, Real angleForward)
 {
-	float distanceToTest = Min(2.0f, pVehicle->GetMoveSpeed().Magnitude2D() * 2.5f + 1.0f) * 12.0f;
-	float left = pVehicle->GetPosition().x - distanceToTest;
-	float right = pVehicle->GetPosition().x + distanceToTest;
-	float top = pVehicle->GetPosition().y - distanceToTest;
-	float bottom = pVehicle->GetPosition().y + distanceToTest;
+	Real distanceToTest = Min(2.0f, pVehicle->GetMoveSpeed().Magnitude2D() * 2.5f + 1.0f) * 12.0f;
+	Real left = pVehicle->GetPosition().x - distanceToTest;
+	Real right = pVehicle->GetPosition().x + distanceToTest;
+	Real top = pVehicle->GetPosition().y - distanceToTest;
+	Real bottom = pVehicle->GetPosition().y + distanceToTest;
 	int xstart = Max(0, CWorld::GetSectorIndexX(left));
 	int xend = Min(NUMSECTORS_X - 1, CWorld::GetSectorIndexX(right));
 	int ystart = Max(0, CWorld::GetSectorIndexY(top));
@@ -1250,13 +1250,13 @@ float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle* pVehicle, CPhysical* pT
 	assert(xstart <= xend);
 	assert(ystart <= yend);
 
-	float angleToWeaveLeft = angleToTarget;
-	float angleToWeaveRight = angleToTarget;
+	Real angleToWeaveLeft = angleToTarget;
+	Real angleToWeaveRight = angleToTarget;
 
 	CWorld::AdvanceCurrentScanCode();
 
-	float angleToWeaveLeftLastIteration = -9999.9f;
-	float angleToWeaveRightLastIteration = -9999.9f;
+	Real angleToWeaveLeftLastIteration = -9999.9f;
+	Real angleToWeaveRightLastIteration = -9999.9f;
 
 	while (angleToWeaveLeft != angleToWeaveLeftLastIteration ||
 		   angleToWeaveRight != angleToWeaveRightLastIteration){
@@ -1280,11 +1280,11 @@ float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle* pVehicle, CPhysical* pT
 			}
 		}
 	}
-	float angleDiffFromActualToTarget = LimitRadianAngle(angleForward - angleToTarget);
-	float angleToBisectActualToTarget = LimitRadianAngle(angleToTarget + angleDiffFromActualToTarget / 2);
-	float angleDiffLeft = LimitRadianAngle(angleToWeaveLeft - angleToBisectActualToTarget);
+	Real angleDiffFromActualToTarget = LimitRadianAngle(angleForward - angleToTarget);
+	Real angleToBisectActualToTarget = LimitRadianAngle(angleToTarget + angleDiffFromActualToTarget / 2);
+	Real angleDiffLeft = LimitRadianAngle(angleToWeaveLeft - angleToBisectActualToTarget);
 	angleDiffLeft = ABS(angleDiffLeft);
-	float angleDiffRight = LimitRadianAngle(angleToWeaveRight - angleToBisectActualToTarget);
+	Real angleDiffRight = LimitRadianAngle(angleToWeaveRight - angleToBisectActualToTarget);
 	angleDiffRight = ABS(angleDiffRight);
 	if (angleDiffLeft > HALFPI && angleDiffRight > HALFPI)
 		return angleToBisectActualToTarget;
@@ -1293,7 +1293,7 @@ float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle* pVehicle, CPhysical* pT
 	return angleDiffLeft < angleDiffRight ? angleToWeaveLeft : angleToWeaveRight;
 }
 
-void CCarCtrl::WeaveThroughCarsSectorList(CPtrList& lst, CVehicle* pVehicle, CPhysical* pTarget, float x_inf, float y_inf, float x_sup, float y_sup, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+void CCarCtrl::WeaveThroughCarsSectorList(CPtrList& lst, CVehicle* pVehicle, CPhysical* pTarget, Real x_inf, Real y_inf, Real x_sup, Real y_sup, Real* pAngleToWeaveLeft, Real* pAngleToWeaveRight)
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next) {
 		CVehicle* pTestVehicle = (CVehicle*)pNode->item;
@@ -1315,7 +1315,7 @@ void CCarCtrl::WeaveThroughCarsSectorList(CPtrList& lst, CVehicle* pVehicle, CPh
 	}
 }
 
-void CCarCtrl::WeaveForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+void CCarCtrl::WeaveForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, Real* pAngleToWeaveLeft, Real* pAngleToWeaveRight)
 {
 	if (pVehicle->AutoPilot.m_nCarMission == MISSION_RAMPLAYER_CLOSE && pOtherEntity == FindPlayerVehicle())
 		return;
@@ -1323,8 +1323,8 @@ void CCarCtrl::WeaveForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, float
 		return;
 	CVehicle* pOtherCar = (CVehicle*)pOtherEntity;
 	CVector2D vecDiff = pOtherCar->GetPosition() - pVehicle->GetPosition();
-	float angleBetweenVehicles = CGeneral::GetATanOfXY(vecDiff.x, vecDiff.y);
-	float distance = vecDiff.Magnitude();
+	Real angleBetweenVehicles = CGeneral::GetATanOfXY(vecDiff.x, vecDiff.y);
+	Real distance = vecDiff.Magnitude();
 	if (distance < 1.0f)
 		return;
 	if (DotProduct2D(pVehicle->GetMoveSpeed() - pOtherCar->GetMoveSpeed(), vecDiff) * 110.0f -
@@ -1333,20 +1333,20 @@ void CCarCtrl::WeaveForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, float
 		return;
 	CVector2D forward = pVehicle->GetForward();
 	forward.NormaliseSafe();
-	float forwardAngle = CGeneral::GetATanOfXY(forward.x, forward.y);
-	float angleDiff = angleBetweenVehicles - forwardAngle;
-	float lenProjection = ABS(pOtherCar->GetColModel()->boundingBox.max.y * Sin(angleDiff));
-	float widthProjection = ABS(pOtherCar->GetColModel()->boundingBox.max.x * Cos(angleDiff));
-	float lengthToEvade = (2 * (lenProjection + widthProjection) + WIDTH_COEF_TO_WEAVE_SAFELY * 2 * pVehicle->GetColModel()->boundingBox.max.x) / distance;
-	float diffToLeftAngle = LimitRadianAngle(angleBetweenVehicles - *pAngleToWeaveLeft);
+	Real forwardAngle = CGeneral::GetATanOfXY(forward.x, forward.y);
+	Real angleDiff = angleBetweenVehicles - forwardAngle;
+	Real lenProjection = ABS(pOtherCar->GetColModel()->boundingBox.max.y * Sin(angleDiff));
+	Real widthProjection = ABS(pOtherCar->GetColModel()->boundingBox.max.x * Cos(angleDiff));
+	Real lengthToEvade = (2 * (lenProjection + widthProjection) + WIDTH_COEF_TO_WEAVE_SAFELY * 2 * pVehicle->GetColModel()->boundingBox.max.x) / distance;
+	Real diffToLeftAngle = LimitRadianAngle(angleBetweenVehicles - *pAngleToWeaveLeft);
 	diffToLeftAngle = ABS(diffToLeftAngle);
-	float angleToWeave = lengthToEvade / 2;
+	Real angleToWeave = lengthToEvade / 2;
 	if (diffToLeftAngle < angleToWeave){
 		*pAngleToWeaveLeft = angleBetweenVehicles - angleToWeave;
 		while (*pAngleToWeaveLeft < -PI)
 			*pAngleToWeaveLeft += TWOPI;
 	}
-	float diffToRightAngle = LimitRadianAngle(angleBetweenVehicles - *pAngleToWeaveRight);
+	Real diffToRightAngle = LimitRadianAngle(angleBetweenVehicles - *pAngleToWeaveRight);
 	diffToRightAngle = ABS(diffToRightAngle);
 	if (diffToRightAngle < angleToWeave){
 		*pAngleToWeaveRight = angleBetweenVehicles + angleToWeave;
@@ -1355,7 +1355,7 @@ void CCarCtrl::WeaveForOtherCar(CEntity* pOtherEntity, CVehicle* pVehicle, float
 	}
 }
 
-void CCarCtrl::WeaveThroughPedsSectorList(CPtrList& lst, CVehicle* pVehicle, CPhysical* pTarget, float x_inf, float y_inf, float x_sup, float y_sup, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+void CCarCtrl::WeaveThroughPedsSectorList(CPtrList& lst, CVehicle* pVehicle, CPhysical* pTarget, Real x_inf, Real y_inf, Real x_sup, Real y_sup, Real* pAngleToWeaveLeft, Real* pAngleToWeaveRight)
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next) {
 		CPed* pPed = (CPed*)pNode->item;
@@ -1377,24 +1377,24 @@ void CCarCtrl::WeaveThroughPedsSectorList(CPtrList& lst, CVehicle* pVehicle, CPh
 	}
 
 }
-void CCarCtrl::WeaveForPed(CEntity* pOtherEntity, CVehicle* pVehicle, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+void CCarCtrl::WeaveForPed(CEntity* pOtherEntity, CVehicle* pVehicle, Real* pAngleToWeaveLeft, Real* pAngleToWeaveRight)
 {
 	if (pVehicle->AutoPilot.m_nCarMission == MISSION_RAMPLAYER_CLOSE && pOtherEntity == FindPlayerPed())
 		return;
 	CPed* pPed = (CPed*)pOtherEntity;
 	CVector2D vecDiff = pPed->GetPosition() - pVehicle->GetPosition();
-	float angleBetweenVehicleAndPed = CGeneral::GetATanOfXY(vecDiff.x, vecDiff.y);
-	float distance = vecDiff.Magnitude();
-	float lengthToEvade = (WIDTH_COEF_TO_WEAVE_SAFELY * 2 * pVehicle->GetColModel()->boundingBox.max.x + PED_WIDTH_TO_WEAVE) / distance;
-	float diffToLeftAngle = LimitRadianAngle(angleBetweenVehicleAndPed - *pAngleToWeaveLeft);
+	Real angleBetweenVehicleAndPed = CGeneral::GetATanOfXY(vecDiff.x, vecDiff.y);
+	Real distance = vecDiff.Magnitude();
+	Real lengthToEvade = (WIDTH_COEF_TO_WEAVE_SAFELY * 2 * pVehicle->GetColModel()->boundingBox.max.x + PED_WIDTH_TO_WEAVE) / distance;
+	Real diffToLeftAngle = LimitRadianAngle(angleBetweenVehicleAndPed - *pAngleToWeaveLeft);
 	diffToLeftAngle = ABS(diffToLeftAngle);
-	float angleToWeave = lengthToEvade / 2;
+	Real angleToWeave = lengthToEvade / 2;
 	if (diffToLeftAngle < angleToWeave) {
 		*pAngleToWeaveLeft = angleBetweenVehicleAndPed - angleToWeave;
 		while (*pAngleToWeaveLeft < -PI)
 			*pAngleToWeaveLeft += TWOPI;
 	}
-	float diffToRightAngle = LimitRadianAngle(angleBetweenVehicleAndPed - *pAngleToWeaveRight);
+	Real diffToRightAngle = LimitRadianAngle(angleBetweenVehicleAndPed - *pAngleToWeaveRight);
 	diffToRightAngle = ABS(diffToRightAngle);
 	if (diffToRightAngle < angleToWeave) {
 		*pAngleToWeaveRight = angleBetweenVehicleAndPed + angleToWeave;
@@ -1403,7 +1403,7 @@ void CCarCtrl::WeaveForPed(CEntity* pOtherEntity, CVehicle* pVehicle, float* pAn
 	}
 }
 
-void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList& lst, CVehicle* pVehicle, float x_inf, float y_inf, float x_sup, float y_sup, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList& lst, CVehicle* pVehicle, Real x_inf, Real y_inf, Real x_sup, Real y_sup, Real* pAngleToWeaveLeft, Real* pAngleToWeaveRight)
 {
 	for (CPtrNode* pNode = lst.first; pNode != nil; pNode = pNode->next) {
 		CObject* pObject = (CObject*)pNode->item;
@@ -1423,10 +1423,10 @@ void CCarCtrl::WeaveThroughObjectsSectorList(CPtrList& lst, CVehicle* pVehicle, 
 	}
 }
 
-void CCarCtrl::WeaveForObject(CEntity* pOtherEntity, CVehicle* pVehicle, float* pAngleToWeaveLeft, float* pAngleToWeaveRight)
+void CCarCtrl::WeaveForObject(CEntity* pOtherEntity, CVehicle* pVehicle, Real* pAngleToWeaveLeft, Real* pAngleToWeaveRight)
 {
-	float rightCoef;
-	float forwardCoef;
+	Real rightCoef;
+	Real forwardCoef;
 	if (pOtherEntity->GetModelIndex() == MI_TRAFFICLIGHTS){
 		rightCoef = 2.957f;
 		forwardCoef = 0.147f;
@@ -1455,18 +1455,18 @@ void CCarCtrl::WeaveForObject(CEntity* pOtherEntity, CVehicle* pVehicle, float* 
 		rightCoef * pObject->GetRight() +
 		forwardCoef * pObject->GetForward() -
 		pVehicle->GetPosition();
-	float angleBetweenVehicleAndObject = CGeneral::GetATanOfXY(vecDiff.x, vecDiff.y);
-	float distance = vecDiff.Magnitude();
-	float lengthToEvade = (WIDTH_COEF_TO_WEAVE_SAFELY * 2 * pVehicle->GetColModel()->boundingBox.max.x + OBJECT_WIDTH_TO_WEAVE) / distance;
-	float diffToLeftAngle = LimitRadianAngle(angleBetweenVehicleAndObject - *pAngleToWeaveLeft);
+	Real angleBetweenVehicleAndObject = CGeneral::GetATanOfXY(vecDiff.x, vecDiff.y);
+	Real distance = vecDiff.Magnitude();
+	Real lengthToEvade = (WIDTH_COEF_TO_WEAVE_SAFELY * 2 * pVehicle->GetColModel()->boundingBox.max.x + OBJECT_WIDTH_TO_WEAVE) / distance;
+	Real diffToLeftAngle = LimitRadianAngle(angleBetweenVehicleAndObject - *pAngleToWeaveLeft);
 	diffToLeftAngle = ABS(diffToLeftAngle);
-	float angleToWeave = lengthToEvade / 2;
+	Real angleToWeave = lengthToEvade / 2;
 	if (diffToLeftAngle < angleToWeave) {
 		*pAngleToWeaveLeft = angleBetweenVehicleAndObject - angleToWeave;
 		while (*pAngleToWeaveLeft < -PI)
 			*pAngleToWeaveLeft += TWOPI;
 	}
-	float diffToRightAngle = LimitRadianAngle(angleBetweenVehicleAndObject - *pAngleToWeaveRight);
+	Real diffToRightAngle = LimitRadianAngle(angleBetweenVehicleAndObject - *pAngleToWeaveRight);
 	diffToRightAngle = ABS(diffToRightAngle);
 	if (diffToRightAngle < angleToWeave) {
 		*pAngleToWeaveRight = angleBetweenVehicleAndObject + angleToWeave;
@@ -1619,17 +1619,17 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 		pVehicle->AutoPilot.m_nNextDirection = -1;
 		lanesOnNextNode = pNextLink->numRightLanes;
 	}
-	float currentPathLinkForwardX = pVehicle->AutoPilot.m_nCurrentDirection * pCurLink->GetDirX();
-	float nextPathLinkForwardX = pVehicle->AutoPilot.m_nNextDirection * pNextLink->GetDirX();
+	Real currentPathLinkForwardX = pVehicle->AutoPilot.m_nCurrentDirection * pCurLink->GetDirX();
+	Real nextPathLinkForwardX = pVehicle->AutoPilot.m_nNextDirection * pNextLink->GetDirX();
 #ifdef FIX_BUGS
-	float currentPathLinkForwardY = pVehicle->AutoPilot.m_nCurrentDirection * pCurLink->GetDirY();
-	float nextPathLinkForwardY = pVehicle->AutoPilot.m_nNextDirection * pNextLink->GetDirY();
+	Real currentPathLinkForwardY = pVehicle->AutoPilot.m_nCurrentDirection * pCurLink->GetDirY();
+	Real nextPathLinkForwardY = pVehicle->AutoPilot.m_nNextDirection * pNextLink->GetDirY();
 #endif
 	if (lanesOnNextNode >= 0){
 		if ((CGeneral::GetRandomNumber() & 0x600) == 0){
 			/* 25% chance vehicle will try to switch lane */
 			CVector2D dist = pNextPathNode->GetPosition() - pCurPathNode->GetPosition();
-			if (dist.MagnitudeSqr() >= SQR(14.0f)){
+			if (dist.MagnitudeSqr() >= SqrWide(14.0f)){
 				if (CGeneral::GetRandomTrueFalse())
 					pVehicle->AutoPilot.m_nNextLane += 1;
 				else
@@ -1657,17 +1657,17 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 #endif
 		,pNextLink->GetY() - ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardX,
 		0.0f);
-	float directionCurrentLinkX = pCurLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
-	float directionCurrentLinkY = pCurLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
-	float directionNextLinkX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
-	float directionNextLinkY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
+	Real directionCurrentLinkX = pCurLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
+	Real directionCurrentLinkY = pCurLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
+	Real directionNextLinkX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
+	Real directionNextLinkY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
 	/* We want to make a path between two links that may not have the same forward directions a curve. */
-	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
+	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = RealMulToInt(CCurves::CalcSpeedScaleFactor(
 		&positionOnCurrentLinkIncludingLane,
 		&positionOnNextLinkIncludingLane,
 		directionCurrentLinkX, directionCurrentLinkY,
 		directionNextLinkX, directionNextLinkY
-	) * (1000.0f / pVehicle->AutoPilot.m_fMaxTrafficSpeed);
+	) / pVehicle->AutoPilot.m_fMaxTrafficSpeed, 1000);
 	if (pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve < 10)
 		/* Oh hey there Obbe */
 		printf("fout\n");
@@ -1678,22 +1678,22 @@ uint8 CCarCtrl::FindPathDirection(int32 prevNode, int32 curNode, int32 nextNode)
 {
 	CVector2D prevToCur = ThePaths.m_pathNodes[curNode].GetPosition() - ThePaths.m_pathNodes[prevNode].GetPosition();
 	CVector2D curToNext = ThePaths.m_pathNodes[nextNode].GetPosition() - ThePaths.m_pathNodes[curNode].GetPosition();
-	float distPrevToCur = prevToCur.Magnitude();
+	Real distPrevToCur = prevToCur.Magnitude();
 	if (distPrevToCur == 0.0f)
 		return PATH_DIRECTION_NONE;
 	/* We are trying to determine angle between prevToCur and curToNext. */
 	/* To find it, we consider a to be an angle between y axis and prevToCur */
 	/* and b to be an angle between x axis and curToNext */
 	/* Then the angle we are looking for is (pi/2 + a + b). */
-	float sin_a = prevToCur.x / distPrevToCur;
-	float cos_a = prevToCur.y / distPrevToCur;
-	float distCurToNext = curToNext.Magnitude();
+	Real sin_a = prevToCur.x / distPrevToCur;
+	Real cos_a = prevToCur.y / distPrevToCur;
+	Real distCurToNext = curToNext.Magnitude();
 	if (distCurToNext == 0.0f)
 		return PATH_DIRECTION_NONE;
-	float sin_b = curToNext.y / distCurToNext;
-	float cos_b = curToNext.x / distCurToNext;
+	Real sin_b = curToNext.y / distCurToNext;
+	Real cos_b = curToNext.x / distCurToNext;
 	/* sin(a) * sin(b) - cos(a) * cos(b) = -cos(a+b) = sin(pi/2+a+b) */
-	float sin_direction = sin_a * sin_b - cos_a * cos_b;
+	Real sin_direction = sin_a * sin_b - cos_a * cos_b;
 	if (sin_direction > 0.77f) /* Roughly between -50 and -130 degrees */
 		return PATH_DIRECTION_LEFT;
 	if (sin_direction < -0.77f) /* Roughly between 50 and 130 degrees */
@@ -1702,9 +1702,9 @@ uint8 CCarCtrl::FindPathDirection(int32 prevNode, int32 curNode, int32 nextNode)
 }
 
 #ifdef FIX_PATHFIND_BUG
-void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float targetY, float targetZ, CVehicle* pTarget)
+void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, Real targetX, Real targetY, Real targetZ, CVehicle* pTarget)
 #else
-void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float targetY, CVehicle* pTarget)
+void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, Real targetX, Real targetY, CVehicle* pTarget)
 #endif
 {
 	int prevNode = pVehicle->AutoPilot.m_nCurrentRouteNode;
@@ -1713,19 +1713,19 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 	CPathNode* pCurNode = &ThePaths.m_pathNodes[curNode];
 	CPathNode* pTargetNode;
 	int16 numNodes;
-	float distanceToTargetNode;
+	Real distanceToTargetNode;
 	if (pTarget && pTarget->m_pCurGroundEntity &&
 	  pTarget->m_pCurGroundEntity->IsBuilding() &&
 	  ((CBuilding*)pTarget->m_pCurGroundEntity)->GetIsATreadable() &&
 	  ((CTreadable*)pTarget->m_pCurGroundEntity)->m_nodeIndices[0][0] >= 0){
 		CTreadable* pCurrentMapObject = (CTreadable*)pTarget->m_pCurGroundEntity;
 		int closestNode = -1;
-		float minDist = 100000.0f;
+		Real minDist = 100000.0f;
 		for (int i = 0; i < 12; i++){
 			int node = pCurrentMapObject->m_nodeIndices[0][i];
 			if (node < 0)
 				break;
-			float dist = (ThePaths.m_pathNodes[node].GetPosition() - pTarget->GetPosition()).Magnitude();
+			Real dist = (ThePaths.m_pathNodes[node].GetPosition() - pTarget->GetPosition()).Magnitude();
 			if (dist < minDist){
 				minDist = dist;
 				closestNode = node;
@@ -1753,9 +1753,9 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 	int newNextNode;
 	int nextLink;
 	if (numNodes != 1 || pTargetNode == pCurNode){
-		float currentAngle = CGeneral::GetATanOfXY(targetX - pVehicle->GetPosition().x, targetY - pVehicle->GetPosition().y);
+		Real currentAngle = CGeneral::GetATanOfXY(targetX - pVehicle->GetPosition().x, targetY - pVehicle->GetPosition().y);
 		nextLink = 0;
-		float lowestAngleChange = 10.0f;
+		Real lowestAngleChange = 10.0f;
 		int numLinks = pCurNode->numLinks;
 		newNextNode = 0;
 		for (int i = 0; i < numLinks; i++){
@@ -1763,7 +1763,7 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 			if (conNode == prevNode && i > 1)
 				continue;
 			CPathNode* pTestNode = &ThePaths.m_pathNodes[conNode];
-			float angle = CGeneral::GetATanOfXY(pTestNode->GetX() - pCurNode->GetX(), pTestNode->GetY() - pCurNode->GetY());
+			Real angle = CGeneral::GetATanOfXY(pTestNode->GetX() - pCurNode->GetX(), pTestNode->GetY() - pCurNode->GetY());
 			angle = LimitRadianAngle(angle - currentAngle);
 			angle = ABS(angle);
 			if (angle < lowestAngleChange){
@@ -1800,13 +1800,13 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 		pVehicle->AutoPilot.m_nNextDirection = -1;
 		lanesOnNextNode = pNextLink->numRightLanes;
 	}
-	float currentPathLinkForwardX = pVehicle->AutoPilot.m_nCurrentDirection * pCurLink->GetDirX();
-	float currentPathLinkForwardY = pVehicle->AutoPilot.m_nCurrentDirection * pCurLink->GetDirY();
-	float nextPathLinkForwardX = pVehicle->AutoPilot.m_nNextDirection * pNextLink->GetDirX();
-	float nextPathLinkForwardY = pVehicle->AutoPilot.m_nNextDirection * pNextLink->GetDirY();
+	Real currentPathLinkForwardX = pVehicle->AutoPilot.m_nCurrentDirection * pCurLink->GetDirX();
+	Real currentPathLinkForwardY = pVehicle->AutoPilot.m_nCurrentDirection * pCurLink->GetDirY();
+	Real nextPathLinkForwardX = pVehicle->AutoPilot.m_nNextDirection * pNextLink->GetDirX();
+	Real nextPathLinkForwardY = pVehicle->AutoPilot.m_nNextDirection * pNextLink->GetDirY();
 	if (lanesOnNextNode >= 0) {
 		CVector2D dist = pNextPathNode->GetPosition() - pCurNode->GetPosition();
-		if (dist.MagnitudeSqr() >= SQR(7.0f)){
+		if (dist.MagnitudeSqr() >= SqrWide(7.0f)){
 			/* 25% chance vehicle will try to switch lane */
 			/* No lane switching if following car from far away */
 			/* ...although it's always one of those. */
@@ -1837,17 +1837,17 @@ void CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float targetX, float t
 		pNextLink->GetX() + ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardY,
 		pNextLink->GetY() - ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardX,
 		0.0f);
-	float directionCurrentLinkX = pCurLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
-	float directionCurrentLinkY = pCurLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
-	float directionNextLinkX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
-	float directionNextLinkY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
+	Real directionCurrentLinkX = pCurLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
+	Real directionCurrentLinkY = pCurLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
+	Real directionNextLinkX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
+	Real directionNextLinkY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
 	/* We want to make a path between two links that may not have the same forward directions a curve. */
-	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
+	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = RealMulToInt(CCurves::CalcSpeedScaleFactor(
 		&positionOnCurrentLinkIncludingLane,
 		&positionOnNextLinkIncludingLane,
 		directionCurrentLinkX, directionCurrentLinkY,
 		directionNextLinkX, directionNextLinkY
-	) * (1000.0f / pVehicle->AutoPilot.m_fMaxTrafficSpeed);
+	) / pVehicle->AutoPilot.m_fMaxTrafficSpeed, 1000);
 	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = Max(10, pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve);
 }
 
@@ -1889,13 +1889,13 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
 		pVehicle->AutoPilot.m_nNextDirection = -1;
 		lanesOnNextNode = pNextLink->numRightLanes;
 	}
-	float currentPathLinkForwardX = pVehicle->AutoPilot.m_nCurrentDirection * pCurLink->GetDirX();
-	float currentPathLinkForwardY = pVehicle->AutoPilot.m_nCurrentDirection * pCurLink->GetDirY();
-	float nextPathLinkForwardX = pVehicle->AutoPilot.m_nNextDirection * pNextLink->GetDirX();
-	float nextPathLinkForwardY = pVehicle->AutoPilot.m_nNextDirection * pNextLink->GetDirY();
+	Real currentPathLinkForwardX = pVehicle->AutoPilot.m_nCurrentDirection * pCurLink->GetDirX();
+	Real currentPathLinkForwardY = pVehicle->AutoPilot.m_nCurrentDirection * pCurLink->GetDirY();
+	Real nextPathLinkForwardX = pVehicle->AutoPilot.m_nNextDirection * pNextLink->GetDirX();
+	Real nextPathLinkForwardY = pVehicle->AutoPilot.m_nNextDirection * pNextLink->GetDirY();
 	if (lanesOnNextNode >= 0) {
 		CVector2D dist = pNextPathNode->GetPosition() - pCurNode->GetPosition();
-		if (dist.MagnitudeSqr() >= SQR(7.0f) && (CGeneral::GetRandomNumber() & 0x600) == 0) {
+		if (dist.MagnitudeSqr() >= SqrWide(7.0f) && (CGeneral::GetRandomNumber() & 0x600) == 0) {
 			if (CGeneral::GetRandomTrueFalse())
 				pVehicle->AutoPilot.m_nNextLane += 1;
 			else
@@ -1917,17 +1917,17 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
 		pNextLink->GetX() + ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardY,
 		pNextLink->GetY() - ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardX,
 		0.0f);
-	float directionCurrentLinkX = pCurLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
-	float directionCurrentLinkY = pCurLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
-	float directionNextLinkX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
-	float directionNextLinkY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
+	Real directionCurrentLinkX = pCurLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection;
+	Real directionCurrentLinkY = pCurLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection;
+	Real directionNextLinkX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
+	Real directionNextLinkY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
 	/* We want to make a path between two links that may not have the same forward directions a curve. */
-	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = CCurves::CalcSpeedScaleFactor(
+	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = RealMulToInt(CCurves::CalcSpeedScaleFactor(
 		&positionOnCurrentLinkIncludingLane,
 		&positionOnNextLinkIncludingLane,
 		directionCurrentLinkX, directionCurrentLinkY,
 		directionNextLinkX, directionNextLinkY
-	) * (1000.0f / pVehicle->AutoPilot.m_fMaxTrafficSpeed);
+	) / pVehicle->AutoPilot.m_fMaxTrafficSpeed, 1000);
 	pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve = Max(10, pVehicle->AutoPilot.m_nTimeToSpendOnCurrentCurve);
 	return false;
 }
@@ -1987,8 +1987,8 @@ void CCarCtrl::DragCarToPoint(CVehicle* pVehicle, CVector* pPoint)
 	CVector2D posTarget = *pPoint;
 	CVector2D direction = posBehind - posTarget;
 	CVector2D midPos = posTarget + direction * 3 / direction.Magnitude();
-	float actualAheadZ;
-	float actualBehindZ;
+	Real actualAheadZ;
+	Real actualBehindZ;
 	CColPoint point;
 	CEntity* pRoadObject;
 	if (CCollision::IsStoredPolyStillValidVerticalLine(CVector(posTarget.x, posTarget.y, pVehicle->GetPosition().z - 3.0f),
@@ -2033,9 +2033,9 @@ void CCarCtrl::DragCarToPoint(CVehicle* pVehicle, CVector* pPoint)
 		actualBehindZ = pVehicle->m_fMapObjectHeightBehind;
 	}
 	pVehicle->m_fMapObjectHeightBehind = actualBehindZ;
-	float angleZ = Atan2((actualAheadZ - actualBehindZ) / 3, 1.0f);
-	float cosZ = Cos(angleZ);
-	float sinZ = Sin(angleZ);
+	Real angleZ = Atan2((actualAheadZ - actualBehindZ) / 3, 1.0f);
+	Real cosZ = Cos(angleZ);
+	Real sinZ = Sin(angleZ);
 	pVehicle->GetRight() = CVector(posTarget.y - midPos.y, -(posTarget.x - midPos.x), 0.0f) / 3;
 	pVehicle->GetForward() = CVector(-cosZ * pVehicle->GetRight().y, cosZ * pVehicle->GetRight().x, sinZ);
 	pVehicle->GetUp() = CrossProduct(pVehicle->GetRight(), pVehicle->GetForward());
@@ -2043,13 +2043,13 @@ void CCarCtrl::DragCarToPoint(CVehicle* pVehicle, CVector* pPoint)
 	pVehicle->GetMatrix().GetPosition().z += pVehicle->GetHeightAboveRoad();
 }
 
-float CCarCtrl::FindSpeedMultiplier(float angleChange, float minAngle, float maxAngle, float coef)
+Real CCarCtrl::FindSpeedMultiplier(Real angleChange, Real minAngle, Real maxAngle, Real coef)
 {
-	float angle = Abs(LimitRadianAngle(angleChange));
-	float n = angle - minAngle;
+	Real angle = Abs(LimitRadianAngle(angleChange));
+	Real n = angle - minAngle;
 	n = Max(0.0f, n);
-	float d = maxAngle - minAngle;
-	float mult = 1.0f - n / d * (1.0f - coef);
+	Real d = maxAngle - minAngle;
+	Real mult = 1.0f - n / d * (1.0f - coef);
 	if (n > d)
 		return coef;
 	return mult;
@@ -2057,9 +2057,9 @@ float CCarCtrl::FindSpeedMultiplier(float angleChange, float minAngle, float max
 
 void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 {
-	float swerve;
-	float accel;
-	float brake;
+	Real swerve;
+	Real accel;
+	Real brake;
 	bool handbrake;
 	switch (pVehicle->AutoPilot.m_nTempAction){
 	case TEMPACT_WAIT:
@@ -2137,7 +2137,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 		break;
 	case TEMPACT_SWERVELEFT:
 	case TEMPACT_SWERVERIGHT:
-		swerve = (pVehicle->AutoPilot.m_nTempAction == TEMPACT_SWERVERIGHT) ? 0.15f : -0.15f;
+		swerve = (pVehicle->AutoPilot.m_nTempAction == TEMPACT_SWERVERIGHT) ? Real(0.15f) : Real(-0.15f);
 		accel = 0.0f;
 		brake = 0.001f;
 		handbrake = false;
@@ -2156,7 +2156,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle* pVehicle)
 	pVehicle->m_fBrakePedal = brake;
 }
 
-void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle* pVehicle, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
+void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle* pVehicle, Real* pSwerve, Real* pAccel, Real* pBrake, bool* pHandbrake)
 {
 	switch (pVehicle->AutoPilot.m_nCarMission) {
 	case MISSION_NONE:
@@ -2179,15 +2179,15 @@ void CCarCtrl::SteerAICarWithPhysics_OnlyMission(CVehicle* pVehicle, float* pSwe
 		CVector2D targetPos = FindPlayerCoors();
 		if (FindPlayerVehicle()){
 			if (pVehicle->m_randomSeed & 1 && DotProduct(FindPlayerVehicle()->GetForward(), pVehicle->GetForward()) > 0.5f){
-				float targetWidth = FindPlayerVehicle()->GetColModel()->boundingBox.max.x;
-				float ownWidth = pVehicle->GetColModel()->boundingBox.max.x;
+				Real targetWidth = FindPlayerVehicle()->GetColModel()->boundingBox.max.x;
+				Real ownWidth = pVehicle->GetColModel()->boundingBox.max.x;
 				if (pVehicle->m_randomSeed & 2){
 					targetPos += (targetWidth + ownWidth - 0.2f) * FindPlayerVehicle()->GetRight();
 				}else{
 					targetPos -= (targetWidth + ownWidth - 0.2f) * FindPlayerVehicle()->GetRight();
 				}
-				float targetSpeed = FindPlayerVehicle()->GetMoveSpeed().Magnitude();
-				float distanceToTarget = ((CVector2D)pVehicle->GetPosition() - targetPos).Magnitude();
+				Real targetSpeed = FindPlayerVehicle()->GetMoveSpeed().Magnitude();
+				Real distanceToTarget = ((CVector2D)pVehicle->GetPosition() - targetPos).Magnitude();
 				if (12.0f * targetSpeed + 2.0f > distanceToTarget && pVehicle->AutoPilot.m_nTempAction == TEMPACT_NONE){
 					pVehicle->AutoPilot.m_nTempAction = (pVehicle->m_randomSeed & 2) ? TEMPACT_TURNLEFT : TEMPACT_TURNRIGHT;
 					pVehicle->AutoPilot.m_nTimeTempAction = CTimer::GetTimeInMilliseconds() + 250;
@@ -2263,12 +2263,12 @@ void CCarCtrl::SteerAIBoatWithPhysics(CBoat* pBoat)
 	pBoat->bIsHandbrakeOn = false;
 }
 
-float CCarCtrl::FindMaxSteerAngle(CVehicle* pVehicle)
+Real CCarCtrl::FindMaxSteerAngle(CVehicle* pVehicle)
 {
-	return pVehicle->GetModelIndex() == MI_ENFORCER ? 0.7f : DEFAULT_MAX_STEER_ANGLE;
+	return pVehicle->GetModelIndex() == MI_ENFORCER ? Real(0.7f) : Real(DEFAULT_MAX_STEER_ANGLE);
 }
 
-void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
+void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, Real* pSwerve, Real* pAccel, Real* pBrake, bool* pHandbrake)
 {
 	CVector2D forward = pVehicle->GetForward();
 	forward.NormaliseSafe();
@@ -2276,8 +2276,8 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerv
 	CCarPathLink* pNextLink = &ThePaths.m_carPathLinks[pVehicle->AutoPilot.m_nNextPathNodeInfo];
 	CVector2D currentPathLinkForward(pCurrentLink->GetDirX() * pVehicle->AutoPilot.m_nCurrentDirection,
 		pCurrentLink->GetDirY() * pVehicle->AutoPilot.m_nCurrentDirection);
-	float nextPathLinkForwardX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
-	float nextPathLinkForwardY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
+	Real nextPathLinkForwardX = pNextLink->GetDirX() * pVehicle->AutoPilot.m_nNextDirection;
+	Real nextPathLinkForwardY = pNextLink->GetDirY() * pVehicle->AutoPilot.m_nNextDirection;
 	CVector2D positionOnCurrentLinkIncludingLane(
 		pCurrentLink->GetX() + ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForward.y,
 		pCurrentLink->GetY() - ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForward.x);
@@ -2285,9 +2285,9 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerv
 		pNextLink->GetX() + ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardY,
 		pNextLink->GetY() - ((pVehicle->AutoPilot.m_nNextLane + pNextLink->OneWayLaneOffset()) * LANE_WIDTH) * nextPathLinkForwardX);
 	CVector2D distanceToNextNode = (CVector2D)pVehicle->GetPosition() - positionOnCurrentLinkIncludingLane;
-	float scalarDistanceToNextNode = distanceToNextNode.Magnitude();
+	Real scalarDistanceToNextNode = distanceToNextNode.Magnitude();
 	CVector2D distanceBetweenNodes = positionOnNextLinkIncludingLane - positionOnCurrentLinkIncludingLane;
-	float dp = DotProduct2D(distanceBetweenNodes, distanceToNextNode);
+	Real dp = DotProduct2D(distanceBetweenNodes, distanceToNextNode);
 	if (scalarDistanceToNextNode < DISTANCE_TO_NEXT_NODE_TO_SELECT_NEW ||
 	  dp > 0.0f && scalarDistanceToNextNode < DISTANCE_TO_FACING_NEXT_NODE_TO_SELECT_NEW ||
 	  dp / (scalarDistanceToNextNode * distanceBetweenNodes.Magnitude()) > 0.7f ||
@@ -2329,17 +2329,17 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerv
 		projectedPosition.y = positionOnCurrentLinkIncludingLane.y;
 	}
 	CVector2D distanceToProjectedPosition = projectedPosition - pVehicle->GetPosition();
-	float angleCurrentLink = CGeneral::GetATanOfXY(distanceToProjectedPosition.x, distanceToProjectedPosition.y);
-	float angleForward = CGeneral::GetATanOfXY(forward.x, forward.y);
+	Real angleCurrentLink = CGeneral::GetATanOfXY(distanceToProjectedPosition.x, distanceToProjectedPosition.y);
+	Real angleForward = CGeneral::GetATanOfXY(forward.x, forward.y);
 	if (pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_AVOID_CARS)
 		angleCurrentLink = FindAngleToWeaveThroughTraffic(pVehicle, nil, angleCurrentLink, angleForward);
-	float steerAngle = LimitRadianAngle(angleCurrentLink - angleForward);
-	float maxAngle = FindMaxSteerAngle(pVehicle);
+	Real steerAngle = LimitRadianAngle(angleCurrentLink - angleForward);
+	Real maxAngle = FindMaxSteerAngle(pVehicle);
 	steerAngle = Min(maxAngle, Max(-maxAngle, steerAngle));
 	if (pVehicle->GetMoveSpeed().Magnitude() > MIN_SPEED_TO_START_LIMITING_STEER)
 		steerAngle = Min(MAX_ANGLE_TO_STEER_AT_HIGH_SPEED, Max(-MAX_ANGLE_TO_STEER_AT_HIGH_SPEED, steerAngle));
-	float currentForwardSpeed = DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetForward()) * GAME_SPEED_TO_CARAI_SPEED;
-	float speedStyleMultiplier;
+	Real currentForwardSpeed = DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetForward()) * GAME_SPEED_TO_CARAI_SPEED;
+	Real speedStyleMultiplier;
 	switch (pVehicle->AutoPilot.m_nDrivingStyle) {
 	case DRIVINGSTYLE_STOP_FOR_CARS:
 	case DRIVINGSTYLE_SLOW_DOWN_FOR_CARS:
@@ -2371,23 +2371,23 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerv
 	CVector2D trajectory(pCurrentLink->GetX() + ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForward.y,
 		pCurrentLink->GetY() - ((pVehicle->AutoPilot.m_nCurrentLane + pCurrentLink->OneWayLaneOffset()) * LANE_WIDTH) * currentPathLinkForward.x);
 	trajectory -= pVehicle->GetPosition();
-	float speedAngleMultiplier = FindSpeedMultiplier(
+	Real speedAngleMultiplier = FindSpeedMultiplier(
 		CGeneral::GetATanOfXY(trajectory.x, trajectory.y) - angleForward,
 		MIN_ANGLE_FOR_SPEED_LIMITING, MAX_ANGLE_FOR_SPEED_LIMITING, MIN_LOWERING_SPEED_COEFFICIENT);
-	float tmpWideMultiplier = FindSpeedMultiplier(
+	Real tmpWideMultiplier = FindSpeedMultiplier(
 		CGeneral::GetATanOfXY(currentPathLinkForward.x, currentPathLinkForward.y) -
 		CGeneral::GetATanOfXY(nextPathLinkForwardX, nextPathLinkForwardY),
 		MIN_ANGLE_FOR_SPEED_LIMITING_BETWEEN_NODES, MAX_ANGLE_FOR_SPEED_LIMITING, MIN_LOWERING_SPEED_COEFFICIENT);
-	float speedNodesMultiplier;
+	Real speedNodesMultiplier;
 	if (scalarDistanceToNextNode > DISTANCE_TO_NEXT_NODE_TO_CONSIDER_SLOWING_DOWN || pVehicle->AutoPilot.m_nCruiseSpeed < 12)
 		speedNodesMultiplier = 1.0f;
 	else
 		speedNodesMultiplier = 1.0f -
 			(1.0f - scalarDistanceToNextNode / DISTANCE_TO_NEXT_NODE_TO_CONSIDER_SLOWING_DOWN) *
 			(1.0f - tmpWideMultiplier);
-	float speedMultiplier = Min(speedStyleMultiplier, Min(speedAngleMultiplier, speedNodesMultiplier));
-	float speed = pVehicle->AutoPilot.m_nCruiseSpeed * speedMultiplier;
-	float speedDifference = speed - currentForwardSpeed;
+	Real speedMultiplier = Min(speedStyleMultiplier, Min(speedAngleMultiplier, speedNodesMultiplier));
+	Real speed = pVehicle->AutoPilot.m_nCruiseSpeed * speedMultiplier;
+	Real speedDifference = speed - currentForwardSpeed;
 	if (speed < 0.05f && speedDifference < 0.03f){
 		*pBrake = 1.0f;
 		*pAccel = 0.0f;
@@ -2405,26 +2405,26 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSwerv
 	*pHandbrake = false;
 }
 
-void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle* pVehicle, CPhysical* pTarget, float targetX, float targetY, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
+void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle* pVehicle, CPhysical* pTarget, Real targetX, Real targetY, Real* pSwerve, Real* pAccel, Real* pBrake, bool* pHandbrake)
 {
 	*pHandbrake = false;
 	CVector2D forward = pVehicle->GetForward();
 	forward.NormaliseSafe();
-	float angleToTarget = CGeneral::GetATanOfXY(targetX - pVehicle->GetPosition().x, targetY - pVehicle->GetPosition().y);
-	float angleForward = CGeneral::GetATanOfXY(forward.x, forward.y);
+	Real angleToTarget = CGeneral::GetATanOfXY(targetX - pVehicle->GetPosition().x, targetY - pVehicle->GetPosition().y);
+	Real angleForward = CGeneral::GetATanOfXY(forward.x, forward.y);
 	if (pVehicle->AutoPilot.m_nDrivingStyle == DRIVINGSTYLE_AVOID_CARS)
 		angleToTarget = FindAngleToWeaveThroughTraffic(pVehicle, pTarget, angleToTarget, angleForward);
-	float steerAngle = LimitRadianAngle(angleToTarget - angleForward);
+	Real steerAngle = LimitRadianAngle(angleToTarget - angleForward);
 	if (pVehicle->GetMoveSpeed().Magnitude() > MIN_SPEED_TO_APPLY_HANDBRAKE)
 		if (ABS(steerAngle) > MIN_ANGLE_TO_APPLY_HANDBRAKE)
 			*pHandbrake = true;
-	float maxAngle = FindMaxSteerAngle(pVehicle);
+	Real maxAngle = FindMaxSteerAngle(pVehicle);
 	steerAngle = Min(maxAngle, Max(-maxAngle, steerAngle));
-	float speedMultiplier = FindSpeedMultiplier(CGeneral::GetATanOfXY(targetX - pVehicle->GetPosition().x, targetY - pVehicle->GetPosition().y) - angleForward,
+	Real speedMultiplier = FindSpeedMultiplier(CGeneral::GetATanOfXY(targetX - pVehicle->GetPosition().x, targetY - pVehicle->GetPosition().y) - angleForward,
 		MIN_ANGLE_FOR_SPEED_LIMITING, MAX_ANGLE_FOR_SPEED_LIMITING, MIN_LOWERING_SPEED_COEFFICIENT);
-	float speedTarget = pVehicle->AutoPilot.m_nCruiseSpeed * speedMultiplier;
-	float currentSpeed = pVehicle->GetMoveSpeed().Magnitude() * GAME_SPEED_TO_CARAI_SPEED;
-	float speedDiff = speedTarget - currentSpeed;
+	Real speedTarget = pVehicle->AutoPilot.m_nCruiseSpeed * speedMultiplier;
+	Real currentSpeed = pVehicle->GetMoveSpeed().Magnitude() * GAME_SPEED_TO_CARAI_SPEED;
+	Real speedDiff = speedTarget - currentSpeed;
 	if (speedDiff <= 0.0f){
 		*pAccel = 0.0f;
 		*pBrake = Min(0.5f, -speedDiff * 0.05f);
@@ -2438,35 +2438,35 @@ void CCarCtrl::SteerAICarWithPhysicsHeadingForTarget(CVehicle* pVehicle, CPhysic
 	*pSwerve = steerAngle;
 }
 
-void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle* pVehicle, float targetX, float targetY, float targetSpeedX, float targetSpeedY, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
+void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget(CVehicle* pVehicle, Real targetX, Real targetY, Real targetSpeedX, Real targetSpeedY, Real* pSwerve, Real* pAccel, Real* pBrake, bool* pHandbrake)
 {
 	CVector2D targetPos(targetX, targetY);
 	CVector2D offset(targetSpeedX, targetSpeedY);
-	float trajectoryLen = offset.Magnitude();
+	Real trajectoryLen = offset.Magnitude();
 	if (trajectoryLen > MAX_SPEED_TO_ACCOUNT_IN_INTERCEPTING)
 		offset *= MAX_SPEED_TO_ACCOUNT_IN_INTERCEPTING / trajectoryLen;
 	targetPos += offset * GAME_SPEED_TO_CARAI_SPEED;
 	pVehicle->AutoPilot.m_nDrivingStyle = DRIVINGSTYLE_AVOID_CARS;
 	SteerAICarWithPhysicsHeadingForTarget(pVehicle, nil, targetPos.x, targetPos.y, pSwerve, pAccel, pBrake, pHandbrake);
-	if ((targetPos - pVehicle->GetPosition()).MagnitudeSqr() < SQR(DISTANCE_TO_SWITCH_FROM_BLOCK_TO_STOP))
+	if ((targetPos - pVehicle->GetPosition()).MagnitudeSqr() < SqrWide(DISTANCE_TO_SWITCH_FROM_BLOCK_TO_STOP))
 		pVehicle->AutoPilot.m_nCarMission = (pVehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_CLOSE) ?
 			MISSION_BLOCKCAR_HANDBRAKESTOP : MISSION_BLOCKPLAYER_HANDBRAKESTOP;
 }
-void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle, float targetX, float targetY, float targetSpeedX, float targetSpeedY, float* pSwerve, float* pAccel, float* pBrake, bool* pHandbrake)
+void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle, Real targetX, Real targetY, Real targetSpeedX, Real targetSpeedY, Real* pSwerve, Real* pAccel, Real* pBrake, bool* pHandbrake)
 {
 	*pSwerve = 0.0f;
 	*pAccel = 0.0f;
 	*pBrake = 1.0f;
 	*pHandbrake = true;
-	float distanceToTargetSqr = (CVector2D(targetX, targetY) - pVehicle->GetPosition()).MagnitudeSqr();
+	Wide distanceToTargetSqr = (CVector2D(targetX, targetY) - pVehicle->GetPosition()).MagnitudeSqr();
 	if (distanceToTargetSqr > SQR(DISTANCE_TO_SWITCH_FROM_STOP_TO_BLOCK)){
 		pVehicle->AutoPilot.m_nCarMission = (pVehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_HANDBRAKESTOP) ?
 			MISSION_BLOCKCAR_CLOSE : MISSION_BLOCKPLAYER_CLOSE;
 		return;
 	}
 	if (pVehicle->AutoPilot.m_nCarMission == MISSION_BLOCKCAR_HANDBRAKESTOP){
-		if (((CVector2D)pVehicle->GetMoveSpeed()).MagnitudeSqr() < SQR(0.01f) &&
-		  CVector2D(targetSpeedX, targetSpeedY).MagnitudeSqr() < SQR(0.02f) &&
+		if (((CVector2D)pVehicle->GetMoveSpeed()).MagnitudeSqr() < SqrWide(0.01f) &&
+		  CVector2D(targetSpeedX, targetSpeedY).MagnitudeSqr() < SqrWide(0.02f) &&
 		  pVehicle->bIsLawEnforcer){
 			CCarAI::TellOccupantsToLeaveCar(pVehicle);
 			pVehicle->AutoPilot.m_nCruiseSpeed = 0;
@@ -2493,22 +2493,22 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle* pVehicle,
 	}
 }
 
-void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CBoat* pBoat, float targetX, float targetY, float* pSwerve, float* pAccel, float* pBrake)
+void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CBoat* pBoat, Real targetX, Real targetY, Real* pSwerve, Real* pAccel, Real* pBrake)
 {
 	CVector2D forward(pBoat->GetForward());
 	forward.NormaliseSafe();
 	CVector2D distanceToTarget = CVector2D(targetX, targetY) - pBoat->GetPosition();
-	float angleToTarget = CGeneral::GetATanOfXY(distanceToTarget.x, distanceToTarget.y);
-	float angleForward = CGeneral::GetATanOfXY(forward.x, forward.y);
-	float angleDiff = LimitRadianAngle(angleToTarget - angleForward);
+	Real angleToTarget = CGeneral::GetATanOfXY(distanceToTarget.x, distanceToTarget.y);
+	Real angleForward = CGeneral::GetATanOfXY(forward.x, forward.y);
+	Real angleDiff = LimitRadianAngle(angleToTarget - angleForward);
 	angleDiff = Min(DEFAULT_MAX_STEER_ANGLE, Max(-DEFAULT_MAX_STEER_ANGLE, angleDiff));
-	float currentSpeed = pBoat->GetMoveSpeed().Magnitude2D(); // +0.0f for some reason
-	float speedDiff = pBoat->AutoPilot.m_nCruiseSpeed - currentSpeed * 60.0f;
+	Real currentSpeed = pBoat->GetMoveSpeed().Magnitude2D(); // +0.0f for some reason
+	Real speedDiff = pBoat->AutoPilot.m_nCruiseSpeed - currentSpeed * 60.0f;
 	if (speedDiff > 0.0f){
-		float accRemaining = speedDiff / pBoat->AutoPilot.m_nCruiseSpeed;
+		Real accRemaining = speedDiff / pBoat->AutoPilot.m_nCruiseSpeed;
 		*pAccel = (accRemaining > 0.25f) ? 1.0f : 1.0f - (0.25f - accRemaining) * 4.0f;
 	}else
-		*pAccel = (speedDiff < -5.0f) ? -0.2f : -0.1f;
+		*pAccel = (speedDiff < -5.0f) ? Real(-0.2f) : Real(-0.1f);
 	*pBrake = 0.0f;
 	*pSwerve = angleDiff;
 }
@@ -2581,11 +2581,11 @@ void CCarCtrl::JoinCarWithRoadSystem(CVehicle* pVehicle)
 	int nodeId = ThePaths.FindNodeClosestToCoorsFavourDirection(pVehicle->GetPosition(), 0, pVehicle->GetForward().x, pVehicle->GetForward().y);
 	CPathNode* pNode = &ThePaths.m_pathNodes[nodeId];
 	int prevNodeId = -1;
-	float minDistance = 999999.9f;
+	Real minDistance = 999999.9f;
 	for (int i = 0; i < pNode->numLinks; i++){
 		int candidateId = ThePaths.ConnectedNode(i + pNode->firstLink);
 		CPathNode* pCandidateNode = &ThePaths.m_pathNodes[candidateId];
-		float distance = (pCandidateNode->GetPosition() - pNode->GetPosition()).Magnitude2D();
+		Real distance = (pCandidateNode->GetPosition() - pNode->GetPosition()).Magnitude2D();
 		if (distance < minDistance){
 			minDistance = distance;
 			prevNodeId = candidateId;
@@ -2669,7 +2669,7 @@ void CCarCtrl::GenerateEmergencyServicesCar(void)
 			if (CStreaming::HasModelLoaded(MI_AMBULAN))
 				CStreaming::SetModelIsDeletable(MI_MEDIC);
 		}else{
-			float distance = 30.0f;
+			Real distance = 30.0f;
 			CAccident* pNearestAccident = gAccidentManager.FindNearestAccident(FindPlayerCoors(), &distance);
 			if (pNearestAccident){
 				if (CountCarsOfType(MI_AMBULAN) < 2 && CTimer::GetTimeInMilliseconds() > LastTimeAmbulanceCreated + 30000){
@@ -2688,7 +2688,7 @@ void CCarCtrl::GenerateEmergencyServicesCar(void)
 			if (CStreaming::HasModelLoaded(MI_FIRETRUCK))
 				CStreaming::SetModelIsDeletable(MI_FIREMAN);
 		}else{
-			float distance = 30.0f;
+			Real distance = 30.0f;
 			CFire* pNearestFire = gFireManager.FindNearestFire(FindPlayerCoors(), &distance);
 			if (pNearestFire) {
 				if (CountCarsOfType(MI_FIRETRUCK) < 2 && CTimer::GetTimeInMilliseconds() > LastTimeFireTruckCreated + 35000){
@@ -2711,7 +2711,7 @@ bool CCarCtrl::GenerateOneEmergencyServicesCar(uint32 mi, CVector vecPos)
 	int attempts = 0;
 	CVector spawnPos;
 	int32 curNode, nextNode;
-	float posBetweenNodes;
+	Real posBetweenNodes;
 	while (!created && attempts < 5){
 		if (ThePaths.NewGenerateCarCreationCoors(pPlayerPos.x, pPlayerPos.y, 0.707f, 0.707f,
 		  120.0f, -1.0f, true, &spawnPos, &curNode, &nextNode, &posBetweenNodes, false)){
@@ -2737,7 +2737,7 @@ bool CCarCtrl::GenerateOneEmergencyServicesCar(uint32 mi, CVector vecPos)
 	pVehicle->GetRight() = CVector(direction.y, -direction.x, 0.0f);
 	pVehicle->GetUp() = CVector(0.0f, 0.0f, 1.0f);
 	spawnPos.z = posBetweenNodes * ThePaths.m_pathNodes[curNode].GetZ() + (1.0f - posBetweenNodes) * ThePaths.m_pathNodes[nextNode].GetZ();
-	float groundZ = INFINITE_Z;
+	Real groundZ = INFINITE_Z;
 	CColPoint colPoint;
 	CEntity* pEntity;
 	if (CWorld::ProcessVerticalLine(spawnPos, 1000.0f, colPoint, pEntity, true, false, false, false, true, false, nil))
@@ -2817,7 +2817,7 @@ bool CCarCtrl::ThisRoadObjectCouldMove(int16 mi)
 	return mi == MI_BRIDGELIFT || mi == MI_BRIDGEROADSEGMENT;
 }
 
-bool CCarCtrl::MapCouldMoveInThisArea(float x, float y)
+bool CCarCtrl::MapCouldMoveInThisArea(Real x, Real y)
 {
 	// bridge moves up and down
 	return x > -342.0f && x < -219.0f &&

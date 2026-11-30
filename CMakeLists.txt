@@ -1,0 +1,83 @@
+# GTA III for the Nokia N-Gage - top-level build.
+#
+#   With the preset (CMakePresets.json, needs NGAGESDK in the environment):
+#     cmake --preset ngage
+#     cmake --build out/build/ngage
+#   or by hand:
+#     cmake -G Ninja -S projects/gta3 -B build-gta3 \
+#           -DCMAKE_TOOLCHAIN_FILE=$NGAGESDK/cmake/ngage-toolchain.cmake
+#     cmake --build build-gta3
+#
+# Targets (N-Gage toolchain):
+#   gta3_fx        fixed-point core + math layer          (ngage/)
+#   gta3_render    geometry front end for NRenderer       (ngage/)
+#   gta3fxcheck    on-device self test, E:\gta3fx.txt     (ngage/)
+#   gta3_engine    converted engine files (static lib; not linked into a game yet)
+#   gta3glbench    GLES rendering benchmark, E:\gta3gl.txt  (bench/gles)
+#   gta3nrbench    NRenderer benchmark, E:\gta3nr.txt      (bench/nrenderer)
+#
+# Without the toolchain file this configures the host tests only (ngage/,
+# test_fx / test_math / test_render; the engine tests are scripts in tests/ngage).
+cmake_minimum_required(VERSION 3.16)
+
+# The engine is C++20; the toolchain's default C++ backend (GCC 2.9x) cannot
+# compile it. The toolchain picks the C++ compiler while project() runs, so the
+# clang backend must be selected BEFORE project(). Code that derives from
+# Symbian classes is compiled with GCC2 per file (ngage_gcc2_sources).
+set(NGAGE_CXX_BACKEND clang CACHE STRING "C++ compiler backend: gcc2 or clang" FORCE)
+
+project(gta3 C CXX)
+
+set(GTA3_ROOT "${CMAKE_CURRENT_SOURCE_DIR}")
+
+if(NOT NGAGESDK)
+  message(STATUS "gta3: no N-Gage toolchain - configuring the host tests only (ngage/)")
+  add_subdirectory(ngage)
+  return()
+endif()
+
+if(CMAKE_CXX_COMPILER MATCHES "g\\+\\+2")
+  message(FATAL_ERROR
+    "C++ is still being compiled by GCC2 (${CMAKE_CXX_COMPILER}). This build directory was "
+    "configured before the clang backend was selected: delete it and configure again.")
+endif()
+
+option(GTA3_BUILD_ENGINE     "Build gta3_engine (converted engine files)" ON)
+option(GTA3_BUILD_BENCHMARKS "Build the GLES and NRenderer benchmarks"   ON)
+
+# Fixed-point core, geometry front end, on-device self test
+add_subdirectory(ngage)
+
+if(GTA3_BUILD_BENCHMARKS)
+  add_subdirectory(bench/gles)
+  add_subdirectory(bench/nrenderer)
+endif()
+
+if(GTA3_BUILD_ENGINE)
+  include(ngage/engine_sources.cmake)
+  list(TRANSFORM GTA3_ENGINE_SOURCES PREPEND "${GTA3_ROOT}/")
+  add_library(gta3_engine STATIC ${GTA3_ENGINE_SOURCES})
+  set_target_properties(gta3_engine PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS ON)
+
+  # Same include set as liberty/common.mk (Dreamcast build), with the N-Gage
+  # math layer FIRST so it shadows src/liberty/math (gta3_fx exports it too).
+  set(_eng "${GTA3_ROOT}/src/liberty")
+  target_include_directories(gta3_engine BEFORE PRIVATE
+    ${GTA3_ROOT}/src/ngage/math
+    ${GTA3_ROOT}/src/ngage/fx
+    # minimal C++ std headers: the toolchain builds C++ with -nostdinc++
+    ${GTA3_ROOT}/src/ngage/cxxstd)
+  target_include_directories(gta3_engine PRIVATE
+    ${_eng}/animation ${_eng}/audio ${_eng}/buildings ${_eng}/collision ${_eng}/control
+    ${_eng}/core ${_eng}/entities ${_eng}/extras ${_eng}/fakerw ${_eng}/math ${_eng}/modelinfo
+    ${_eng}/objects ${_eng}/peds ${_eng}/renderer ${_eng}/rw ${_eng}/save ${_eng}/skel
+    ${_eng}/text ${_eng}/vehicles ${_eng}/weapons
+    ${GTA3_ROOT}/vendor/librw/src ${GTA3_ROOT}/vendor/librw ${GTA3_ROOT}/vendor/miniLZO
+    ${GTA3_ROOT}/src/common ${GTA3_ROOT})
+  target_compile_definitions(gta3_engine PRIVATE GTA_NGAGE NGAGE LIBRW RW_NGAGE)
+  # No floats may reach generated code: soft-float promotion is an error, and a
+  # run-time float reaching fx::Real is already a compile error (consteval).
+  # ARM state for SMULL/UMULL; the driver adds -fno-exceptions/-fno-rtti for C++.
+  target_compile_options(gta3_engine PRIVATE -Werror=double-promotion -marm -Os)
+  target_link_libraries(gta3_engine PUBLIC gta3_fx)
+endif()

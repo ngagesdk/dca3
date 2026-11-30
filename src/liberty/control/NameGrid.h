@@ -6,8 +6,8 @@ class CPlayerName
 {
 	friend class CGrid;
 
-	float x;
-	float y;
+	Real x;
+	Real y;
 	wchar unk_8[34];
 	int unk_4c;
 public:
@@ -34,8 +34,8 @@ class CGrid
 	int unk_int1;
 	int unk_int2;
 	int unk_int3;
-	float unk_float1;
-	float unk_float2;
+	Real unk_float1;
+	Real unk_float2;
 	CPlayerName playerName;
 	char unk2[4];
 	char unk3[4];

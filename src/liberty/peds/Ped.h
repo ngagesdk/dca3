@@ -77,10 +77,10 @@ enum FightMoveHitLevel
 struct FightMove
 {
 	AnimationId animId;
-	float startFireTime;
-	float endFireTime;
-	float comboFollowOnTime;
-	float strikeRadius;
+	Real startFireTime;
+	Real endFireTime;
+	Real comboFollowOnTime;
+	Real strikeRadius;
 	uint8 hitLevel; // FightMoveHitLevel
 	uint8 damage;
 	uint8 flags;
@@ -302,7 +302,7 @@ class CPed : public CPhysical
 public:
 	// 0x128
 	CStoredCollPoly m_collPoly;
-	float m_fCollisionSpeed;
+	Real m_fCollisionSpeed;
 
 	// cf. https://github.com/DK22Pac/plugin-sdk/blob/master/plugin_sa/game_sa/CPed.h from R*
 	uint32 bIsStanding : 1;
@@ -404,7 +404,7 @@ public:
 	CVector2D m_eventOrThreat;
 	uint32 m_eventType;
 	CEntity* m_pEventEntity;
-	float m_fAngleToEvent;
+	Real m_fAngleToEvent;
 	AnimBlendFrameData *m_pFrames[PED_NODE_MAX];
 #ifdef PED_SKIN
 	// stored inside the clump with non-skin ped
@@ -415,8 +415,8 @@ public:
 	CVector2D m_vecAnimMoveDelta;
 	CVector m_vecOffsetSeek;
 	CPedIK m_pedIK; 
-	float m_actionX;
-	float m_actionY;
+	Real m_actionX;
+	Real m_actionY;
 	uint32 m_nPedStateTimer;
 	PedState m_nPedState;
 	PedState m_nLastPedState;
@@ -433,17 +433,17 @@ public:
 public:
 	CPathNode *m_pLastPathNode;
 	CPathNode *m_pNextPathNode;
-	float m_fHealth;
-	float m_fArmour;
+	Real m_fHealth;
+	Real m_fArmour;
 	int16 m_routeLastPoint;
 	uint16 m_routeStartPoint;
 	int16 m_routePointsPassed;
 	int16 m_routeType;	// See PedRouteType
 	int16 m_routePointsBeingPassed;
 	CVector2D m_moved;
-	float m_fRotationCur;
-	float m_fRotationDest;
-	float m_headingRate;
+	Real m_fRotationCur;
+	Real m_fRotationDest;
+	Real m_headingRate;
 	uint16 m_vehDoor;
 	int16 m_walkAroundType;
 	CPhysical *m_pCurrentPhysSurface;
@@ -453,7 +453,7 @@ public:
 	CEntity *m_pSeekTarget;
 	CVehicle *m_pMyVehicle;
 	bool bInVehicle;
-	float m_distanceToCountSeekDone;
+	Real m_distanceToCountSeekDone;
 	bool bRunningToPhone;
 	int16 m_phoneId;
 #ifdef PEDS_REPORT_CRIMES_ON_PHONE
@@ -465,8 +465,8 @@ public:
 	CAccident *m_lastAccident;
 	uint32 m_nPedType;
 	CPedStats *m_pedStats;
-	float m_fleeFromPosX;
-	float m_fleeFromPosY;
+	Real m_fleeFromPosX;
+	Real m_fleeFromPosY;
 	CEntity *m_fleeFrom;
 	uint32 m_fleeTimer;
 	CEntity* m_collidingEntityWhileFleeing;
@@ -489,7 +489,7 @@ public:
 	bool m_takeAStepAfterAttack;
 	CFire *m_pFire;
 	CEntity *m_pLookTarget;
-	float m_fLookDirection;
+	Real m_fLookDirection;
 	int32 m_wepModelID;
 	uint32 m_leaveCarTimer;
 	uint32 m_getUpTimer;
@@ -513,7 +513,7 @@ public:
 	uint16 m_lastQueuedSound;
 	uint16 m_queuedSound;
 	CVector m_vecSeekPosEx; // used for OBJECTIVE_GUARD_SPOT
-	float m_distanceToCountSeekDoneEx; // used for OBJECTIVE_GUARD_SPOT
+	Real m_distanceToCountSeekDoneEx; // used for OBJECTIVE_GUARD_SPOT
 
 	static void *operator new(size_t) throw();
 	static void *operator new(size_t, int) throw();
@@ -537,12 +537,12 @@ public:
 
 	void AddWeaponModel(int id);
 	void AimGun(void);
-	void KillPedWithCar(CVehicle *veh, float impulse);
+	void KillPedWithCar(CVehicle *veh, Real impulse);
 	void Say(uint16 audio);
 	void SetLookFlag(CEntity *target, bool keepTryingToLook);
-	void SetLookFlag(float direction, bool keepTryingToLook);
+	void SetLookFlag(Real direction, bool keepTryingToLook);
 	void SetLookTimer(int time);
-	void SetDie(AnimationId anim, float arg1, float arg2);
+	void SetDie(AnimationId anim, Real arg1, Real arg2);
 	void SetDead(void);
 	void ApplyHeadShot(eWeaponType weaponType, CVector pos, bool evenOnPlayer);
 	void RemoveBodyPart(PedNode nodeId, int8 direction);
@@ -553,7 +553,7 @@ public:
 	void ClearLookFlag(void);
 	void RestorePreviousState(void);
 	void ClearAttack(void);
-	bool IsPedHeadAbovePos(float zOffset);
+	bool IsPedHeadAbovePos(Real zOffset);
 	void RemoveWeaponModel(int modelId);
 	void SetCurrentWeapon(uint32 weaponType);
 	void Duck(void);
@@ -568,9 +568,9 @@ public:
 	void BuildPedLists(void);
 	uint32 GiveWeapon(eWeaponType weaponType, uint32 ammo);
 	void CalculateNewOrientation(void);
-	float WorkOutHeadingForMovingFirstPerson(float);
+	Real WorkOutHeadingForMovingFirstPerson(Real);
 	void CalculateNewVelocity(void);
-	bool CanSeeEntity(CEntity*, float threshold = CAN_SEE_ENTITY_ANGLE_THRESHOLD);
+	bool CanSeeEntity(CEntity*, Real threshold = CAN_SEE_ENTITY_ANGLE_THRESHOLD);
 	void RestorePreviousObjective(void);
 	void SetIdle(void);
 #ifdef _MSC_VER
@@ -582,7 +582,7 @@ public:
 	void SetObjective(eObjective);
 	void SetObjective(eObjective, int16, int16);
 	void SetObjective(eObjective, CVector);
-	void SetObjective(eObjective, CVector, float);
+	void SetObjective(eObjective, CVector, Real);
 	void ClearChat(void);
 	void InformMyGangOfAttack(CEntity*);
 	void ReactToAttack(CEntity*);
@@ -591,8 +591,8 @@ public:
 	bool TurnBody(void);
 	void Chat(void);
 	void CheckAroundForPossibleCollisions(void);
-	void SetSeek(CVector, float);
-	void SetSeek(CEntity*, float);
+	void SetSeek(CVector, Real);
+	void SetSeek(CEntity*, Real);
 	bool MakePhonecall(void);
 	bool FacePhone(void);
 	CPed *CheckForDeadPeds(void);
@@ -611,7 +611,7 @@ public:
 	void ClearAttackByRemovingAnim(void);
 	void SetStoredState(void);
 	void StopNonPartialAnims(void);
-	bool InflictDamage(CEntity*, eWeaponType, float, ePedPieceTypes, uint8);
+	bool InflictDamage(CEntity*, eWeaponType, Real, ePedPieceTypes, uint8);
 	void ClearFlee(void);
 	void ClearFall(void);
 	void SetGetUp(void);
@@ -625,7 +625,7 @@ public:
 	void RestoreGunPosition(void);
 	void RestoreHeadingRate(void);
 	void SetAimFlag(CEntity* to);
-	void SetAimFlag(float angle);
+	void SetAimFlag(Real angle);
 	void SetAmmo(eWeaponType weaponType, uint32 ammo);
 	void SetEvasiveStep(CPhysical*, uint8);
 	void GrantAmmo(eWeaponType, uint32);
@@ -674,14 +674,14 @@ public:
 	uint8 GetPedRadioCategory(uint32);
 	int GetWeaponSlot(eWeaponType);
 	void GoToNearestDoor(CVehicle*);
-	bool HaveReachedNextPointOnRoute(float);
+	bool HaveReachedNextPointOnRoute(Real);
 	void Idle(void);
 	void InTheAir(void);
 	void SetLanding(void);
 	void InvestigateEvent(void);
 	bool IsPedDoingDriveByShooting(void);
 	bool IsRoomToBeCarJacked(void);
-	void SetInvestigateEvent(eEventType, CVector2D, float, uint16, float);
+	void SetInvestigateEvent(eEventType, CVector2D, Real, uint16, Real);
 	bool LookForInterestingNodes(void);
 	void LookForSexyCars(void);
 	void LookForSexyPeds(void);
@@ -716,8 +716,8 @@ public:
 	void SetExitBoat(CVehicle*);
 
 	// Static methods
-	static CVector GetLocalPositionToOpenCarDoor(CVehicle *veh, uint32 component, float offset);
-	static CVector GetPositionToOpenCarDoor(CVehicle *veh, uint32 component, float seatPosMult);
+	static CVector GetLocalPositionToOpenCarDoor(CVehicle *veh, uint32 component, Real offset);
+	static CVector GetPositionToOpenCarDoor(CVehicle *veh, uint32 component, Real seatPosMult);
 	static CVector GetPositionToOpenCarDoor(CVehicle* veh, uint32 component);
 	static void Initialise(void);
 	static void SetAnimOffsetForEnterOrExitVehicle(void);
@@ -930,9 +930,9 @@ public:
 	// Mobile things
 	void DebugDrawPedDestination(CPed *, int, int);
 	void DebugDrawPedDesiredHeading(CPed *, int, int);
-	void DebugDrawCollisionRadius(float, float, float, float, int);
-	void DebugDrawVisionRange(CVector, float);
-	void DebugDrawVisionSimple(CVector, float);
+	void DebugDrawCollisionRadius(Real, Real, Real, Real, int);
+	void DebugDrawVisionRange(CVector, Real);
+	void DebugDrawVisionSimple(CVector, Real);
 	void DebugDrawLook();
 	void DebugDrawPedPsyche();
 	void DebugDrawDebugLines();

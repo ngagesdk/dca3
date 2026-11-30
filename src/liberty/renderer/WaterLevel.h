@@ -69,7 +69,7 @@ extern bool gbDontRenderWater;
 class CWaterLevel
 {
 	static int32       ms_nNoOfWaterLevels;
-	static float       ms_aWaterZs[48];
+	static Real       ms_aWaterZs[48];
 	static CRect       ms_aWaterRects[48];
 	static int8        aWaterBlockList[MAX_LARGE_SECTORS][MAX_LARGE_SECTORS];
 	static int8        aWaterFineBlockList[MAX_SMALL_SECTORS][MAX_SMALL_SECTORS];
@@ -83,20 +83,20 @@ public:
 	static void    Shutdown();
 	static void    CreateWavyAtomic();
 	static void    DestroyWavyAtomic();
-	static void    AddWaterLevel(float fXLeft, float fYBottom, float fXRight, float fYTop, float fLevel);
-	static bool    WaterLevelAccordingToRectangles(float fX, float fY, float *pfOutLevel = nil);
+	static void    AddWaterLevel(Real fXLeft, Real fYBottom, Real fXRight, Real fYTop, Real fLevel);
+	static bool    WaterLevelAccordingToRectangles(Real fX, Real fY, Real *pfOutLevel = nil);
 	static bool    TestVisibilityForFineWaterBlocks(const CVector &worldPos);
 	static void    RemoveIsolatedWater();
-	static bool    GetWaterLevel(float fX, float fY, float fZ, float *pfOutLevel, bool bDontCheckZ);
-	static bool    GetWaterLevel(CVector coors, float *pfOutLevel, bool bDontCheckZ) { return GetWaterLevel(coors.x, coors.y, coors.z, pfOutLevel, bDontCheckZ); }
-	static bool    GetWaterLevelNoWaves(float fX, float fY, float fZ, float *pfOutLevel);
+	static bool    GetWaterLevel(Real fX, Real fY, Real fZ, Real *pfOutLevel, bool bDontCheckZ);
+	static bool    GetWaterLevel(CVector coors, Real *pfOutLevel, bool bDontCheckZ) { return GetWaterLevel(coors.x, coors.y, coors.z, pfOutLevel, bDontCheckZ); }
+	static bool    GetWaterLevelNoWaves(Real fX, Real fY, Real fZ, Real *pfOutLevel);
 	static void    RenderWater();
-	static void    RenderOneFlatSmallWaterPoly    (float fX, float fY, float fZ, RwRGBA const &color);
-	static void    RenderOneFlatLargeWaterPoly    (float fX, float fY, float fZ, RwRGBA const &color);	
-	static void    RenderOneFlatHugeWaterPoly     (float fX, float fY, float fZ, RwRGBA const &color);
-	static void    RenderOneFlatExtraHugeWaterPoly(float fX, float fY, float fZ, RwRGBA const &color);
-	static void    RenderOneWavySector            (float fX, float fY, float fZ, RwRGBA const &color, bool bUnk = false);
-	static float   CalcDistanceToWater(float fX, float fY);
+	static void    RenderOneFlatSmallWaterPoly    (Real fX, Real fY, Real fZ, RwRGBA const &color);
+	static void    RenderOneFlatLargeWaterPoly    (Real fX, Real fY, Real fZ, RwRGBA const &color);	
+	static void    RenderOneFlatHugeWaterPoly     (Real fX, Real fY, Real fZ, RwRGBA const &color);
+	static void    RenderOneFlatExtraHugeWaterPoly(Real fX, Real fY, Real fZ, RwRGBA const &color);
+	static void    RenderOneWavySector            (Real fX, Real fY, Real fZ, RwRGBA const &color, bool bUnk = false);
+	static Real   CalcDistanceToWater(Real fX, Real fY);
 	static void    RenderAndEmptyRenderBuffer();	
 	static void    AllocateBoatWakeArray();
 	static void    FreeBoatWakeArray();

@@ -15,12 +15,12 @@ class CZone
 {
 public:
 	char       name[8];
-	float      minx;
-	float      miny;
-	float      minz;
-	float      maxx;
-	float      maxy;
-	float      maxz;
+	Real      minx;
+	Real      miny;
+	Real      minz;
+	Real      maxx;
+	Real      maxy;
+	Real      maxz;
 	eZoneType  type;
 	eLevelName level;
 	int16      zoneinfoDay;
@@ -68,12 +68,12 @@ public:
 	static void Init(void);
 	static void Update(void);
 	static void CreateZone(char *name, eZoneType type,
-	                       float minx, float miny, float minz,
-	                       float maxx, float maxy, float maxz,
+	                       Real minx, Real miny, Real minz,
+	                       Real maxx, Real maxy, Real maxz,
 	                       eLevelName level);
 	static void CreateMapZone(char *name, eZoneType type,
-	                          float minx, float miny, float minz,
-	                          float maxx, float maxy, float maxz,
+	                          Real minx, Real miny, Real minz,
+	                          Real maxx, Real maxy, Real maxz,
 	                          eLevelName level);
 	static CZone *GetZone(uint16 i) { return &ZoneArray[i]; }
 	static CZone *GetAudioZone(uint16 i) { return &ZoneArray[AudioZoneArray[i]]; }

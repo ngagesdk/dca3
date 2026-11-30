@@ -49,9 +49,9 @@ CWeaponInfo::Initialise(void)
 void
 CWeaponInfo::LoadWeaponData(void)
 {
-	float spread, speed, lifeSpan, radius;
-	float range, fireOffsetX, fireOffsetY, fireOffsetZ;
-	float delayBetweenAnimAndFire, delayBetweenAnim2AndFire, animLoopStart, animLoopEnd;
+	Real spread, speed, lifeSpan, radius;
+	Real range, fireOffsetX, fireOffsetY, fireOffsetZ;
+	Real delayBetweenAnimAndFire, delayBetweenAnim2AndFire, animLoopStart, animLoopEnd;
 	int flags, ammoAmount, damage, reload, weaponType;
 	int firingRate, modelId;
 	char line[256], weaponName[32], fireType[32];
@@ -97,7 +97,7 @@ CWeaponInfo::LoadWeaponData(void)
 		fireOffsetY = 0.0f;
 		fireOffsetZ = 0.0f;
 		animId = ANIM_STD_WALK;
-		sscanf(
+		ScanReals(
 			&line[lp],
 			"%s %s %f %d %d %d %d %f %f %f %f %f %f %f %s %s %f %f %f %f %d %d",
 			weaponName,

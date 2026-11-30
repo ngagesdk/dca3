@@ -9,23 +9,23 @@ class CAnimBlendNode
 {
 public:
 	// for slerp
-	float theta;		// angle between quaternions
-	float invSin;		// 1/Sin(theta)
+	Real theta;		// angle between quaternions
+	Real invSin;		// 1/Sin(theta)
 	// indices into array in sequence
 	int32 frameA;		// next key frame
-	float remainingTime;	// time until frames have to advance
+	Real remainingTime;	// time until frames have to advance
 	CAnimBlendPlayer* player;
 	CAnimBlendSequence *sequence;
 	CAnimBlendAssociation *association;
 
 	void Init(void);
 	void Destroy(void);
-	bool Update(CVector &trans, CQuaternion &rot, float weight);
+	bool Update(CVector &trans, CQuaternion &rot, Real weight);
 	bool NextKeyFrame(void);
-	bool FindKeyFrame(float t);
+	bool FindKeyFrame(Real t);
 	void CalcDeltas(void);
-	void GetCurrentTranslation(CVector &trans, float weight);
-	void GetEndTranslation(CVector &trans, float weight);
+	void GetCurrentTranslation(CVector &trans, Real weight);
+	void GetEndTranslation(CVector &trans, Real weight);
 };
 
 

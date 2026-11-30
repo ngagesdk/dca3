@@ -5,7 +5,7 @@
 class CMloModelInfo : public CClumpModelInfo
 {
 public:
-	float drawDist;
+	Real drawDist;
 	int firstInstance;
 	int lastInstance;
 public:

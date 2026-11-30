@@ -5,13 +5,13 @@ class CObject;
 class CObjectInfo
 {
 public:
-	float m_fMass;
-	float m_fTurnMass;
-	float m_fAirResistance;
-	float m_fElasticity;
-	float m_fBuoyancy;
-	float m_fUprootLimit;
-	float m_fCollisionDamageMultiplier;
+	Real m_fMass;
+	Real m_fTurnMass;
+	Real m_fAirResistance;
+	Real m_fElasticity;
+	Real m_fBuoyancy;
+	Real m_fUprootLimit;
+	Real m_fCollisionDamageMultiplier;
 	uint8 m_nCollisionDamageEffect;
 	uint8 m_nSpecialCollisionResponseCases;
 	bool m_bCameraToAvoidThisObject;

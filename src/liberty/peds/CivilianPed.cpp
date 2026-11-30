@@ -60,7 +60,7 @@ CCivilianPed::CivilianAI(void)
 
 		uint32 closestThreatFlag = ScanForThreats();
 		if (closestThreatFlag == PED_FLAG_EXPLOSION) {
-			float angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+			Real angleToFace = CGeneral::GetRadianAngleBetweenPoints(
 				m_eventOrThreat.x,  m_eventOrThreat.y,
 				GetPosition().x, GetPosition().y);
 			SetLookFlag(angleToFace, true);
@@ -78,7 +78,7 @@ CCivilianPed::CivilianAI(void)
 			return;
 
 		CPed *threatPed = (CPed*)m_threatEntity;
-		float threatDistSqr = (m_threatEntity->GetPosition() - GetPosition()).MagnitudeSqr2D();
+		Wide threatDistSqr = (m_threatEntity->GetPosition() - GetPosition()).MagnitudeSqr2D();
 		if (m_pedStats->m_fear <= m_pedStats->m_lawfulness) {
 			if (m_pedStats->m_temper <= m_pedStats->m_fear) {
 				if (!threatPed->IsPlayer() || !RunToReportCrime(CRIME_POSSESSION_GUN)) {
@@ -121,7 +121,7 @@ CCivilianPed::CivilianAI(void)
 		SetLookFlag(m_threatEntity, false);
 		SetLookTimer(500);
 	} else if (closestThreatFlag == PED_FLAG_DEADPEDS) {
-		float eventDistSqr = (m_pEventEntity->GetPosition() - GetPosition()).MagnitudeSqr2D();
+		Wide eventDistSqr = (m_pEventEntity->GetPosition() - GetPosition()).MagnitudeSqr2D();
 		if (IsGangMember() && m_nPedType == ((CPed*)m_pEventEntity)->m_nPedType) {
 			if (eventDistSqr < sq(5.0f)) {
 				SetFindPathAndFlee(m_pEventEntity, 2000);
@@ -133,7 +133,7 @@ CCivilianPed::CivilianAI(void)
 			if (killerOfDeadPed && killerOfDeadPed->IsPed()) {
 				CVector killerPos = killerOfDeadPed->GetPosition();
 				CVector deadPedPos = m_pEventEntity->GetPosition();
-				if (CVector2D(killerPos - deadPedPos).MagnitudeSqr() < sq(10.0f))
+				if (CVector2D(killerPos - deadPedPos).MagnitudeSqr() < SqrWide(10.0f))
 					investigateDeadPed = false;
 			}
 
@@ -160,11 +160,11 @@ CCivilianPed::CivilianAI(void)
 		}
 	} else if (closestThreatFlag == PED_FLAG_EXPLOSION) {
 		CVector2D eventDistVec = m_eventOrThreat - GetPosition();
-		float eventDistSqr = eventDistVec.MagnitudeSqr();
+		Wide eventDistSqr = eventDistVec.MagnitudeSqr();
 		if (eventDistSqr < sq(20.0f)) {
 			Say(SOUND_PED_FLEE_SPRINT);
 			SetFlee(m_eventOrThreat, 2000);
-			float angleToFace = CGeneral::GetRadianAngleBetweenPoints(
+			Real angleToFace = CGeneral::GetRadianAngleBetweenPoints(
 				m_eventOrThreat.x, m_eventOrThreat.y,
 				GetPosition().x, GetPosition().y);
 			SetLookFlag(angleToFace, true);
@@ -175,12 +175,12 @@ CCivilianPed::CivilianAI(void)
 					SetInvestigateEvent(EVENT_EXPLOSION, m_eventOrThreat, 6.0f, 30000, 0.0f);
 
 			} else {
-				float eventHeading = CGeneral::GetRadianAngleBetweenPoints(eventDistVec.x, eventDistVec.y, 0.0f, 0.0f);
+				Real eventHeading = CGeneral::GetRadianAngleBetweenPoints(eventDistVec.x, eventDistVec.y, 0.0f, 0.0f);
 				eventHeading = CGeneral::LimitRadianAngle(eventHeading);
 				if (eventHeading < 0.0f)
 					eventHeading = eventHeading + TWOPI;
 
-				SetWanderPath(eventHeading / 8.0f);
+				SetWanderPath((int8)(int32)(eventHeading / 8.0f));
 			}
 		}
 	} else {
@@ -349,7 +349,7 @@ CCivilianPed::ProcessControl(void)
 					CWorld::ProcessVerticalLine(m_pMyVehicle->GetPosition(), -100.0f,
 						foundCol, foundEnt, true, false, false, false, false, false, nil);
 
-					if (m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr() < sq(0.01f)
+					if (m_pMyVehicle->m_vecMoveSpeed.MagnitudeSqr() < SqrWide(0.01f)
 						&& foundCol.surfaceB != SURFACE_DEFAULT && foundCol.surfaceB != SURFACE_TARMAC && foundCol.surfaceB != SURFACE_PAVEMENT) {
 
 						if (m_pMyVehicle->CarHasRoof()) {

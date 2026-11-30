@@ -12,14 +12,14 @@ bool CRestart::bFadeInAfterNextDeath;
 
 bool CRestart::bOverrideRestart;
 CVector CRestart::OverridePosition;
-float CRestart::OverrideHeading;
+Real CRestart::OverrideHeading;
 
 CVector CRestart::HospitalRestartPoints[NUM_RESTART_POINTS];
-float CRestart::HospitalRestartHeadings[NUM_RESTART_POINTS];
+Real CRestart::HospitalRestartHeadings[NUM_RESTART_POINTS];
 uint16 CRestart::NumberOfHospitalRestarts;
 
 CVector CRestart::PoliceRestartPoints[NUM_RESTART_POINTS];
-float CRestart::PoliceRestartHeadings[NUM_RESTART_POINTS];
+Real CRestart::PoliceRestartHeadings[NUM_RESTART_POINTS];
 uint16 CRestart::NumberOfPoliceRestarts;
 
 void
@@ -44,21 +44,21 @@ CRestart::Initialise()
 }
 
 void
-CRestart::AddHospitalRestartPoint(const CVector &pos, float heading)
+CRestart::AddHospitalRestartPoint(const CVector &pos, Real heading)
 {
 	HospitalRestartPoints[NumberOfHospitalRestarts] = pos;
 	HospitalRestartHeadings[NumberOfHospitalRestarts++] = heading;
 }
 
 void
-CRestart::AddPoliceRestartPoint(const CVector &pos, float heading)
+CRestart::AddPoliceRestartPoint(const CVector &pos, Real heading)
 {
 	PoliceRestartPoints[NumberOfPoliceRestarts] = pos;
 	PoliceRestartHeadings[NumberOfPoliceRestarts++] = heading;
 }
 
 void
-CRestart::OverrideNextRestart(const CVector &pos, float heading)
+CRestart::OverrideNextRestart(const CVector &pos, Real heading)
 {
 	bOverrideRestart = true;
 	OverridePosition = pos;
@@ -72,7 +72,7 @@ CRestart::CancelOverrideRestart()
 }
 
 void
-CRestart::FindClosestHospitalRestartPoint(const CVector &pos, CVector *outPos, float *outHeading)
+CRestart::FindClosestHospitalRestartPoint(const CVector &pos, CVector *outPos, Real *outHeading)
 {
 	if (bOverrideRestart) {
 		*outPos = OverridePosition;
@@ -82,13 +82,13 @@ CRestart::FindClosestHospitalRestartPoint(const CVector &pos, CVector *outPos, f
 	}
 
 	eLevelName curlevel = CTheZones::FindZoneForPoint(pos);
-	float fMinDist = SQR(4000.0f);
+	Wide fMinDist = SqrWide(4000.0f);
 	int closestPoint = NUM_RESTART_POINTS;
 
 	// find closest point on this level
 	for (int i = 0; i < NumberOfHospitalRestarts; i++) {
 		if (CTheZones::FindZoneForPoint(HospitalRestartPoints[i]) == (OverrideHospitalLevel != LEVEL_GENERIC ? OverrideHospitalLevel : curlevel)) {
-			float dist = (pos - HospitalRestartPoints[i]).MagnitudeSqr();
+			Wide dist = (pos - HospitalRestartPoints[i]).MagnitudeSqr();
 			if (fMinDist >= dist) {
 				fMinDist = dist;
 				closestPoint = i;
@@ -99,7 +99,7 @@ CRestart::FindClosestHospitalRestartPoint(const CVector &pos, CVector *outPos, f
 	// if we didn't find anything, find closest point on any level
 	if (closestPoint == NUM_RESTART_POINTS) {
 		for (int i = 0; i < NumberOfHospitalRestarts; i++) {
-			float dist = (pos - HospitalRestartPoints[i]).MagnitudeSqr();
+			Wide dist = (pos - HospitalRestartPoints[i]).MagnitudeSqr();
 			if (fMinDist >= dist) {
 				fMinDist = dist;
 				closestPoint = i;
@@ -119,7 +119,7 @@ CRestart::FindClosestHospitalRestartPoint(const CVector &pos, CVector *outPos, f
 }
 
 void
-CRestart::FindClosestPoliceRestartPoint(const CVector &pos, CVector *outPos, float *outHeading)
+CRestart::FindClosestPoliceRestartPoint(const CVector &pos, CVector *outPos, Real *outHeading)
 {
 	if (bOverrideRestart) {
 		*outPos = OverridePosition;
@@ -129,13 +129,13 @@ CRestart::FindClosestPoliceRestartPoint(const CVector &pos, CVector *outPos, flo
 	}
 
 	eLevelName curlevel = CTheZones::FindZoneForPoint(pos);
-	float fMinDist = SQR(4000.0f);
+	Wide fMinDist = SqrWide(4000.0f);
 	int closestPoint = NUM_RESTART_POINTS;
 
 	// find closest point on this level
 	for (int i = 0; i < NumberOfPoliceRestarts; i++) {
 		if (CTheZones::FindZoneForPoint(PoliceRestartPoints[i]) == (OverridePoliceStationLevel != LEVEL_GENERIC ? OverridePoliceStationLevel : curlevel)) {
-			float dist = (pos - PoliceRestartPoints[i]).MagnitudeSqr();
+			Wide dist = (pos - PoliceRestartPoints[i]).MagnitudeSqr();
 			if (fMinDist >= dist) {
 				fMinDist = dist;
 				closestPoint = i;
@@ -146,7 +146,7 @@ CRestart::FindClosestPoliceRestartPoint(const CVector &pos, CVector *outPos, flo
 	// if we didn't find anything, find closest point on any level
 	if (closestPoint == NUM_RESTART_POINTS) {
 		for (int i = 0; i < NumberOfPoliceRestarts; i++) {
-			float dist = (pos - PoliceRestartPoints[i]).MagnitudeSqr();
+			Wide dist = (pos - PoliceRestartPoints[i]).MagnitudeSqr();
 			if (fMinDist >= dist) {
 				fMinDist = dist;
 				closestPoint = i;

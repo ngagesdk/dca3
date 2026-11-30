@@ -17,7 +17,7 @@ public:
 			CEntity *entity;
 			RpAtomic *atomic;
 		};
-		float sort;
+		Real sort;
 	};
 
 	static CLinkList<AlphaObjectInfo> m_alphaList;
@@ -27,29 +27,29 @@ public:
 #endif
 	static RwCamera *ms_pCamera;
 	static RwV3d *ms_pCameraPosn;
-	static float ms_cullCompsDist;
-	static float ms_vehicleLod0Dist;
-	static float ms_vehicleLod1Dist;
-	static float ms_vehicleFadeDist;
-	static float ms_bigVehicleLod0Dist;
-	static float ms_bigVehicleLod1Dist;
-	static float ms_pedLod0Dist;
-	static float ms_pedLod1Dist;
-	static float ms_pedFadeDist;
+	static Real ms_cullCompsDist;
+	static Real ms_vehicleLod0Dist;
+	static Real ms_vehicleLod1Dist;
+	static Real ms_vehicleFadeDist;
+	static Real ms_bigVehicleLod0Dist;
+	static Real ms_bigVehicleLod1Dist;
+	static Real ms_pedLod0Dist;
+	static Real ms_pedLod1Dist;
+	static Real ms_pedFadeDist;
 
 	static void Initialise(void);
 	static void Shutdown(void);
 	static void InitAlphaEntityList(void);
-	static bool InsertEntityIntoSortedList(CEntity *e, float dist);
+	static bool InsertEntityIntoSortedList(CEntity *e, Real dist);
 	static void InitAlphaAtomicList(void);
-	static bool InsertAtomicIntoSortedList(RpAtomic *a, float dist);
+	static bool InsertAtomicIntoSortedList(RpAtomic *a, Real dist);
 
 	static void SetRenderWareCamera(RwCamera *camera);
 
 	static RpAtomic *RenderWheelAtomicCB(RpAtomic *atomic);
 	static RpAtomic *RenderObjNormalAtomic(RpAtomic *atomic);
 	static RpAtomic *RenderAlphaAtomic(RpAtomic *atomic, int alpha);
-	static RpAtomic *RenderFadingAtomic(RpAtomic *atm, float dist);
+	static RpAtomic *RenderFadingAtomic(RpAtomic *atm, Real dist);
 
 	static RpAtomic *RenderVehicleHiDetailCB(RpAtomic *atomic);
 	static RpAtomic *RenderVehicleHiDetailAlphaCB(RpAtomic *atomic);
@@ -78,8 +78,8 @@ public:
 	static bool VehicleVisibilityCB(RpClump *clump);
 	static bool VehicleVisibilityCB_BigVehicle(RpClump *clump);
 
-	static float GetDistanceSquaredFromCamera(RwFrame *frame);
-	static float GetDotProductWithCameraVector(RwMatrix *atomicMat, RwMatrix *clumpMat, uint32 flags);
+	static Real GetDistanceSquaredFromCamera(RwFrame *frame);
+	static Real GetDotProductWithCameraVector(RwMatrix *atomicMat, RwMatrix *clumpMat, uint32 flags);
 
 	//
 	// RW Plugins

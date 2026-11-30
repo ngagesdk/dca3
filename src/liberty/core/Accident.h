@@ -22,7 +22,7 @@ public:
 	CAccident *GetNextFreeAccident();
 	void ReportAccident(CPed *ped);
 	void Update();
-	CAccident *FindNearestAccident(CVector vecPos, float *pDistance);
+	CAccident *FindNearestAccident(CVector vecPos, Real *pDistance);
 	uint16 CountActiveAccidents();
 	bool UnattendedAccidents();
 	bool WorkToDoForMedics();

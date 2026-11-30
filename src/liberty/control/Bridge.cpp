@@ -13,11 +13,11 @@ CEntity *CBridge::pWeight;
 int CBridge::State;
 int CBridge::OldState;
 
-float CBridge::DefaultZLiftPart;
-float CBridge::DefaultZLiftRoad;
-float CBridge::DefaultZLiftWeight;
+Real CBridge::DefaultZLiftPart;
+Real CBridge::DefaultZLiftRoad;
+Real CBridge::DefaultZLiftWeight;
 
-float CBridge::OldLift;
+Real CBridge::OldLift;
 
 uint32 CBridge::TimeOfBridgeBecomingOperational;
 
@@ -44,7 +44,7 @@ void CBridge::Update()
 
 	OldState = State;
 
-	float liftHeight;
+	Real liftHeight;
 
 	// Set bridge height and state
 	if (CStats::CommercialPassed)
@@ -60,7 +60,7 @@ void CBridge::Update()
 		if (timeElapsed < 10000)
 		{
 			State = STATE_LIFT_PART_MOVING_DOWN;
-			liftHeight = 25.0f - timeElapsed / 10000.0f * 25.0f;
+			liftHeight = 25.0f - RealFromRatio(timeElapsed, 10000) * 25;
 		}
 		else if (timeElapsed < 40000)
 		{
@@ -75,7 +75,7 @@ void CBridge::Update()
 		else if (timeElapsed < 60000)
 		{
 			State = STATE_LIFT_PART_MOVING_UP;
-			liftHeight = (timeElapsed - 50000) / 10000.0f * 25.0f;
+			liftHeight = RealFromRatio(timeElapsed - 50000, 10000) * 25;
 		}
 		else
 		{

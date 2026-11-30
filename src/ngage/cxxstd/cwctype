@@ -1,0 +1,9 @@
+// <cwctype> for the N-Gage build: the engine only classifies digits in
+// animation names, which are ASCII.
+#pragma once
+#include <stddef.h>
+inline int iswdigit(unsigned int c) { return c >= '0' && c <= '9'; }
+inline int iswalpha(unsigned int c) { return (c | 32) - 'a' < 26u; }
+inline int iswspace(unsigned int c) { return c == ' ' || (c - '\t') < 5u; }
+inline unsigned int towupper(unsigned int c) { return c - 'a' < 26u ? c - 32 : c; }
+inline unsigned int towlower(unsigned int c) { return c - 'A' < 26u ? c + 32 : c; }

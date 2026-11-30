@@ -12,7 +12,7 @@ CPlaceable::~CPlaceable(void)
 }
 
 void
-CPlaceable::SetHeading(float angle)
+CPlaceable::SetHeading(Real angle)
 {
 	CVector pos = GetMatrix().GetPosition();
 	m_matrix.SetRotateZ(angle);
@@ -20,9 +20,9 @@ CPlaceable::SetHeading(float angle)
 }
 
 bool
-CPlaceable::IsWithinArea(float x1, float y1, float x2, float y2)
+CPlaceable::IsWithinArea(Real x1, Real y1, Real x2, Real y2)
 {
-	float tmp;
+	Real tmp;
 
 	if(x1 > x2){
 		tmp = x1;
@@ -40,9 +40,9 @@ CPlaceable::IsWithinArea(float x1, float y1, float x2, float y2)
 }
 
 bool
-CPlaceable::IsWithinArea(float x1, float y1, float z1, float x2, float y2, float z2)
+CPlaceable::IsWithinArea(Real x1, Real y1, Real z1, Real x2, Real y2, Real z2)
 {
-	float tmp;
+	Real tmp;
 
 	if(x1 > x2){
 		tmp = x1;

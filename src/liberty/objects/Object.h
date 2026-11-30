@@ -41,7 +41,7 @@ class CObject : public CPhysical
 {
 public:
 	CMatrix m_objectMatrix;
-	float m_fUprootLimit;
+	Real m_fUprootLimit;
 	int8 ObjectCreatedBy;
 	int8 bIsPickup : 1;
 	int8 bPickupObjWithMessage : 1;
@@ -51,7 +51,7 @@ public:
 	int8 bHasBeenDamaged : 1;
 	int8 bUseVehicleColours : 1;
 	int8 m_nBonusValue; 
-	float m_fCollisionDamageMultiplier;
+	Real m_fCollisionDamageMultiplier;
 	uint8 m_nCollisionDamageEffect;
 	uint8 m_nSpecialCollisionResponseCases;
 	bool m_bCameraToAvoidThisObject;
@@ -81,14 +81,14 @@ public:
 	bool SetupLighting(void);
 	void RemoveLighting(bool reset);
 
-	void ObjectDamage(float amount);
+	void ObjectDamage(Real amount);
 	void RefModelInfo(int32 modelId);
 	void Init(void);
 	bool CanBeDeleted(void);
 
 	static void DeleteAllMissionObjects();
 	static void DeleteAllTempObjects();
-	static void DeleteAllTempObjectsInArea(CVector point, float fRadius);
+	static void DeleteAllTempObjectsInArea(CVector point, Real fRadius);
 };
 
 VALIDATE_SIZE(CObject, 0x198);

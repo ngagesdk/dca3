@@ -59,7 +59,7 @@ uint16 CostOfWeapon[20] = { 0, 10, 250, 800, 1500, 3000, 5000, 10000, 25000, 250
 uint8 aWeaponReds[] = { 255, 0, 128, 255, 255, 0, 255, 0, 128, 128, 255, 255, 128, 0, 255, 0 };
 uint8 aWeaponGreens[] = { 0, 255, 128, 255, 0, 255, 128, 255, 0, 255, 255, 0, 255, 0, 255, 0 };
 uint8 aWeaponBlues[] = { 0, 0, 255, 0, 255, 255, 0, 128, 255, 0, 255, 0, 128, 255, 0, 0 };
-float aWeaponScale[] = { 1.0f, 2.0f, 1.5f, 1.0f, 1.0f, 1.5f, 1.0f, 2.0f, 1.0f, 2.0f, 2.5f, 1.0f, 1.0f, 1.0f, 1.0f };
+Real aWeaponScale[] = { 1.0f, 2.0f, 1.5f, 1.0f, 1.0f, 1.5f, 1.0f, 2.0f, 1.0f, 2.0f, 2.5f, 1.0f, 1.0f, 1.0f, 1.0f };
 
 
 inline void
@@ -144,13 +144,13 @@ CPickup::CanBePickedUp(CPlayerPed *player)
 bool
 CPickup::Update(CPlayerPed *player, CVehicle *vehicle, int playerId)
 {
-	float waterLevel;
+	Real waterLevel;
 	bool result = false;
 
 	if (m_bRemoved) {
 		if (CTimer::GetTimeInMilliseconds() > m_nTimer) {
 			// respawn pickup if we're far enough
-			float dist = (FindPlayerCoors().x - m_vecPos.x) * (FindPlayerCoors().x - m_vecPos.x) + (FindPlayerCoors().y - m_vecPos.y) * (FindPlayerCoors().y - m_vecPos.y);
+			Real dist = (FindPlayerCoors().x - m_vecPos.x) * (FindPlayerCoors().x - m_vecPos.x) + (FindPlayerCoors().y - m_vecPos.y) * (FindPlayerCoors().y - m_vecPos.y);
 			if (dist > 100.0f || m_eType == PICKUP_IN_SHOP && dist > 2.4f) {
 				m_pObject = GiveUsAPickUpObject(-1);
 				if (m_pObject) {
@@ -647,8 +647,8 @@ CPickups::Update()
 #ifdef CAMERA_PICKUP
 	if ( bPickUpcamActivated ) // taken from PS2
 	{
-		float dist = Distance2D(StaticCamCoors, FindPlayerCoors());
-		float mult;
+		Real dist = Distance2D(StaticCamCoors, FindPlayerCoors());
+		Real mult;
 		if ( dist < 10.0f )
 			mult = 1.0f - (dist / 10.0f );
 		else
@@ -696,7 +696,7 @@ CPickups::DoPickUpEffects(CEntity *entity)
 		entity->bDoNotRender = CTheScripts::IsPlayerOnAMission() || CDarkel::FrenzyOnGoing() || !CGame::nastyGame;
 
 	if (!entity->bDoNotRender) {
-		float modifiedSin = 0.3f * (Sin((float)((CTimer::GetTimeInMilliseconds() + (uintptr)entity) & 0x7FF) * DEGTORAD(360.0f / 0x800)) + 1.0f);
+		Real modifiedSin = 0.3f * (Sin((Real)((CTimer::GetTimeInMilliseconds() + (uintptr)entity) & 0x7FF) * DEGTORAD(360.0f / 0x800)) + 1.0f);
 
 
 		int16 colorId;
@@ -716,14 +716,14 @@ CPickups::DoPickUpEffects(CEntity *entity)
 
 		const CVector &pos = entity->GetPosition();
 
-		float colorModifier = ((CGeneral::GetRandomNumber() & 0x1F) * 0.015f + 1.0f) * modifiedSin * 0.15f;
+		Real colorModifier = (Real(CGeneral::GetRandomNumber() & 0x1F) * 0.015f + 1.0f) * modifiedSin * 0.15f;
 		CShadows::StoreStaticShadow((uintptr)entity, SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f, 0,
 		                            aWeaponReds[colorId] * colorModifier, aWeaponGreens[colorId] * colorModifier, aWeaponBlues[colorId] * colorModifier, 4.0f,
 		                            1.0f, 40.0f, false, 0.0f);
 
-		float radius = (CGeneral::GetRandomNumber() & 0xF) * 0.1f + 3.0f;
+		Real radius = Real(CGeneral::GetRandomNumber() & 0xF) * 0.1f + 3.0f;
 		CPointLights::AddLight(CPointLights::LIGHT_POINT, pos, CVector(0.0f, 0.0f, 0.0f), radius, aWeaponReds[colorId] * modifiedSin / 256.0f, aWeaponGreens[colorId] * modifiedSin / 256.0f, aWeaponBlues[colorId] * modifiedSin / 256.0f, CPointLights::FOG_NONE, true);
-		float size = (CGeneral::GetRandomNumber() & 0xF) * 0.0005f + 0.6f;
+		Real size = Real(CGeneral::GetRandomNumber() & 0xF) / 2000 + 0.6f;
 		CCoronas::RegisterCorona( (uintptr)entity,
 			aWeaponReds[colorId] * modifiedSin / 2.0f, aWeaponGreens[colorId] * modifiedSin / 2.0f, aWeaponBlues[colorId] * modifiedSin / 2.0f,
 			255,
@@ -732,12 +732,12 @@ CPickups::DoPickUpEffects(CEntity *entity)
 
 		CObject *object = (CObject*)entity;
 		if (object->bPickupObjWithMessage || object->bOutOfStock || object->m_nBonusValue) {
-			float dist = Distance2D(pos, TheCamera.GetPosition());
-			const float MAXDIST = 12.0f;
+			Real dist = Distance2D(pos, TheCamera.GetPosition());
+			const Real MAXDIST = 12.0f;
 
 			if (dist < MAXDIST && NumMessages < NUMPICKUPMESSAGES) {
 				RwV3d vecOut;
-				float fDistX, fDistY;
+				Real fDistX, fDistY;
 				if (CSprite::CalcScreenCoors(entity->GetPosition() + CVector(0.0f, 0.0f, 0.7f), &vecOut, &fDistX, &fDistY, true)) {
 					aMessages[NumMessages].m_pos.x = vecOut.x;
 					aMessages[NumMessages].m_pos.y = vecOut.y;
@@ -747,7 +747,7 @@ CPickups::DoPickUpEffects(CEntity *entity)
 					aMessages[NumMessages].m_color.red = aWeaponReds[colorId];
 					aMessages[NumMessages].m_color.green = aWeaponGreens[colorId];
 					aMessages[NumMessages].m_color.blue = aWeaponBlues[colorId];
-					aMessages[NumMessages].m_color.alpha = (1.0f - dist / MAXDIST) * 128.0f;
+					aMessages[NumMessages].m_color.alpha = (uint8)(int32)((1.0f - dist / MAXDIST) * 128.0f);
 					aMessages[NumMessages].m_bOutOfStock = object->bOutOfStock;
 					aMessages[NumMessages].m_quantity = object->m_nBonusValue;
 					NumMessages++;
@@ -755,9 +755,9 @@ CPickups::DoPickUpEffects(CEntity *entity)
 			}
 		}
 
-		float angle = (float)(CTimer::GetTimeInMilliseconds() & 0x7FF) * DEGTORAD(360.0f / 0x800);
-		float c = Cos(angle) * aWeaponScale[colorId];
-		float s = Sin(angle) * aWeaponScale[colorId];
+		Real angle = (Real)(CTimer::GetTimeInMilliseconds() & 0x7FF) * DEGTORAD(360.0f / 0x800);
+		Real c = Cos(angle) * aWeaponScale[colorId];
+		Real s = Sin(angle) * aWeaponScale[colorId];
 
 		// we know from SA they were setting each field manually like this
 		entity->GetMatrix().rx = c;
@@ -776,57 +776,57 @@ void
 CPickups::DoMineEffects(CEntity *entity)
 {
 	const CVector &pos = entity->GetPosition();
-	float dist = Distance(pos, TheCamera.GetPosition());
-	const float MAXDIST = 20.0f;
+	Real dist = Distance(pos, TheCamera.GetPosition());
+	const Real MAXDIST = 20.0f;
 
 	if (dist < MAXDIST) {
-		float s = Sin((float)((CTimer::GetTimeInMilliseconds() + (uintptr)entity) & 0x1FF) * DEGTORAD(360.0f / 0x200));
+		Real s = Sin((Real)((CTimer::GetTimeInMilliseconds() + (uintptr)entity) & 0x1FF) * DEGTORAD(360.0f / 0x200));
 
-		int32 red = (MAXDIST - dist) * (0.5f * s + 0.5f) / MAXDIST * 64.0f;
+		int32 red = (int32)((MAXDIST - dist) * (0.5f * s + 0.5f) / MAXDIST * 64.0f);
 		CShadows::StoreStaticShadow((uintptr)entity, SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f, 0, red, 0, 0, 4.0f, 1.0f, 40.0f,
 		                            false, 0.0f);
 		CCoronas::RegisterCorona((uintptr)entity, red, 0, 0, 255, pos, 0.6f, 60.0f, CCoronas::TYPE_RING, CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
 	}
 
-	entity->GetMatrix().SetRotateZOnly((float)(CTimer::GetTimeInMilliseconds() & 0x3FF) * DEGTORAD(360.0f / 0x400));
+	entity->GetMatrix().SetRotateZOnly((Real)(CTimer::GetTimeInMilliseconds() & 0x3FF) * DEGTORAD(360.0f / 0x400));
 }
 
 void
 CPickups::DoMoneyEffects(CEntity *entity)
 {
 	const CVector &pos = entity->GetPosition();
-	float dist = Distance(pos, TheCamera.GetPosition());
-	const float MAXDIST = 20.0f;
+	Real dist = Distance(pos, TheCamera.GetPosition());
+	const Real MAXDIST = 20.0f;
 
 	if (dist < MAXDIST) {
-		float s = Sin((float)((CTimer::GetTimeInMilliseconds() + (uintptr)entity) & 0x3FF) * DEGTORAD(360.0f / 0x400));
+		Real s = Sin((Real)((CTimer::GetTimeInMilliseconds() + (uintptr)entity) & 0x3FF) * DEGTORAD(360.0f / 0x400));
 
-		int32 green = (MAXDIST - dist) * (0.2f * s + 0.3f) / MAXDIST * 64.0f;
+		int32 green = (int32)((MAXDIST - dist) * (0.2f * s + 0.3f) / MAXDIST * 64.0f);
 		CShadows::StoreStaticShadow((uintptr)entity, SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f, 0, 0, green, 0, 4.0f, 1.0f,
 		                            40.0f, false, 0.0f);
 		CCoronas::RegisterCorona((uintptr)entity, 0, green, 0, 255, pos, 0.4f, 40.0f, CCoronas::TYPE_RING, CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
 	}
 
-	entity->GetMatrix().SetRotateZOnly((float)(CTimer::GetTimeInMilliseconds() & 0x7FF) * DEGTORAD(360.0f / 0x800));
+	entity->GetMatrix().SetRotateZOnly((Real)(CTimer::GetTimeInMilliseconds() & 0x7FF) * DEGTORAD(360.0f / 0x800));
 }
 
 void
 CPickups::DoCollectableEffects(CEntity *entity)
 {
 	const CVector &pos = entity->GetPosition();
-	float dist = Distance(pos, TheCamera.GetPosition());
-	const float MAXDIST = 14.0f;
+	Real dist = Distance(pos, TheCamera.GetPosition());
+	const Real MAXDIST = 14.0f;
 
 	if (dist < MAXDIST) {
-		float s = Sin((float)((CTimer::GetTimeInMilliseconds() + (uintptr)entity) & 0x7FF) * DEGTORAD(360.0f / 0x800));
+		Real s = Sin((Real)((CTimer::GetTimeInMilliseconds() + (uintptr)entity) & 0x7FF) * DEGTORAD(360.0f / 0x800));
 
-		int32 color = (MAXDIST - dist) * (0.5f * s + 0.5f) / MAXDIST * 255.0f;
+		int32 color = (int32)((MAXDIST - dist) * (0.5f * s + 0.5f) / MAXDIST * 255.0f);
 		CShadows::StoreStaticShadow((uintptr)entity, SHADOWTYPE_ADDITIVE, gpShadowExplosionTex, &pos, 2.0f, 0.0f, 0.0f, -2.0f, 0, color, color, color, 4.0f,
 		                            1.0f, 40.0f, false, 0.0f);
 		CCoronas::RegisterCorona((uintptr)entity, color, color, color, 255, pos, 0.6f, 40.0f, CCoronas::TYPE_RING, CCoronas::FLARE_NONE, CCoronas::REFLECTION_OFF, CCoronas::LOSCHECK_OFF, CCoronas::STREAK_OFF, 0.0f);
 	}
 
-	entity->GetMatrix().SetRotateZOnly((float)(CTimer::GetTimeInMilliseconds() & 0xFFF) * DEGTORAD(360.0f / 0x1000));
+	entity->GetMatrix().SetRotateZOnly((Real)(CTimer::GetTimeInMilliseconds() & 0xFFF) * DEGTORAD(360.0f / 0x1000));
 }
 
 void
@@ -975,12 +975,12 @@ CPickups::RenderPickUpText()
 		CFont::SetPropOn();
 		CFont::SetBackgroundOff();
 
-		const float MAX_SCALE = 1.0f;
+		const Real MAX_SCALE = 1.0f;
 
-		float fScaleY = aMessages[i].m_dist.y / 100.0f;
+		Real fScaleY = aMessages[i].m_dist.y / 100.0f;
 		if (fScaleY > MAX_SCALE) fScaleY = MAX_SCALE;
 
-		float fScaleX = aMessages[i].m_dist.x / 100.0f;
+		Real fScaleX = aMessages[i].m_dist.x / 100.0f;
 		if (fScaleX > MAX_SCALE) fScaleX = MAX_SCALE;
 
 #ifdef FIX_BUGS
@@ -1083,7 +1083,7 @@ CPacManPickup::Update()
 		{
 			veh->m_nPacManPickupsCarried++;
 			veh->m_vecMoveSpeed *= 0.65f;
-			float massMult = (veh->m_fMass + 250.0f) / veh->m_fMass;
+			Real massMult = (veh->m_fMass + 250.0f) / veh->m_fMass;
 			veh->m_fMass *= massMult;
 			veh->m_fTurnMass *= massMult;
 			veh->m_fForceMultiplier *= massMult;
@@ -1128,7 +1128,7 @@ void
 CPacManPickups::Update()
 {
 	if (FindPlayerVehicle()) {
-		float dist = Distance(FindPlayerCoors(), CVector(1072.0f, -948.0f, 14.5f));
+		Real dist = Distance(FindPlayerCoors(), CVector(1072.0f, -948.0f, 14.5f));
 		switch (CollectGameState) {
 		case 1:
 			if (dist < 10.0f) {
@@ -1168,7 +1168,7 @@ CPacManPickups::Update()
 }
 
 void
-CPacManPickups::GeneratePMPickUps(CVector pos, float scrambleMult, int16 count, uint8 type)
+CPacManPickups::GeneratePMPickUps(CVector pos, Real scrambleMult, int16 count, uint8 type)
 {
 	int i = 0;
 	while (count > 0) {
@@ -1383,7 +1383,7 @@ CPacManPickups::Render()
 	RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[6]));
 
 	RwV3d pos;
-	float w, h;
+	Real w, h;
 
 	for (int i = 0; i < NUMPACMANPICKUPS; i++) {
 		switch (aPMPickUps[i].m_eType)
@@ -1396,7 +1396,7 @@ CPacManPickups::Render()
 					aPMPickUps[i].m_pObject->GetMatrix().UpdateRW();
 					aPMPickUps[i].m_pObject->UpdateRwFrame();
 				}
-				float fsin = Sin((CTimer::GetTimeInMilliseconds() % 1024) * 6.28f / 1024.0f); // yes, it is 6.28f when it was TWOPI just now...
+				Real fsin = Sin(Real((int32)(CTimer::GetTimeInMilliseconds() % 1024)) * 6.28f / 1024); // yes, it is 6.28f when it was TWOPI just now...
 				CSprite::RenderOneXLUSprite(pos.x, pos.y, pos.z, 0.8f * w * fsin, 0.8f * h, 100, 50, 5, 255, 1.0f / pos.z, 255);
 			}
 			break;
@@ -1461,7 +1461,7 @@ CPacManPickups::CleanUpPacManStuff()
 }
 
 void
-CPacManPickups::StartPacManScramble(CVector pos, float scrambleMult, int16 count)
+CPacManPickups::StartPacManScramble(CVector pos, Real scrambleMult, int16 count)
 {
 	GeneratePMPickUps(pos, scrambleMult, count, PACMAN_SCRAMBLE);
 }
@@ -1507,11 +1507,11 @@ CPed::CreateDeadPedMoney(void)
 	int moneyPerPickup = money / pickupCount;
 
 	for(int i = 0; i < pickupCount; i++) {
-		// (CGeneral::GetRandomNumber() % 256) * PI / 128 gives a float up to something TWOPI-ish.
-		float pickupX = 1.5f * Sin((CGeneral::GetRandomNumber() % 256) * PI / 128) + GetPosition().x;
-		float pickupY = 1.5f * Cos((CGeneral::GetRandomNumber() % 256) * PI / 128) + GetPosition().y;
+		// (CGeneral::GetRandomNumber() % 256) * PI / 128 gives a Real up to something TWOPI-ish.
+		Real pickupX = 1.5f * Sin((CGeneral::GetRandomNumber() % 256) * PI / 128) + GetPosition().x;
+		Real pickupY = 1.5f * Cos((CGeneral::GetRandomNumber() % 256) * PI / 128) + GetPosition().y;
 		bool found = false;
-		float groundZ = CWorld::FindGroundZFor3DCoord(pickupX, pickupY, GetPosition().z, &found) + 0.5f;
+		Real groundZ = CWorld::FindGroundZFor3DCoord(pickupX, pickupY, GetPosition().z, &found) + 0.5f;
 		if (found) {
 			CPickups::GenerateNewOne(CVector(pickupX, pickupY, groundZ), MI_MONEY, PICKUP_MONEY, moneyPerPickup + (CGeneral::GetRandomNumber() & 7));
 		}
@@ -1522,7 +1522,7 @@ void
 CPed::CreateDeadPedWeaponPickups(void)
 {
 	bool found = false;
-	float angleToPed;
+	Real angleToPed;
 	CVector pickupPos;
 
 	if (bInVehicle)
@@ -1535,7 +1535,7 @@ CPed::CreateDeadPedWeaponPickups(void)
 		if (weapon == WEAPONTYPE_UNARMED || weapon == WEAPONTYPE_DETONATOR || weaponAmmo == 0)
 			continue;
 
-		angleToPed = i * 1.75f;
+		angleToPed = Real(i) * 1.75f;
 		pickupPos = GetPosition();
 		pickupPos.x += 1.5f * Sin(angleToPed);
 		pickupPos.y += 1.5f * Cos(angleToPed);
@@ -1545,7 +1545,7 @@ CPed::CreateDeadPedWeaponPickups(void)
 		pedPos.z += 0.3f;
 
 		CVector pedToPickup = pickupPos - pedPos;
-		float distance = pedToPickup.Magnitude();
+		Real distance = pedToPickup.Magnitude();
 
 		// outer edge of pickup
 		distance = (distance + 0.3f) / distance;

@@ -11,7 +11,7 @@ public:
 	int32 m_nChaos;
 	int32 m_nLastUpdateTime;
 	uint32 m_nLastWantedLevelChange;
-	float m_fCrimeSensitivity;
+	Real m_fCrimeSensitivity;
 	uint8 m_CurrentCops;
 	uint8 m_MaxCops;
 	uint8 m_MaximumLawEnforcerVehicles;
@@ -51,7 +51,7 @@ public:
 
 	bool IsIgnored(void) { return m_bIgnoredByCops || m_bIgnoredByEveryone; }
 
-	static int32 WorkOutPolicePresence(CVector posn, float radius);
+	static int32 WorkOutPolicePresence(CVector posn, Real radius);
 	static void SetMaximumWantedLevel(int32 level);
 };
 
