@@ -1,141 +1,43 @@
 [![Nokia N-Gage](https://github.com/ngagesdk/dca3/actions/workflows/nokia-ngage.yml/badge.svg)](https://github.com/ngagesdk/dca3/actions/workflows/nokia-ngage.yml)
 
-## Intro
+# GTA III for Nokia N-Gage
 
-dca3 is a port of GTA III/VC for the Dreamcast made by The Gang, using [re3](https://github.com/halpz/re3/tree/master/) as a base.
+This project aims to create a Nokia N-Gage port of [re3](https://github.com/halpz/re3),
+the open reverse-engineered source of Grand Theft Auto III. The implementation is based
+on [dca3](https://github.com/skmp/dca3), The Gang's re3-based Dreamcast port of Grand
+Theft Auto III and Grand Theft Auto: Vice City.
 
-re3 a fully reversed source code for GTA III/VC.
+## Why dca3?
 
-This project was started by [Stefanos Kornilios Mitsis Poiitidis](https://x.com/poiitidis) and uses [KallistiOS](https://kos-docs.dreamcast.wiki/).
+[dca3](https://github.com/skmp/dca3) is a re3-based port for the Sega Dreamcast. It was
+selected as the base for this repository because the Dreamcast and N-Gage both have strict,
+low-memory environments. The Dreamcast provides 16 MB of main RAM plus separate graphics
+and audio memory, while the N-Gage provides 16 MB in total for the system, framebuffer,
+game code, and assets. dca3 therefore offers a useful starting point for the simulation
+and asset-streaming work, while this project replaces the renderer, platform layer, audio,
+and memory management for the N-Gage.
 
-## Nokia N-Gage CI
+This project is not yet a playable game build. The current N-Gage CI build produces the
+fixed-point core, converted engine targets, device self-test, and rendering benchmarks.
 
-The Nokia N-Gage workflow builds the fixed-point core, converted engine, device self-test and rendering benchmarks using the N-Gage SDK. Its `gta3-ngage-tools` artifact contains the self-test, benchmarks and GLES runtime libraries; it is not a playable game build and does not include GTA III assets. See [the port plan](docs/NGAGE_PORT.md) for build details and current status.
+## Credits
 
-## Baking the CDI
-### Prerequisites
-You need Grand Theft Auto III or Grand Theft Auto: Vice City installed. This version has been tested and works:  https://store.rockstargames.com/game/buy-grand-theft-auto-the-trilogy.
+- This project was started by [Stefanos Kornilios Mitsis Poiitidis](https://x.com/poiitidis).
+- The Dreamcast base is dca3, made by The Gang, and uses [re3](https://github.com/halpz/re3)
+  as its engine source.
+- dca3 was built with [KallistiOS](https://kos-docs.dreamcast.wiki/).
 
-Please note that *SOME VERSIONS* of the game may not work. It has been reported that `d4_gta.mp3` is corrupted sometimes.
+## Current status
 
-Make sure you have a LEGIT copy with no corrupted files, as this process wont work otherwise.
+The Nokia N-Gage workflow uses the N-Gage SDK to build the fixed-point core, converted
+engine targets, device self-test, and rendering benchmarks. The `gta3-ngage-tools`
+artifact contains those tools and GLES runtime libraries; it does not include GTA III
+assets or constitute a playable game build.
 
-You will also need the following tools installed
-- git-scm http://git-scm.com/downloads/win
-- dreamsdk r3 https://github.com/dreamsdk/dreamsdk/releases
-
-### Cloning the dca3-game repo (this is required once)
-- Open dreamsdk shell
-- type `git clone --branch beta https://gitlab.com/skmp/dca3-game.git` (and press enter).
-- It should take a moment and successfully clone the repo
-- close the dreamsdk shell and proceed to the next step.
-
-### Grand Theft Auto III build (liberty)
-#### Preparing the liberty folder
-- Open dreamsdk shell
-- type `mkdir liberty` (and press enter)
-- type `explorer .` (and press enter)
-- This will open a folder named liberty. Copy your gta3 files in there.
-  - If you use the 2cdrom version of the game, make sure to also copy the contents of the play disc to this folder.
-- close the folder and the dreamsdk shell and proceed to the next step.
-
-#### Downloading and extracting the prebuilt elf
-- Open dreamsdk shell
-- type `cd dca3-game/liberty` (and press enter)
-- type `explorer .` (and press enter).
-- A folder named dreamcast with some files should be open. Keep it on the side.
-- Download the *liberty* beta prebuilt elf from https://gitlab.com/skmp/dca3-game/-/releases/beta
-- Open artifacts.zip and extract dca-liberty.elf to the folder that was kept open before.
-- Close the folder and dreamsdk shell
-
-#### Repacking and making a prebuilt cdi FOR GD-EMU
-- Open dreamsdk shell
-- type `cd dca3-game/liberty` (and press enter)
-- type `make cdi-prebuilt` (and press enter)
-  - This should take a while (5-15 mins)
-  - Due to an issue with dreamsdk, this won't fully complete the first time
-- type `make cdi-prebuilt` (and press enter)
-  - It will continue where it left off before
-  - It should run to completion now and show "*** Repack Completed Successfully ***"
-- type `explorer .` (and press enter)
-- The dreamcast folder should open up, and it should contain dca-liberty.cdi for you (~ 900 megs)
-
-#### Repacking and making a prebuilt cdi FOR burning CD-ROM
-- Open dreamsdk shell
-- type `cd dca3-game/liberty` (and press enter)
-- type `make FOR_DISC=1 cdi-prebuilt` (and press enter)
-  - This should take a while (5-15 mins)
-  - Due to an issue with dreamsdk, this won't fully complete the first time
-- type `make FOR_DISC=1 cdi-prebuilt` (and press enter)
-  - It will continue where it left off before
-  - It should run to completion now and show "*** CDI Baked Successfully ***"
-- type `explorer .` (and press enter)
-- The dreamcast folder should open up, and it should contain dca-liberty.cdi for you (~ 700 megs or ~260 megs)
-- If the .cdi is not ~ 700 megs (linux/mkdcdisc) or ~260 megs (windows/cdi4dc), then you did something wrong.
-  - You can type `rm -rf repack-data` (and press enter)
-  - And then start this step from the beggining
-
-### Grand Theft Auto Vice City build (miami)
-#### Preparing the miami folder
-- Open dreamsdk shell
-- type `mkdir miami` (and press enter)
-- type `explorer .` (and press enter)
-- This will open a folder named liberty. Copy your gtavc files in there.
-- close the folder and the dreamsdk shell and proceed to the next step.
-
-#### Downloading and extracting the prebuilt elf
-- Open dreamsdk shell
-- type `cd dca3-game/miami` (and press enter)
-- type `explorer .` (and press enter).
-- A folder named dreamcast with some files should be open. Keep it on the side.
-- Download the *miami* beta prebuilt elf from https://gitlab.com/skmp/dca3-game/-/releases/beta
-- Open artifacts.zip and extract dca-miami.elf to the folder that was kept open before.
-- Close the folder and dreamsdk shell
-
-#### Repacking and making a prebuilt cdi FOR GD-EMU
-- Open dreamsdk shell
-- type `cd dca3-game/miami` (and press enter)
-- type `FOR_DISC=2 make cdi-prebuilt` (and press enter)
-  - This should take a while (5-15 mins)
-  - Due to an issue with dreamsdk, this won't fully complete the first time
-- type `FOR_DISC=2 make cdi-prebuilt` (and press enter)
-  - It will continue where it left off before
-  - You will have to close the dreamshell window a few times and restart this procesure a few times
-  - Eventually it should run to completion now and show "*** CDI Baked Successfully ***"
-- type `explorer .` (and press enter)
-- The dreamcast folder should open up, and it should contain dca-miami.cdi for you (~ 1.5 gigs)
-
-#### Repacking and making a prebuilt cdi FOR burning CD-ROM
-- Open dreamsdk shell
-- type `cd dca3-game/miami` (and press enter)
-- type `make FOR_DISC=1 cdi-prebuilt` (and press enter)
-  - This should take a while (5-15 mins)
-  - Due to an issue with dreamsdk, this won't fully complete the first time
-- type `make FOR_DISC=1 cdi-prebuilt` (and press enter)
-  - It will continue where it left off before
-  - It should run to completion now and show "*** Repack Completed Successfully ***"
-- type `explorer .` (and press enter)
-- The dreamcast folder should open up, and it should contain dca-miami.cdi for you (~700 or ~550 megs)
-
-## Running on emulators
-You must have the 'trails' options turned off from the graphics settings, or a white overlay may appear over the 3d render
-
-## Fine tuning settings
-Two experimental modes, 24 bpp (640x480x24) and Anti Aliasing are provided in the Graphics settings.
-
-- When using HDMI or VGA out, it is recommended to turn enable 24 bpp mode. Note that you also have to disable the 'trails' effect.
-- Anti Aliasing will work with or without trails, however trails enabled will have a bigger performance hit in that mode.
-
-Enabling any of those modes may result in some missing geometry under heavy scenes (more likely with AA mode).
-They can also be combined.
-
-## How to report issues
-- Take a photo of your tv/monitor and vmu
-- open a ticket via https://gitlab.com/skmp/dca3-game/-/issues/new
-- write something descriptive of what is/went wrong
+See [the port plan](docs/NGAGE_PORT.md) for implementation details and current progress.
 
 ## License
 
-The code should only be used for educational, documentation and modding purposes.\
-We do not encourage piracy or commercial use.\
+The code should only be used for educational, documentation and modding purposes.  
+We do not encourage piracy or commercial use.  
 Please keep derivate work open source and give proper credit.
