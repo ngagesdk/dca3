@@ -12,6 +12,7 @@ permissions:
 env:
   NGAGESDK_VERSION: v2.0.4
   NGAGESDK_SHA256: ac8a2a47fc37176bddbc744cb23c16031c56e495431dec3a26041415278907dc
+  NGAGESDK_LINUX_SHA256: 620f1b6d202617c3ab5f621d77eff986bb29c2cbc33ea9bdbc383865563aa14c
 
 jobs:
   build:
@@ -62,3 +63,42 @@ jobs:
           projects/gta3/out/build/ngage/bench/gles/libEGL.dll
           projects/gta3/out/build/ngage/bench/gles/libGLES_CM_NoE.dll
         if-no-files-found: error
+
+  linux-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout dca3
+      uses: actions/checkout@v4
+      with:
+        path: projects/gta3
+
+    - name: Download N-Gage SDK
+      run: |
+        archive="$RUNNER_TEMP/ngagesdk-linux-x64.tar.xz"
+        curl -fsSL "https://github.com/ngagesdk/ngage-toolchain/releases/download/${NGAGESDK_VERSION}/ngagesdk-linux-x64.tar.xz" -o "$archive"
+        echo "${NGAGESDK_LINUX_SHA256}  $archive" | sha256sum --check
+        tar -xJf "$archive" -C "$RUNNER_TEMP"
+        echo "NGAGESDK=$RUNNER_TEMP/ngagesdk-linux-x64" >> "$GITHUB_ENV"
+        cp -R "$RUNNER_TEMP/ngagesdk-linux-x64/projects/gles" "$GITHUB_WORKSPACE/projects/gles"
+
+    - name: Build N-Gage targets
+      working-directory: projects/gta3
+      run: |
+        cmake --preset ngage
+        cmake --build out/build/ngage
+
+    - name: Run host tests
+      working-directory: projects/gta3
+      run: |
+        env -u NGAGESDK cmake -S . -B out/build/host -G Ninja
+        cmake --build out/build/host
+        ctest --test-dir out/build/host --output-on-failure
+
+    - name: Run engine regression tests
+      working-directory: projects/gta3
+      run: |
+        for test in tests/ngage/run_*_test.sh; do
+          echo "Running $test"
+          bash "$test"
+        done
