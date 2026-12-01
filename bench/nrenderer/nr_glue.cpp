@@ -37,6 +37,16 @@ extern "C" int nr_set_texture(void* texels, int log2w, int log2h)
 	return g_nr->SetTexturePower2(texels, log2w, log2h) ? 1 : 0;
 }
 
+extern "C" void nr_set_clut(void* clut)
+{
+	g_nr->SetTextureCLUT(clut);
+}
+
+extern "C" void nr_set_blend(unsigned src, unsigned dst)
+{
+	g_nr->SetBlendFunc(src, dst);
+}
+
 extern "C" void nr_set_color(unsigned rgb)
 {
 	g_nr->SetCurrentColor(rgb);

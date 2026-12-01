@@ -152,13 +152,13 @@ class cPedParams
 {
 public:
 	bool8 m_bDistanceCalculated;
-	Real m_fDistance;
+	Wide m_fDistance;	// squared distance
 	CPed *m_pPed;
 
 	cPedParams()
 	{
 		m_bDistanceCalculated = false;
-		m_fDistance = 0.0f;
+		m_fDistance = Real(0);
 		m_pPed = nil;
 	}
 };
@@ -167,7 +167,7 @@ class cVehicleParams
 {
 public:
 	bool8 m_bDistanceCalculated;
-	Real m_fDistance;
+	Wide m_fDistance;	// squared distance
 	CVehicle *m_pVehicle;
 	cTransmission *m_pTransmission;
 	uint32 m_nIndex;
@@ -176,7 +176,7 @@ public:
 	cVehicleParams()
 	{
 		m_bDistanceCalculated = false;
-		m_fDistance = 0.0f;
+		m_fDistance = Real(0);
 		m_pVehicle = nil;
 		m_pTransmission = nil;
 		m_nIndex = 0;
@@ -334,8 +334,8 @@ public:
 	void PostTerminateGameSpecificShutdown();
 	void ResetAudioLogicTimers(uint32 timer);
 	void ProcessReverb();
-	Real GetDistanceSquared(const CVector &v);
-	void CalculateDistance(bool8 &condition, Real dist);
+	Wide GetDistanceSquared(const CVector &v);	// squared distances exceed the Real range
+	void CalculateDistance(bool8 &condition, Wide distSquared);
 	void ProcessSpecial();
 	void ProcessEntity(int32 id);
 	void ProcessPhysical(int32 id);

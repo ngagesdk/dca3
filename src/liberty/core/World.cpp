@@ -660,8 +660,8 @@ void
 CWorld::FindObjectsInRangeSectorList(CPtrList &list, Const CVector &centre, Real radius, bool ignoreZ, int16 *numObjects,
                                      int16 lastObject, CEntity **objects)
 {
-	Real radiusSqr = radius * radius;
-	Real objDistSqr;
+	Wide radiusSqr = SqrWide(radius);	// squared distances exceed the Real range
+	Wide objDistSqr;
 
 	for(CPtrNode *node = list.first; node; node = node->next) {
 		CEntity *object = (CEntity *)node->item;
@@ -757,12 +757,12 @@ CWorld::FindObjectsOfTypeInRangeSectorList(uint32 modelId, CPtrList &list, const
 		if(pEntity->m_scanCode != GetCurrentScanCode()) {
 			pEntity->m_scanCode = GetCurrentScanCode();
 			if (modelId == pEntity->GetModelIndex()) {
-				Real fMagnitude = 0.0f;
+				Wide fMagnitude = Real(0);	// squared distance
 				if(bCheck2DOnly)
 					fMagnitude = (position - pEntity->GetPosition()).MagnitudeSqr2D();
 				else
 					fMagnitude = (position - pEntity->GetPosition()).MagnitudeSqr();
-				if(fMagnitude < radius * radius && *nEntitiesFound < maxEntitiesToFind) {
+				if(fMagnitude < SqrWide(radius) && *nEntitiesFound < maxEntitiesToFind) {
 					if(aEntities) aEntities[*nEntitiesFound] = pEntity;
 					++*nEntitiesFound;
 				}

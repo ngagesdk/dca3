@@ -618,11 +618,11 @@ cMusicManager::ServiceGameMode()
 			}
 			if (CTimer::GetIsSlowMotionActive()) {
 				if (TheCamera.pTargetEntity != nil) {
-					float DistToTargetSq = (TheCamera.pTargetEntity->GetPosition() - TheCamera.GetPosition()).MagnitudeSqr();
-					if (DistToTargetSq >= SQR(55.0f)) {
+					Wide DistToTargetSq = (TheCamera.pTargetEntity->GetPosition() - TheCamera.GetPosition()).MagnitudeSqr();
+					if (DistToTargetSq >= SqrWide(55.0f)) {
 						SampleManager.SetStreamedVolumeAndPan(0, 63, FALSE);
-					} else if (DistToTargetSq >= SQR(10.0f)) {
-						volume = ((45.0f - (Sqrt(DistToTargetSq) - 10.0f)) / 45.0f * 100.0f);
+					} else if (DistToTargetSq >= SqrWide(10.0f)) {
+						volume = (int32)((45.0f - (Sqrt(DistToTargetSq) - 10.0f)) / 45.0f * 100.0f);
 						uint8 pan;
 						if (AudioManager.ShouldDuckMissionAudio())
 							volume /= 4;
@@ -876,7 +876,7 @@ cMusicManager::ServiceAmbience()
 void
 cMusicManager::ComputeAmbienceVol(bool8 reset, uint8 &outVolume)
 {
-	static float fVol = 0.0f;
+	static Real fVol = 0.0f;
 
 	if (reset)
 		fVol = 0.0f;
@@ -884,13 +884,13 @@ cMusicManager::ComputeAmbienceVol(bool8 reset, uint8 &outVolume)
 		fVol += 1.0f;
 
 	if (TheCamera.DistanceToWater > 70.0f)
-		outVolume = fVol;
+		outVolume = (int32)fVol;
 	else if (TheCamera.DistanceToWater > 45.0f)
-		outVolume = (TheCamera.DistanceToWater - 45.0f) / 25.0f * fVol;
+		outVolume = (int32)((TheCamera.DistanceToWater - 45.0f) / 25.0f * fVol);
 	else if (TheCamera.DistanceToWater > 20.0f)
-		outVolume = (45.0f - TheCamera.DistanceToWater) / 25.0f * fVol;
+		outVolume = (int32)((45.0f - TheCamera.DistanceToWater) / 25.0f * fVol);
 	else
-		outVolume = fVol;
+		outVolume = (int32)fVol;
 }
 
 void

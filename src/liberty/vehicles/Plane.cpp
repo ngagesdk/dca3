@@ -826,7 +826,7 @@ CPlane::LoadPath(char const *filename, int32 &numNodes, Real &totalLength, bool 
 	// (summed in a RealAccum: on the N-Gage a path longer than 32,767 units would not fit a Real)
 	RealAccum sum = Real(0);
 	for(i = 0; i < numNodes; i++){
-		nodes[i].t = sum;
+		nodes[i].t = (Real)sum;
 		Real l = (nodes[(i+1) % numNodes].p - nodes[i].p).Magnitude2D();
 		if(!loop && i == numNodes-1)
 			l = 0.0f;
@@ -836,7 +836,7 @@ CPlane::LoadPath(char const *filename, int32 &numNodes, Real &totalLength, bool 
 	if(sum > Wide(Real(32000)))
 		debug("CPlane::LoadPath: %s is longer than the Real range\n", filename);
 #endif
-	totalLength = sum;
+	totalLength = (Real)sum;	// checked above
 
 	return nodes;
 }

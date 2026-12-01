@@ -468,7 +468,7 @@ CWeapon::FireMelee(CEntity *shooter, CVector &fireSource)
 							{
 								if ( victimPed->GetIsOnScreen() )
 								{
-									CVector dir = collisionDist * RecipSqrt(1.0f, 10.0f*collisionDist.MagnitudeSqr());
+									CVector dir = collisionDist * RecipSqrt(1.0f, (Real)(10.0f*collisionDist.MagnitudeSqr()));
 
 									CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);
 									CParticle::AddParticle(PARTICLE_BLOOD, bloodPos, dir);

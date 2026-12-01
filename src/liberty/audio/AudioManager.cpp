@@ -243,7 +243,7 @@ static Const uint8 OneShotPriority[] = {
 										};
 
 void
-cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
+cAudioManager::PlayOneShot(int32 index, uint16 sound, Real vol)
 {
 	if (m_bIsInitialised) {
 		if (index >= 0 && index < NUM_AUDIOENTITIES) {
@@ -273,7 +273,7 @@ cAudioManager::PlayOneShot(int32 index, uint16 sound, float vol)
 						}
 						if (i < NUM_AUDIOENTITY_EVENTS - 1) {
 							memmove(&entity.m_awAudioEvent[i + 1], &entity.m_awAudioEvent[i], (NUM_AUDIOENTITY_EVENTS - 1 - i) * sizeof(int16));
-							memmove(&entity.m_afVolume[i + 1], &entity.m_afVolume[i], (NUM_AUDIOENTITY_EVENTS - 1 - i) * sizeof(float));
+							memmove(&entity.m_afVolume[i + 1], &entity.m_afVolume[i], (NUM_AUDIOENTITY_EVENTS - 1 - i) * sizeof(Real));
 						}
 						entity.m_awAudioEvent[i] = sound;
 						entity.m_afVolume[i] = vol;
@@ -561,20 +561,20 @@ cAudioManager::ServiceSoundEffects()
 }
 
 uint32
-cAudioManager::FL(float f)
+cAudioManager::FL(Real f)
 {
-	return SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex) * f;
+	return RealMulToInt(f, SampleManager.GetSampleBaseFrequency(m_sQueueSample.m_nSampleIndex));	// base frequency (22,050+) x f: beyond the Real range
 }
 
 uint8
-cAudioManager::ComputeVolume(uint8 emittingVolume, float maxDistance, float distance)
+cAudioManager::ComputeVolume(uint8 emittingVolume, Real maxDistance, Real distance)
 {
-	float minDistance;
+	Real minDistance;
 	if (maxDistance <= 0.0f)
 		return 0;
 	minDistance = maxDistance / 5.0f;
 	if (minDistance <= distance)
-		emittingVolume = sq((maxDistance - minDistance - (distance - minDistance)) / (maxDistance - minDistance)) * emittingVolume;
+		emittingVolume = (int32)(sq((maxDistance - minDistance - (distance - minDistance)) / (maxDistance - minDistance)) * emittingVolume);
 	return emittingVolume;
 }
 
@@ -585,12 +585,12 @@ cAudioManager::TranslateEntity(Const CVector *in, CVector *out)
 }
 
 int32
-cAudioManager::ComputePan(float dist, CVector *vec)
+cAudioManager::ComputePan(Real dist, CVector *vec)
 {
 	Const static uint8 PanTable[64] = {0,  3,  8,  12, 16, 19, 22, 24, 26, 28, 30, 31, 33, 34, 36, 37, 39, 40, 41, 42, 44, 45, 46, 47, 48, 49, 49, 50, 51, 52, 53, 53,
 									   54, 55, 55, 56, 56, 57, 57, 58, 58, 58, 59, 59, 59, 60, 60, 61, 61, 61, 61, 62, 62, 62, 62, 62, 63, 63, 63, 63, 63, 63, 63, 63};
 
-	int32 index = vec->x / (dist / 64.0f);
+	int32 index = (int32)(vec->x / (dist / 64.0f));
 	index = Min(63, ABS(index));
 
 	if (vec->x > 0.f)
@@ -599,16 +599,16 @@ cAudioManager::ComputePan(float dist, CVector *vec)
 }
 
 uint32
-cAudioManager::ComputeDopplerEffectedFrequency(uint32 oldFreq, float position1, float position2, float speedMultiplier)
+cAudioManager::ComputeDopplerEffectedFrequency(uint32 oldFreq, Real position1, Real position2, Real speedMultiplier)
 {
 	uint32 newFreq = oldFreq;
 	if (!TheCamera.Get_Just_Switched_Status() && speedMultiplier != 0.0f) {
-		float dist = position2 - position1;
+		Real dist = position2 - position1;
 		if (dist != 0.0f) {
-			float speedOfSource = (dist / m_nTimeSpent) * speedMultiplier;
+			Real speedOfSource = (dist / m_nTimeSpent) * speedMultiplier;
 			if (m_fSpeedOfSound > Abs(speedOfSource)) {
-				speedOfSource = Clamp2(speedOfSource, 0.0f, 1.5f);
-				newFreq = (oldFreq * m_fSpeedOfSound) / (speedOfSource + m_fSpeedOfSound);
+				speedOfSource = Clamp2(speedOfSource, Real(0.0f), Real(1.5f));
+				newFreq = RealMulToInt(m_fSpeedOfSound / (speedOfSource + m_fSpeedOfSound), oldFreq);	// freq stays an int
 			}
 		}
 	}
@@ -721,7 +721,7 @@ cAudioManager::AddDetailsToRequestedOrderList(uint8 sample)
 void
 cAudioManager::AddReflectionsToRequestedQueue()
 {
-	float reflectionDistance;
+	Real reflectionDistance;
 	int32 noise;
 	uint32 oldCounter = m_sQueueSample.m_nCounter;
 	uint8 emittingVolume = (m_sQueueSample.m_nVolume >> 1) + (m_sQueueSample.m_nVolume >> 3);
@@ -729,7 +729,7 @@ cAudioManager::AddReflectionsToRequestedQueue()
 	for (uint32 i = 0; i < ARRAY_SIZE(m_afReflectionsDistances); i++) {
 		reflectionDistance = m_afReflectionsDistances[i];
 		if (reflectionDistance > 0.0f && reflectionDistance < 100.0f && reflectionDistance < m_sQueueSample.m_MaxDistance) {
-			m_sQueueSample.m_nReflectionDelay = (reflectionDistance * 500.0f / 1029.0f);
+			m_sQueueSample.m_nReflectionDelay = RealMulToInt(reflectionDistance, 500) / 1029;	// distance*500 exceeds the Real range
 			if (m_sQueueSample.m_nReflectionDelay > 5) {
 				m_sQueueSample.m_fDistance = m_afReflectionsDistances[i];
 				SET_EMITTING_VOLUME(emittingVolume);
@@ -838,7 +838,7 @@ cAudioManager::AddReleasingSounds()
 					CEntity* entity = (CEntity*)GetEntityPointer(sample.m_nEntityIndex);
 					if (entity && m_asAudioEntities[sample.m_nEntityIndex].m_nType == AUDIOTYPE_PHYSICAL) {
 						sample.m_vecPos = entity->GetPosition();
-						float oldDistance = sample.m_fDistance;
+						Real oldDistance = sample.m_fDistance;
 						sample.m_fDistance = Sqrt(GetDistanceSquared(sample.m_vecPos));
 						if (sample.m_nSampleIndex >= SAMPLEBANK_PED_START && sample.m_nSampleIndex <= SAMPLEBANK_PED_END) { // check if it's ped comment
 							uint8 vol;
@@ -852,14 +852,14 @@ cAudioManager::AddReleasingSounds()
 							sample.m_nVolume = ComputeVolume(vol, sample.m_MaxDistance, sample.m_fDistance);
 						} else {
 							// calculate new volume with changed distance
-							float volumeDiff = sq((sample.m_MaxDistance - sample.m_fDistance) / (sample.m_MaxDistance - oldDistance));
+							Real volumeDiff = sq((sample.m_MaxDistance - sample.m_fDistance) / (sample.m_MaxDistance - oldDistance));
 							if (volumeDiff > 0.0f) {
-								uint8 newVolume = volumeDiff * sample.m_nVolume;
+								uint8 newVolume = (int32)(volumeDiff * sample.m_nVolume);
 								if (sample.m_nVolumeChange > 0)
-									sample.m_nVolumeChange = volumeDiff * sample.m_nVolumeChange;
+									sample.m_nVolumeChange = (int32)(volumeDiff * sample.m_nVolumeChange);
 #if defined(FIX_BUGS) && defined(EXTERNAL_3D_SOUND)
 								if (sample.m_nEmittingVolumeChange > 0)
-									sample.m_nEmittingVolumeChange = volumeDiff * sample.m_nEmittingVolumeChange;
+									sample.m_nEmittingVolumeChange = (int32)(volumeDiff * sample.m_nEmittingVolumeChange);
 #endif
 								sample.m_nVolume = Min(MAX_VOLUME, newVolume);
 							}
@@ -875,11 +875,11 @@ cAudioManager::AddReleasingSounds()
 					continue;
 				if (sample.m_nLoopCount == 0) {
 					if (sample.m_nVolumeChange == -1) {
-						sample.m_nVolumeChange = sample.m_nVolume / sample.m_nFramesToPlay;
+						sample.m_nVolumeChange = (int32)(sample.m_nVolume / sample.m_nFramesToPlay);
 						if (sample.m_nVolumeChange <= 0)
 							sample.m_nVolumeChange = 1;
 #ifdef EXTERNAL_3D_SOUND
-						sample.m_nEmittingVolumeChange = sample.m_nEmittingVolume / sample.m_nFramesToPlay;
+						sample.m_nEmittingVolumeChange = (int32)(sample.m_nEmittingVolume / sample.m_nFramesToPlay);
 						if (sample.m_nEmittingVolumeChange <= 0)
 							sample.m_nEmittingVolumeChange = 1;
 #endif
@@ -888,16 +888,16 @@ cAudioManager::AddReleasingSounds()
 						sample.m_nFramesToPlay = 0;
 						continue;
 					}
-					sample.m_nVolume -= sample.m_nVolumeChange * CTimer::GetTimeStepFix();
+					sample.m_nVolume = (int32)(Real(sample.m_nVolume) - sample.m_nVolumeChange * CTimer::GetTimeStepFix());	// as the float form: subtract, then truncate
 #ifdef EXTERNAL_3D_SOUND
 					if (sample.m_nEmittingVolume <= sample.m_nEmittingVolumeChange * CTimer::GetTimeStepFix()) {
 						sample.m_nFramesToPlay = 0;
 						continue;
 					}
-					sample.m_nEmittingVolume -= sample.m_nEmittingVolumeChange * CTimer::GetTimeStepFix();
+					sample.m_nEmittingVolume = (int32)(Real(sample.m_nEmittingVolume) - sample.m_nEmittingVolumeChange * CTimer::GetTimeStepFix());	// as the float form: subtract, then truncate
 #endif
 				}
-				sample.m_nFramesToPlay -= CTimer::GetTimeStepFix();
+				sample.m_nFramesToPlay = (int32)(Real(sample.m_nFramesToPlay) - CTimer::GetTimeStepFix());	// as the float form: subtract, then truncate
 				if (sample.m_nFramesToPlay < 0)
 					sample.m_nFramesToPlay = 0;
 #else
@@ -905,7 +905,7 @@ cAudioManager::AddReleasingSounds()
 					continue;
 				if (sample.m_nLoopCount == 0) {
 					if (sample.m_nVolumeChange == -1) {
-						sample.m_nVolumeChange = sample.m_nVolume / sample.m_nFramesToPlay;
+						sample.m_nVolumeChange = (int32)(sample.m_nVolume / sample.m_nFramesToPlay);
 						if (sample.m_nVolumeChange <= 0)
 							sample.m_nVolumeChange = 1;
 					}
@@ -933,17 +933,17 @@ void
 cAudioManager::ProcessActiveQueues()
 {
 	bool8 flag;
-	float position2;
-	float position1;
+	Real position2;
+	Real position1;
 
 	uint32 samplesPerFrame;
 	uint32 samplesToPlay;
 
 #ifdef EXTERNAL_3D_SOUND
-	float x;
-	float usedX;
-	float usedY;
-	float usedZ;
+	Real x;
+	Real usedX;
+	Real usedY;
+	Real usedZ;
 #endif
 
 	uint8 vol;
@@ -957,7 +957,7 @@ cAudioManager::ProcessActiveQueues()
 #endif
 
 #ifdef USE_TIME_SCALE_FOR_AUDIO
-	float timeScale = m_bIsPaused ? 1.0f : CTimer::GetTimeScale();
+	Real timeScale = m_bIsPaused ? 1.0f : CTimer::GetTimeScale();
 #endif
 
 	for (uint8 i = 0; i < m_nActiveSamples; i++) {
@@ -999,7 +999,7 @@ cAudioManager::ProcessActiveQueues()
 						if (sample.m_bIs2D) {
 							emittingVol = m_bDoubleVolume ? 2 * Min(63, sample.WORKING_VOLUME_FIELD) : sample.WORKING_VOLUME_FIELD;
 #ifdef USE_TIME_SCALE_FOR_AUDIO
-							SampleManager.SetChannelFrequency(j, sample.m_nFrequency * timeScale);
+							SampleManager.SetChannelFrequency(j, RealMulToInt(timeScale, sample.m_nFrequency));
 #else
 							SampleManager.SetChannelFrequency(j, sample.m_nFrequency);
 #endif
@@ -1018,7 +1018,7 @@ cAudioManager::ProcessActiveQueues()
 								uint32 freq = Clamp2((int32)sample.m_nFrequency, (int32)m_asActiveSamples[j].m_nFrequency, 6000);
 								m_asActiveSamples[j].m_nFrequency = freq;
 #ifdef USE_TIME_SCALE_FOR_AUDIO
-								SampleManager.SetChannelFrequency(j, freq * timeScale);
+								SampleManager.SetChannelFrequency(j, RealMulToInt(timeScale, freq));
 #else
 								SampleManager.SetChannelFrequency(j, freq);
 #endif
@@ -1096,7 +1096,7 @@ cAudioManager::ProcessActiveQueues()
 						if (SampleManager.InitialiseChannel(j, m_asActiveSamples[j].m_nSampleIndex, m_asActiveSamples[j].m_nBankIndex)) {
 #endif
 #ifdef USE_TIME_SCALE_FOR_AUDIO
-							SampleManager.SetChannelFrequency(j, m_asActiveSamples[j].m_nFrequency * timeScale);
+							SampleManager.SetChannelFrequency(j, RealMulToInt(timeScale, m_asActiveSamples[j].m_nFrequency));
 #else
 							SampleManager.SetChannelFrequency(j, m_asActiveSamples[j].m_nFrequency);
 #endif
@@ -1117,9 +1117,9 @@ cAudioManager::ProcessActiveQueues()
 								if (offset == 63)
 									x = 0.f;
 								else if (offset >= 63)
-									x = (offset - 63) * 1000.0f / 63;
+									x = Real(offset - 63) * (1000.0f / 63);
 								else
-									x = -(63 - offset) * 1000.0f / 63;
+									x = -Real(63 - offset) * (1000.0f / 63);
 								usedX = x;
 								usedY = 0.0f;
 								usedZ = 0.0f;
@@ -1147,7 +1147,7 @@ cAudioManager::ProcessActiveQueues()
 #ifdef USE_TIME_SCALE_FOR_AUDIO
 	for (uint8 i = 0; i < m_nActiveSamples; i++) {
 		if (m_asActiveSamples[i].m_nSampleIndex != NO_SAMPLE && m_asActiveSamples[i].m_bIsBeingPlayed)
-			SampleManager.SetChannelFrequency(i, m_asActiveSamples[i].m_nFrequency * timeScale);
+			SampleManager.SetChannelFrequency(i, RealMulToInt(timeScale, m_asActiveSamples[i].m_nFrequency));
 	}
 #endif
 
@@ -1234,12 +1234,12 @@ cAudioManager::AdjustSamplesVolume()
 }
 
 uint8
-cAudioManager::ComputeEmittingVolume(uint8 emittingVolume, float maxDistance, float distance)
+cAudioManager::ComputeEmittingVolume(uint8 emittingVolume, Real maxDistance, Real distance)
 {
-	float minDistance = maxDistance / 4.0f;
-	float diffDistance = maxDistance - minDistance;
+	Real minDistance = maxDistance / 4.0f;
+	Real diffDistance = maxDistance - minDistance;
 	if (distance > diffDistance)
-		return (minDistance - (distance - diffDistance)) * (float)emittingVolume / minDistance;
+		return (int32)((minDistance - (distance - diffDistance)) * (Real)emittingVolume / minDistance);
 	return emittingVolume;
 }
 #endif

@@ -174,6 +174,11 @@ struct Wide
 	constexpr Wide(Real r) : raw((int64)r.raw * 65536) {}
 	static constexpr Wide FromRaw(int64 r) { Wide w(0); w.raw = r; return w; }
 	// Narrowing back to Real (floor) saturates; trapped under NGAGE_FX_CHECK.
+	// Build with -DFX_AUDIT_WIDE to make this conversion explicit: every place a
+	// Wide (a squared distance) silently lands in a Real becomes a compile error.
+#ifdef FX_AUDIT_WIDE
+	explicit
+#endif
 	FX_INLINE operator Real() const { FX_CHECK_RANGE(raw >> 16, "wide->real"); return Real::FromRaw(Sat32(raw >> 16)); }
 	FX_INLINE Wide &operator+=(Wide o) { raw += o.raw; return *this; }
 	FX_INLINE Wide &operator-=(Wide o) { raw -= o.raw; return *this; }

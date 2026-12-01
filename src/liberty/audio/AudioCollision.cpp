@@ -12,7 +12,7 @@ void
 cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface1, uint8 surface2, Real collisionPower,
                                Real velocity)
 {
-	Real distSquared;
+	Wide distSquared;
 	CVector v1;
 	CVector v2;
 
@@ -36,7 +36,7 @@ cAudioManager::ReportCollision(CEntity *entity1, CEntity *entity2, uint8 surface
 	}
 	CVector pos = (v1 + v2) * 0.5f;
 	distSquared = GetDistanceSquared(pos);
-	if(distSquared < SQR(COLLISION_MAX_DIST)) {
+	if(distSquared < SqrWide(COLLISION_MAX_DIST)) {
 		m_sCollisionManager.m_sQueue.m_pEntity1 = entity1;
 		m_sCollisionManager.m_sQueue.m_pEntity2 = entity2;
 		m_sCollisionManager.m_sQueue.m_bSurface1 = surface1;
@@ -116,7 +116,7 @@ cAudioManager::ServiceCollisions()
 			m_sCollisionManager.m_asCollisions2[i].m_fIntensity2 = 0.0f;
 			m_sCollisionManager.m_asCollisions2[i].m_fIntensity1 = 0.0f;
 			m_sCollisionManager.m_asCollisions2[i].m_vecPosition = CVector(0.0f, 0.0f, 0.0f);
-			m_sCollisionManager.m_asCollisions2[i].m_fDistance = 0.0f;
+			m_sCollisionManager.m_asCollisions2[i].m_fDistance = Real(0);
 		}
 	}
 

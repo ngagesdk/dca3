@@ -247,7 +247,7 @@ CVehicle::FlyingControl(eFlightModel flightModel)
 		Real sideSpeed = DotProduct(m_vecMoveSpeed, GetRight());
 		Real sideImpulse = -1.0f * sideSpeed / moveSpeed;
 		Real fwdSpeed = DotProduct(m_vecMoveSpeed, GetForward());
-		Real magic = m_vecMoveSpeed.MagnitudeSqr() * sq(fwdSpeed);
+		Real magic = (Real)m_vecMoveSpeed.MagnitudeSqr() * sq(fwdSpeed);
 		Real turnImpulse = (sideImpulse*0.003f + m_fSteerAngle*0.001f) *
 			magic*m_fTurnMass*CTimer::GetTimeStep();
 		ApplyTurnForce(turnImpulse*GetRight(), -4.0f*GetForward());
@@ -277,11 +277,11 @@ CVehicle::FlyingControl(eFlightModel flightModel)
 
 
 		m_vecTurnSpeed.y *= Pow(0.9f, CTimer::GetTimeStep());
-		moveSpeed = m_vecMoveSpeed.MagnitudeSqr();
+		moveSpeed = (Real)m_vecMoveSpeed.MagnitudeSqr();
 		if(moveSpeed > SQR(1.5f))
 			m_vecMoveSpeed *= 1.5f/Sqrt(moveSpeed);
 
-		Real turnSpeed = m_vecTurnSpeed.MagnitudeSqr();
+		Real turnSpeed = (Real)m_vecTurnSpeed.MagnitudeSqr();
 		if(turnSpeed > SQR(0.2f))
 			m_vecTurnSpeed *= 0.2f/Sqrt(turnSpeed);
 		break;

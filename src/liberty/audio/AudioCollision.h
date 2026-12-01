@@ -14,7 +14,7 @@ public:
 	Real m_fIntensity1;
 	Real m_fIntensity2;
 	CVector m_vecPosition;
-	Real m_fDistance;
+	Wide m_fDistance;	// squared distance
 	int32 m_nBaseVolume;
 
 	cAudioCollision() { Reset(); }
@@ -27,7 +27,7 @@ public:
 		m_bSurface2 = 0;
 		m_fIntensity1 = m_fIntensity2 = 0.0f;
 		m_vecPosition = CVector(0.0f, 0.0f, 0.0f);
-		m_fDistance = 0.0f;
+		m_fDistance = Real(0);
 	}
 };
 

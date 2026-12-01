@@ -4876,7 +4876,7 @@ CPed::DuckAndCover(void)
 
 	bool justDucked = false;
 	CVehicle *foundVeh = nil;
-	Real maxDist = 225.0f;
+	Wide maxDist = SqrWide(15.0f);	// squared (225)
 	bIsDucking = false;
 	bCrouchWhenShooting = false;
 	if (CTimer::GetTimeInMilliseconds() > m_leaveCarTimer) {

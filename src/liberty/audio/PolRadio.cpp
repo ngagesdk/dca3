@@ -286,7 +286,7 @@ cAudioManager::ServicePoliceRadioChannel(uint8 wantedLevel)
 				}
 				PoliceChannelFreq = freq;
 #ifdef USE_TIME_SCALE_FOR_AUDIO
-				SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, freq * CTimer::GetTimeScale());
+				SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, RealMulToInt(CTimer::GetTimeScale(), freq));
 #else
 				SampleManager.SetChannelFrequency(CHANNEL_POLICE_RADIO, freq);
 #endif
@@ -308,12 +308,12 @@ cAudioManager::SetupCrimeReport()
 {
 	int16 audioZoneId;
 	CZone *zone;
-	float rangeX;
-	float rangeY;
-	float halfX;
-	float halfY;
-	float quarterX;
-	float quarterY;
+	Real rangeX;
+	Real rangeY;
+	Real halfX;
+	Real halfY;
+	Real quarterX;
+	Real quarterY;
 	int i;
 	uint32 sampleIndex;
 	bool8 processed = FALSE;
@@ -728,16 +728,16 @@ cAudioManager::ReportCrime(eCrimeType type, const CVector &pos)
 }
 
 void
-cAudioManager::PlaySuspectLastSeen(float x, float y, float z)
+cAudioManager::PlaySuspectLastSeen(Real x, Real y, Real z)
 {
 	int16 audioZone;
 	CZone *zone;
-	float rangeX;
-	float rangeY;
-	float halfX;
-	float halfY;
-	float quarterX;
-	float quarterY;
+	Real rangeX;
+	Real rangeY;
+	Real halfX;
+	Real halfY;
+	Real quarterX;
+	Real quarterY;
 	uint32 sample;
 	bool8 processed = FALSE;
 	CVector vec = CVector(x, y, z);

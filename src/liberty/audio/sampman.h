@@ -207,8 +207,8 @@ public:
 	bool8 InitialiseChannel       (uint32 nChannel, uint32 nSfx, uint8 nBank);
 #ifdef EXTERNAL_3D_SOUND
 	void  SetChannelEmittingVolume(uint32 nChannel, uint32 nVolume);
-	void  SetChannel3DPosition    (uint32 nChannel, float fX, float fY, float fZ);
-	void  SetChannel3DDistances   (uint32 nChannel, float fMax, float fMin);
+	void  SetChannel3DPosition    (uint32 nChannel, Real fX, Real fY, Real fZ);
+	void  SetChannel3DDistances   (uint32 nChannel, Real fMax, Real fMin);
 #endif
 	void  SetChannelVolume        (uint32 nChannel, uint32 nVolume);
 	void  SetChannelPan           (uint32 nChannel, uint32 nPan);

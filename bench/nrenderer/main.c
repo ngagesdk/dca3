@@ -209,6 +209,94 @@ static void diag_states(void)
 	nr_present();
 }
 
+/* Texture features the asset format depends on (logged to gta3nr.txt):
+ *  - which texel value ETextureColorKey treats as transparent
+ *  - whether SetTextureCLUT turns 8-bit index textures into palette lookups
+ *  - constant alpha blending (SetBlendFunc) and blending + colour key together
+ * Each test draws a full-screen textured quad over a cleared background. */
+static unsigned short g_tex16[64];
+static unsigned char  g_tex8[128];     /* 8-bit indices; also readable as 16-bit words */
+static unsigned short g_clut[256];
+
+static void fullscreen_quad(void)
+{
+	static nr_vertex q[6];
+	static const int px[4] = { 0, 1, 1, 0 }, py[4] = { 0, 0, 1, 1 };
+	static const int tri[6] = { 0, 1, 2, 0, 2, 3 };     /* clockwise on screen (y down) */
+	int k;
+	for(k = 0; k < 6; k++) {
+		int c = tri[k];
+		q[k].x = px[c] ? W - 1 : 0; q[k].y = py[c] ? H - 1 : 0; q[k].ooz = 1 << 12;
+		q[k].u = px[c] << 16; q[k].v = py[c] << 16; q[k].light = 255;
+	}
+	nr_draw(q, 2);
+}
+
+static void diag_texfeatures(void)
+{
+	static const unsigned keys[4] = { 0x0000, 0x0F0F, 0x0FFF, 0xF000 };
+	char line[128];
+	unsigned bg, red;
+	int i, k, n;
+	logline("-- texture features: colour key, CLUT, blending\n");
+
+	/* reference colours as the back buffer stores them */
+	nr_begin(0x0000FF); nr_present(); bg = nr_peek(W * (H / 2) + W / 2);
+	for(i = 0; i < 64; i++) g_tex16[i] = 0x0F00;
+	nr_set_texture(g_tex16, 3, 3);
+	nr_begin(0x0000FF); nr_set_states(NR_COLOR_WRITE | NR_DOUBLE_SIDE | NR_TEXTURE); fullscreen_quad();
+	red = nr_peek(W * (H / 2) + W / 2);
+	sprintf(line, "   back buffer: blue clear = 0x%04x, red texel 0x0F00 drawn = 0x%04x\n", bg, red); logline(line);
+
+	/* colour key: left half of the texture = candidate key value, right half red */
+	for(k = 0; k < 4; k++) {
+		for(i = 0; i < 64; i++) g_tex16[i] = (i & 7) < 4 ? keys[k] : 0x0F00;
+		nr_set_texture(g_tex16, 3, 3);
+		nr_begin(0x0000FF);
+		nr_set_states(NR_COLOR_WRITE | NR_DOUBLE_SIDE | NR_TEXTURE | NR_COLORKEY);
+		fullscreen_quad();
+		n = nr_count_diff(bg);
+		sprintf(line, "   colour key, texel 0x%04x on left half: changed %6d of %d (half = keyed)  left pixel 0x%04x\n",
+			keys[k], n, W * H, nr_peek(W * (H / 2) + W / 8));
+		logline(line);
+	}
+
+	/* CLUT: every index byte 5; palette[5] = red. As 16-bit words the texels read 0x0505. */
+	for(i = 0; i < 256; i++) g_clut[i] = 0x00F0;
+	g_clut[5] = 0x0F00;
+	for(i = 0; i < 128; i++) g_tex8[i] = 5;
+	nr_set_clut(g_clut);
+	nr_set_texture(g_tex8, 3, 3);
+	nr_begin(0x0000FF);
+	nr_set_states(NR_COLOR_WRITE | NR_DOUBLE_SIDE | NR_TEXTURE);
+	fullscreen_quad();
+	sprintf(line, "   CLUT: centre pixel 0x%04x (red 0x%04x = palette lookup works; other = raw 16-bit texels)\n",
+		nr_peek(W * (H / 2) + W / 2), red);
+	logline(line);
+	nr_set_clut(0);
+
+	/* constant blending: red over blue at 50/50, then with the colour key as well */
+	for(i = 0; i < 64; i++) g_tex16[i] = 0x0F00;
+	nr_set_texture(g_tex16, 3, 3);
+	nr_begin(0x0000FF);
+	nr_set_blend(128, 128);
+	nr_set_states(NR_COLOR_WRITE | NR_DOUBLE_SIDE | NR_TEXTURE | NR_ALPHA_BLEND);
+	fullscreen_quad();
+	sprintf(line, "   blend 50/50 red over blue: centre 0x%04x\n", nr_peek(W * (H / 2) + W / 2)); logline(line);
+	for(i = 0; i < 64; i++) g_tex16[i] = (i & 7) < 4 ? 0x0000 : 0x0F00;
+	nr_set_texture(g_tex16, 3, 3);
+	nr_begin(0x0000FF);
+	nr_set_states(NR_COLOR_WRITE | NR_DOUBLE_SIDE | NR_TEXTURE | NR_ALPHA_BLEND | NR_COLORKEY);
+	fullscreen_quad();
+	sprintf(line, "   blend + key 0x0000: left 0x%04x  right 0x%04x\n",
+		nr_peek(W * (H / 2) + W / 8), nr_peek(W * (H / 2) + W * 7 / 8));
+	logline(line);
+	nr_set_blend(256, 0);
+	nr_present();
+
+	nr_set_texture(g_tex, 6, 6);   /* back to the city texture */
+}
+
 static void pump_events(void)
 {
 	ngage_event ev;
@@ -355,6 +443,7 @@ int main(int argc, char *argv[])
 	probe("edge", -60, 30, 120, -40, 90, 260);
 	ngage_window_yield(500000);
 	diag_states();
+	diag_texfeatures();
 
 	logline("-- city: buildings x mode (drawn = triangles after culling; xf = CPU transform/cull share)\n");
 	for(i = 0; i < 5 && g_running; i++)

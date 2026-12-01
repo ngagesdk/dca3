@@ -6,6 +6,10 @@ re3 a fully reversed source code for GTA III/VC.
 
 This project was started by [Stefanos Kornilios Mitsis Poiitidis](https://x.com/poiitidis) and uses [KallistiOS](https://kos-docs.dreamcast.wiki/).
 
+## Nokia N-Gage CI
+
+The Nokia N-Gage workflow builds the fixed-point core, converted engine, device self-test and rendering benchmarks using the N-Gage SDK. Its `gta3-ngage-tools` artifact contains the self-test, benchmarks and GLES runtime libraries; it is not a playable game build and does not include GTA III assets. See [the port plan](docs/NGAGE_PORT.md) for build details and current status.
+
 ## Baking the CDI
 ### Prerequisites
 You need Grand Theft Auto III or Grand Theft Auto: Vice City installed. This version has been tested and works:  https://store.rockstargames.com/game/buy-grand-theft-auto-the-trilogy.

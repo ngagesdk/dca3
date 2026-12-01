@@ -548,14 +548,14 @@ CTrain::ReadAndInterpretTrackFile(Const char *filename, CTrainNode **nodes, int1
 	// (summed in a RealAccum: on the N-Gage a track longer than 32,767 units would not fit a Real)
 	RealAccum t = Real(0);
 	for(i = 0; i < *numNodes; i++){
-		(*nodes)[i].t = t;
+		(*nodes)[i].t = (Real)t;
 		t += ((*nodes)[(i+1) % (*numNodes)].p - (*nodes)[i].p).Magnitude2D();
 	}
 #ifdef GTA_NGAGE
 	if(t > Wide(Real(32000)))
 		debug("CTrain::ReadAndInterpretTrackFile: %s is longer than the Real range\n", filename);
 #endif
-	*totalLength = t;
+	*totalLength = (Real)t;	// checked above
 
 	// Find correct z values
 	if(readingFile){

@@ -1305,8 +1305,8 @@ collision:
 			if(impulseB > B->m_fDamageImpulse)
 				B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-			Real turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-			Real moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+			Real turnSpeedDiff = (Real)(B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();	// speed^2, small
+			Real moveSpeedDiff = (Real)(B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();	// speed^2, small
 
 			DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 		}
@@ -1327,8 +1327,8 @@ collision:
 			if(impulseB > B->m_fDamageImpulse)
 				B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-			Real turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-			Real moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+			Real turnSpeedDiff = (Real)(B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();	// speed^2, small
+			Real moveSpeedDiff = (Real)(B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();	// speed^2, small
 
 			DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 
@@ -1360,8 +1360,8 @@ collision:
 			if(impulseB > B->m_fDamageImpulse)
 				B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-			Real turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-			Real moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+			Real turnSpeedDiff = (Real)(B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();	// speed^2, small
+			Real moveSpeedDiff = (Real)(B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();	// speed^2, small
 
 			DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 
@@ -1387,8 +1387,8 @@ collision:
 			if(impulseB > B->m_fDamageImpulse)
 				B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-			Real turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-			Real moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+			Real turnSpeedDiff = (Real)(B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();	// speed^2, small
+			Real moveSpeedDiff = (Real)(B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();	// speed^2, small
 
 			DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 
@@ -1568,8 +1568,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						   Abs(A->m_vecMoveSpeed.y) < 0.05f)
 							imp *= 0.1f;
 
-						Real turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
-						Real moveSpeedDiff = A->m_vecMoveSpeed.MagnitudeSqr();
+						Real turnSpeedDiff = (Real)A->m_vecTurnSpeed.MagnitudeSqr();	// speed^2, small
+						Real moveSpeedDiff = (Real)A->m_vecMoveSpeed.MagnitudeSqr();	// speed^2, small
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, imp, Max(turnSpeedDiff, moveSpeedDiff));
 					}
@@ -1589,8 +1589,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						   Abs(A->m_vecMoveSpeed.y) < 0.05f)
 							imp *= 0.1f;
 
-						Real turnSpeedDiff = A->m_vecTurnSpeed.MagnitudeSqr();
-						Real moveSpeedDiff = A->m_vecMoveSpeed.MagnitudeSqr();
+						Real turnSpeedDiff = (Real)A->m_vecTurnSpeed.MagnitudeSqr();	// speed^2, small
+						Real moveSpeedDiff = (Real)A->m_vecMoveSpeed.MagnitudeSqr();	// speed^2, small
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, imp, Max(turnSpeedDiff, moveSpeedDiff));
 
@@ -1656,8 +1656,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(impulseB > B->m_fDamageImpulse)
 							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-						Real turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-						Real moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+						Real turnSpeedDiff = (Real)(B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();	// speed^2, small
+						Real moveSpeedDiff = (Real)(B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();	// speed^2, small
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 					}
@@ -1681,8 +1681,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(impulseB > B->m_fDamageImpulse)
 							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-						Real turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-						Real moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+						Real turnSpeedDiff = (Real)(B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();	// speed^2, small
+						Real moveSpeedDiff = (Real)(B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();	// speed^2, small
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 
@@ -1717,8 +1717,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(impulseB > B->m_fDamageImpulse)
 							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-						Real turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-						Real moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+						Real turnSpeedDiff = (Real)(B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();	// speed^2, small
+						Real moveSpeedDiff = (Real)(B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();	// speed^2, small
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 
@@ -1747,8 +1747,8 @@ CPhysical::ProcessCollisionSectorList(CPtrList *lists)
 						if(impulseB > B->m_fDamageImpulse)
 							B->SetDamagedPieceRecord(aColPoints[i].pieceB, impulseB, A, aColPoints[i].normal);
 
-						Real turnSpeedDiff = (B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();
-						Real moveSpeedDiff = (B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();
+						Real turnSpeedDiff = (Real)(B->m_vecTurnSpeed - A->m_vecTurnSpeed).MagnitudeSqr();	// speed^2, small
+						Real moveSpeedDiff = (Real)(B->m_vecMoveSpeed - A->m_vecMoveSpeed).MagnitudeSqr();	// speed^2, small
 
 						DMAudio.ReportCollision(A, B, aColPoints[i].surfaceA, aColPoints[i].surfaceB, impulseA, Max(turnSpeedDiff, moveSpeedDiff));
 

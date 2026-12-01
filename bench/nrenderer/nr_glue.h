@@ -10,7 +10,8 @@ extern "C" {
 enum {
 	NR_DEPTH_ENABLE = 0x0001, NR_DEPTH_WRITE = 0x0002, NR_COLOR_WRITE = 0x0004,
 	NR_TEXTURE = 0x0010, NR_COLORKEY = 0x0020, NR_BILINEAR = 0x00C0,
-	NR_PERSPECTIVE = 0x0100, NR_DOUBLE_SIDE = 0x0400, NR_LIGHTING = 0x1000, NR_SMOOTH = 0x2000
+	NR_PERSPECTIVE = 0x0100, NR_DOUBLE_SIDE = 0x0400, NR_LIGHTING = 0x1000, NR_SMOOTH = 0x2000,
+	NR_DITHER = 0x4000, NR_ALPHA_BLEND = 0x8000
 };
 
 /* Front faces for NRenderer are CLOCKWISE on screen (y down): its culling
@@ -25,6 +26,8 @@ typedef struct { int x, y, ooz, u, v, light; } nr_vertex;
 int  nr_open(void *native_window, int *width, int *height);  /* 0 = ok */
 void nr_set_states(unsigned mask);       /* exactly these states on, all others off */
 int  nr_set_texture(void *texels, int log2w, int log2h);
+void nr_set_clut(void *clut);          /* SetTextureCLUT: palette for 8-bit textures (if supported) */
+void nr_set_blend(unsigned src, unsigned dst);  /* SetBlendFunc: TBlendFactor values (EAlpha50 = 128) */
 void nr_set_color(unsigned rgb);         /* 0xRRGGBB, untextured triangles */
 void nr_begin(unsigned clear_rgb);       /* BeginScene + colour/depth clear */
 void nr_draw(nr_vertex *tris, int count);

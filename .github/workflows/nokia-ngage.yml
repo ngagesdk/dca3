@@ -1,0 +1,64 @@
+name: Nokia N-Gage
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+env:
+  NGAGESDK_VERSION: v2.0.4
+  NGAGESDK_SHA256: ac8a2a47fc37176bddbc744cb23c16031c56e495431dec3a26041415278907dc
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout dca3
+      uses: actions/checkout@v4
+      with:
+        path: projects/gta3
+
+    - name: Install Ninja
+      run: choco install ninja --confirm
+      shell: pwsh
+
+    - name: Download N-Gage SDK
+      run: |
+        $zip = "${{ runner.temp }}/ngagesdk-windows-x64.zip"
+        Invoke-WebRequest "https://github.com/ngagesdk/ngage-toolchain/releases/download/${{ env.NGAGESDK_VERSION }}/ngagesdk-windows-x64.zip" -OutFile $zip
+        if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $env:NGAGESDK_SHA256) {
+          throw "N-Gage SDK archive checksum mismatch"
+        }
+        7z x $zip -o"${{ runner.temp }}" -y | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "N-Gage SDK extraction failed" }
+        $ngagesdk = "${{ runner.temp }}/ngagesdk-windows-x64" -replace '\\', '/'
+        "NGAGESDK=$ngagesdk" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        Copy-Item "$ngagesdk/projects/gles" "${{ github.workspace }}/projects/gles" -Recurse
+      shell: pwsh
+
+    - name: Build N-Gage targets
+      working-directory: projects/gta3
+      run: |
+        cmake --preset ngage
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        cmake --build out/build/ngage
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      shell: pwsh
+
+    - name: Archive N-Gage self-test and benchmarks
+      uses: actions/upload-artifact@v4
+      with:
+        name: gta3-ngage-tools
+        path: |
+          projects/gta3/out/build/ngage/ngage/gta3fxcheck.exe
+          projects/gta3/out/build/ngage/bench/nrenderer/gta3nrbench.exe
+          projects/gta3/out/build/ngage/bench/gles/gta3glbench.exe
+          projects/gta3/out/build/ngage/bench/gles/gta3glbench.sis
+          projects/gta3/out/build/ngage/bench/gles/libEGL.dll
+          projects/gta3/out/build/ngage/bench/gles/libGLES_CM_NoE.dll
+        if-no-files-found: error

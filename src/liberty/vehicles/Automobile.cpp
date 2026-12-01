@@ -1154,7 +1154,7 @@ CAutomobile::ProcessControl(void)
 	// Shake pad
 
 	if((suspShake > 0.0f || surfShake > 0.0f) && GetStatus() == STATUS_PLAYER){
-		Real speed = m_vecMoveSpeed.MagnitudeSqr();
+		Real speed = (Real)m_vecMoveSpeed.MagnitudeSqr();	// speed^2 (u/frame), small
 		if(speed > sq(0.1f)){
 			speed = Sqrt(speed);
 			if(suspShake > 0.0f){
@@ -2201,7 +2201,7 @@ CAutomobile::ProcessEntityCollision(CEntity *ent, CColPoint *colpoints)
 
 					if(phys->GetModelIndex() == MI_BODYCAST && GetStatus() == STATUS_PLAYER){
 						// damage body cast
-						Real speed = m_vecMoveSpeed.MagnitudeSqr();
+						Real speed = (Real)m_vecMoveSpeed.MagnitudeSqr();	// speed^2 (u/frame), small
 						if(speed > 0.1f){
 							CObject::nBodyCastHealth -= (int16)(int)(0.1f*MASS_UNIT_KG*m_fMass*speed);	// 0.1 per kg
 							DMAudio.PlayOneShot(m_audioEntityId, SOUND_PED_BODYCAST_HIT, 0.0f);
@@ -2992,7 +2992,7 @@ CAutomobile::ProcessBuoyancy(void)
 				CVector moveForce = CTimer::GetTimeStep() * (m_fMass * (vSpeed * -0.003f));
 				ApplyMoveForce(moveForce.x, moveForce.y, moveForce.z);
 #endif
-				Real fSpeed = vSpeed.MagnitudeSqr();
+				Real fSpeed = (Real)vSpeed.MagnitudeSqr();
 #ifdef PC_PARTICLE
 				if(fSpeed > sq(0.05f)){
 					fSpeed = Sqrt(fSpeed);

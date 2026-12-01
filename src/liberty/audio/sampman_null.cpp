@@ -234,14 +234,14 @@ cSampleManager::SetChannelEmittingVolume(uint32 nChannel, uint32 nVolume)
 }
 
 void
-cSampleManager::SetChannel3DPosition(uint32 nChannel, float fX, float fY, float fZ)
+cSampleManager::SetChannel3DPosition(uint32 nChannel, Real fX, Real fY, Real fZ)
 {
 	ASSERT( nChannel < MAXCHANNELS );
 	ASSERT( nChannel < MAXCHANNELS+MAX2DCHANNELS );
 }
 
 void
-cSampleManager::SetChannel3DDistances(uint32 nChannel, float fMax, float fMin)
+cSampleManager::SetChannel3DDistances(uint32 nChannel, Real fMax, Real fMin)
 {
 	ASSERT( nChannel < MAXCHANNELS );
 	ASSERT( nChannel < MAXCHANNELS+MAX2DCHANNELS );

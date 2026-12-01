@@ -1383,7 +1383,7 @@ CPed::CalculateNewVelocity(void)
 
 	CVector2D forward(Sin(m_fRotationCur), Cos(m_fRotationCur));
 
-	m_moved.x = CrossProduct2D(m_vecAnimMoveDelta, forward); // (m_vecAnimMoveDelta.x * Cos(m_fRotationCur)) + -Sin(m_fRotationCur) * m_vecAnimMoveDelta.y;
+	m_moved.x = (Real)CrossProduct2D(m_vecAnimMoveDelta, forward); // (m_vecAnimMoveDelta.x * Cos(m_fRotationCur)) + -Sin(m_fRotationCur) * m_vecAnimMoveDelta.y;
 	m_moved.y = DotProduct2D(m_vecAnimMoveDelta, forward);  // m_vecAnimMoveDelta.y* Cos(m_fRotationCur) + (m_vecAnimMoveDelta.x * Sin(m_fRotationCur));
 
 	if (CTimer::GetTimeStep() >= 0.01f) {
@@ -2092,7 +2092,7 @@ CPed::ProcessControl(void)
 				case ENTITY_TYPE_VEHICLE:
 				{
 					CVehicle* collidingVeh = ((CVehicle*)collidingEnt);
-					Real collidingVehSpeedSqr = collidingVeh->m_vecMoveSpeed.MagnitudeSqr();
+					Wide collidingVehSpeedSqr = collidingVeh->m_vecMoveSpeed.MagnitudeSqr();
 
 					if (collidingVeh == m_pMyVehicle)
 						bCollidedWithMyVehicle = true;
@@ -4937,8 +4937,8 @@ CPed::Render(void)
 		if (!bRenderPedInCar)
 			return;
 
-		Real camDistSq = (TheCamera.GetPosition() - GetPosition()).MagnitudeSqr();
-		if (camDistSq > SQR(25.0f * TheCamera.LODDistMultiplier))
+		Wide camDistSq = (TheCamera.GetPosition() - GetPosition()).MagnitudeSqr();	// a Real wrapped beyond 181 units
+		if (camDistSq > SqrWide(25.0f * TheCamera.LODDistMultiplier))
 			return;
 	}
 
@@ -4987,9 +4987,9 @@ CPed::CheckAroundForPossibleCollisions(void)
 			radius = 1.0f;
 
 		// Developers gave up calculating Z diff. later according to asm.
-		Real diff = CVector(ourCentre - objCentre).MagnitudeSqr2D();
+		Wide diff = CVector(ourCentre - objCentre).MagnitudeSqr2D();
 
-		if (sq(radius + 1.0f) > diff)
+		if (SqrWide(radius + 1.0f) > diff)
 			m_fRotationDest += DEGTORAD(22.5f);
 	}
 }
@@ -6782,7 +6782,7 @@ CPed::SeekCar(void)
 	}
 	bool foundBetterPosToSeek = PossiblyFindBetterPosToSeekCar(&dest, vehToSeek);
 	m_vecSeekPos = dest;
-	Real distToDestSqr = (m_vecSeekPos - GetPosition()).MagnitudeSqr();
+	Wide distToDestSqr = (m_vecSeekPos - GetPosition()).MagnitudeSqr();	// a Real wrapped beyond 181 units
 #ifndef VC_PED_PORTS
 	if (bIsRunning)
 		SetMoveState(PEDMOVE_RUN);

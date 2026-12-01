@@ -216,7 +216,7 @@ CBoat::ProcessControl(void)
 	if(m_fHealth <= 600.0f && GetStatus() != STATUS_WRECKED &&
 	   Abs(GetPosition().x - TheCamera.GetPosition().x) < 200.0f &&
 	   Abs(GetPosition().y - TheCamera.GetPosition().y) < 200.0f){
-		Real speedSq = m_vecMoveSpeed.MagnitudeSqr();
+		Real speedSq = (Real)m_vecMoveSpeed.MagnitudeSqr();
 		CVector smokeDir = 0.8f*m_vecMoveSpeed;
 		CVector smokePos;
 		switch(GetModelIndex()){
@@ -283,7 +283,7 @@ CBoat::ProcessControl(void)
 		if(!onLand && bBoatInWater && GetUp().z > 0.0f){
 			Real impulse;
 			if(m_fGasPedal > 0.05f)
-				impulse = m_vecMoveSpeed.MagnitudeSqr()*pHandling->fSuspensionForceLevel*buoyanceImpulse.z*CTimer::GetTimeStep()*0.5f*m_fGasPedal;
+				impulse = (Real)m_vecMoveSpeed.MagnitudeSqr()*pHandling->fSuspensionForceLevel*buoyanceImpulse.z*CTimer::GetTimeStep()*0.5f*m_fGasPedal;
 			else
 				impulse = 0.0f;
 			impulse = Min(impulse, GRAVITY*pHandling->fSuspensionDampingLevel*m_fMass*CTimer::GetTimeStep());
@@ -846,8 +846,8 @@ CBoat::IsVertexAffectedByWake(CVector vecVertex, CBoat *pBoat)
 		
 		Wide fDist = vecDist.MagnitudeSqr();
 		
-		if ( fDist < SQR(fMaxDist) )
-			return 1.0f - Min(fRangeMult * Sqrt(fDist / SQR(fMaxDist)) + (WAKE_LIFETIME - pBoat->m_afWakePointLifeTime[i]) * fTimeMult, 1.0f);
+		if ( fDist < SqrWide(fMaxDist) )
+			return 1.0f - Min(fRangeMult * Sqrt(Ratio(fDist, SqrWide(fMaxDist))) + (WAKE_LIFETIME - pBoat->m_afWakePointLifeTime[i]) * fTimeMult, 1.0f);
 	}
 
 	return 0.0f;

@@ -431,15 +431,15 @@ cAudioManager::ProcessReverb()
 #endif
 }
 
-float
+Wide
 cAudioManager::GetDistanceSquared(const CVector &v)
 {
 	const CVector &c = TheCamera.GetPosition();
-	return sq(v.x - c.x) + sq(v.y - c.y) + sq((v.z - c.z) * 0.2f);
+	return SqrWide(v.x - c.x) + SqrWide(v.y - c.y) + SqrWide((v.z - c.z) * 0.2f);
 }
 
 void
-cAudioManager::CalculateDistance(bool8 &distCalculated, float dist)
+cAudioManager::CalculateDistance(bool8 &distCalculated, Wide dist)
 {
 	if (!distCalculated) {
 		m_sQueueSample.m_fDistance = Sqrt(dist);
@@ -978,13 +978,13 @@ cAudioManager::ProcessVehicle(CVehicle *veh)
 void
 cAudioManager::ProcessRainOnVehicle(cVehicleParams& params)
 {
-	if (params.m_fDistance < SQR(RAIN_ON_VEHICLE_MAX_DIST) && CWeather::Rain > 0.01f && (!CCullZones::CamNoRain() || !CCullZones::PlayerNoRain())) {
+	if (params.m_fDistance < SqrWide(RAIN_ON_VEHICLE_MAX_DIST) && CWeather::Rain > 0.01f && (!CCullZones::CamNoRain() || !CCullZones::PlayerNoRain())) {
 		CVehicle *veh = params.m_pVehicle;
 		veh->m_bRainAudioCounter++;
 		if (veh->m_bRainAudioCounter >= 2) {
 			veh->m_bRainAudioCounter = 0;
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-			uint8 Vol = RAIN_ON_VEHICLE_VOLUME * CWeather::Rain;
+			uint8 Vol = (int32)(RAIN_ON_VEHICLE_VOLUME * CWeather::Rain);
 			m_sQueueSample.m_nVolume = ComputeVolume(Vol, RAIN_ON_VEHICLE_MAX_DIST, m_sQueueSample.m_fDistance);
 			if (m_sQueueSample.m_nVolume > 0) {
 				m_sQueueSample.m_nCounter = veh->m_bRainSamplesCounter++;
@@ -1015,9 +1015,9 @@ cAudioManager::ProcessReverseGear(cVehicleParams& params)
 	CVehicle *veh;
 	CAutomobile *automobile;
 	uint8 Vol;
-	float modificator;
+	Real modificator;
 
-	if (params.m_fDistance < SQR(REVERSE_GEAR_MAX_DIST)) {
+	if (params.m_fDistance < SqrWide(REVERSE_GEAR_MAX_DIST)) {
 		veh = params.m_pVehicle;
 		if (veh->bEngineOn && (veh->m_fGasPedal < 0.0f || veh->m_nCurrentGear == 0)) {
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
@@ -1030,7 +1030,7 @@ cAudioManager::ProcessReverseGear(cVehicleParams& params)
 				modificator = automobile->m_fGasPedalAudio;
 			}
 			modificator = ABS(modificator);
-			Vol = (REVERSE_GEAR_VOLUME * modificator);
+			Vol = (int32)((REVERSE_GEAR_VOLUME * modificator));
 			m_sQueueSample.m_nVolume = ComputeVolume(Vol, REVERSE_GEAR_MAX_DIST, m_sQueueSample.m_fDistance);
 			if (m_sQueueSample.m_nVolume > 0) {
 				if (params.m_pVehicle->m_fGasPedal < 0.0f) {
@@ -1043,7 +1043,7 @@ cAudioManager::ProcessReverseGear(cVehicleParams& params)
 				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 				m_sQueueSample.m_bIs2D = FALSE;
 				m_sQueueSample.m_nPriority = 3;
-				m_sQueueSample.m_nFrequency = (6000 * modificator) + 7000;
+				m_sQueueSample.m_nFrequency = RealMulToInt(modificator, 6000) + 7000;
 				m_sQueueSample.m_nLoopCount = 0;
 				SET_EMITTING_VOLUME(Vol);
 				SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
@@ -1065,11 +1065,11 @@ void
 cAudioManager::ProcessModelCarEngine(cVehicleParams& params)
 {
 	CAutomobile *automobile;
-	float allowedVelocity;
+	Real allowedVelocity;
 	uint8 Vol;
-	float velocityChange;
+	Real velocityChange;
 
-	if (params.m_fDistance < SQR(MODEL_CAR_ENGINE_MAX_DIST)) {
+	if (params.m_fDistance < SqrWide(MODEL_CAR_ENGINE_MAX_DIST)) {
 		automobile = (CAutomobile *)params.m_pVehicle;
 		if (automobile->bEngineOn) {
 			if (automobile->m_nWheelsOnGround > 0)
@@ -1082,7 +1082,7 @@ cAudioManager::ProcessModelCarEngine(cVehicleParams& params)
 			if (velocityChange > 0.001f) {
 				allowedVelocity = 0.5f * params.m_pTransmission->fMaxVelocity;
 				if (velocityChange < allowedVelocity)
-					Vol = (MODEL_CAR_ENGINE_VOLUME * velocityChange / allowedVelocity);
+					Vol = (int32)((MODEL_CAR_ENGINE_VOLUME * velocityChange / allowedVelocity));
 				else
 					Vol = MODEL_CAR_ENGINE_VOLUME;
 				if (Vol > 0) {
@@ -1094,7 +1094,7 @@ cAudioManager::ProcessModelCarEngine(cVehicleParams& params)
 						m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 						m_sQueueSample.m_bIs2D = FALSE;
 						m_sQueueSample.m_nPriority = 1;
-						m_sQueueSample.m_nFrequency = (11025 * velocityChange / params.m_pTransmission->fMaxVelocity + 11025);
+						m_sQueueSample.m_nFrequency = RealMulToInt(velocityChange / params.m_pTransmission->fMaxVelocity, 11025) + 11025;
 						m_sQueueSample.m_nLoopCount = 0;
 						SET_EMITTING_VOLUME(Vol);
 						SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
@@ -1117,16 +1117,16 @@ cAudioManager::ProcessVehicleRoadNoise(cVehicleParams& params)
 {
 	uint8 Vol;
 	uint32 freq;
-	float multiplier;
+	Real multiplier;
 	int sampleFreq;
-	float velocity;
+	Real velocity;
 
-	if (params.m_fDistance < SQR(VEHICLE_ROAD_NOISE_MAX_DIST)) {
+	if (params.m_fDistance < SqrWide(VEHICLE_ROAD_NOISE_MAX_DIST)) {
 		if ((params.m_pTransmission != nil) && (((CAutomobile*)params.m_pVehicle)->m_nDriveWheelsOnGround > 0)) {
 			velocity = Abs(params.m_fVelocityChange);
 			if (velocity > 0.0f) {
 				CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-				Vol = VEHICLE_ROAD_NOISE_VOLUME * Min(1.0f, velocity / (0.5f * params.m_pTransmission->fMaxVelocity));
+				Vol = (int32)(VEHICLE_ROAD_NOISE_VOLUME * Min(1.0f, velocity / (0.5f * params.m_pTransmission->fMaxVelocity)));
 				m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_ROAD_NOISE_MAX_DIST, m_sQueueSample.m_fDistance);
 				if (m_sQueueSample.m_nVolume > 0) {
 					m_sQueueSample.m_nCounter = 0;
@@ -1140,7 +1140,7 @@ cAudioManager::ProcessVehicleRoadNoise(cVehicleParams& params)
 						m_sQueueSample.m_nSampleIndex = SFX_ROAD_NOISE;
 						multiplier = (m_sQueueSample.m_fDistance / VEHICLE_ROAD_NOISE_MAX_DIST) * 0.5f;
 						sampleFreq = SampleManager.GetSampleBaseFrequency(SFX_ROAD_NOISE);
-						freq = (sampleFreq * multiplier) + ((3 * sampleFreq) >> 2);
+						freq = RealMulToInt(multiplier, sampleFreq) + ((3 * sampleFreq) >> 2);
 					}
 					m_sQueueSample.m_nFrequency = freq;
 					m_sQueueSample.m_nLoopCount = 0;
@@ -1164,19 +1164,19 @@ cAudioManager::ProcessVehicleRoadNoise(cVehicleParams& params)
 bool8
 cAudioManager::ProcessWetRoadNoise(cVehicleParams& params)
 {
-	float relativeVelocity;
+	Real relativeVelocity;
 	uint8 Vol;
-	float multiplier;
+	Real multiplier;
 	int freq;
-	float velChange;
+	Real velChange;
 
-	if (params.m_fDistance < SQR(WET_ROAD_NOISE_MAX_DIST)) {
+	if (params.m_fDistance < SqrWide(WET_ROAD_NOISE_MAX_DIST)) {
 		if ((params.m_pTransmission != nil) && (((CAutomobile*)params.m_pVehicle)->m_nDriveWheelsOnGround > 0)) {
 			velChange = Abs(params.m_fVelocityChange);
 			if (velChange > 0.0f) {
 				CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 				relativeVelocity = Min(1.0f, velChange / (0.5f * params.m_pTransmission->fMaxVelocity));
-				Vol = WET_ROAD_NOISE_VOLUME * relativeVelocity * CWeather::WetRoads;
+				Vol = (int32)(WET_ROAD_NOISE_VOLUME * relativeVelocity * CWeather::WetRoads);
 				m_sQueueSample.m_nVolume = ComputeVolume(Vol, WET_ROAD_NOISE_MAX_DIST, m_sQueueSample.m_fDistance);
 				if (m_sQueueSample.m_nVolume > 0) {
 					m_sQueueSample.m_nCounter = 1;
@@ -1186,7 +1186,7 @@ cAudioManager::ProcessWetRoadNoise(cVehicleParams& params)
 					m_sQueueSample.m_nPriority = 3;
 					multiplier = (m_sQueueSample.m_fDistance / WET_ROAD_NOISE_MAX_DIST) * 0.5f;
 					freq = SampleManager.GetSampleBaseFrequency(SFX_ROAD_NOISE);
-					m_sQueueSample.m_nFrequency = freq + freq * multiplier;
+					m_sQueueSample.m_nFrequency = freq + RealMulToInt(multiplier, freq);
 					m_sQueueSample.m_nLoopCount = 0;
 					SET_EMITTING_VOLUME(Vol);
 					SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
@@ -1209,7 +1209,7 @@ bool8
 cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 {
 	CAutomobile *automobile;
-	float relativeGearChange;
+	Real relativeGearChange;
 #ifdef FIX_BUGS
 	uint32 freq = 0; // uninitialized variable
 #else
@@ -1218,10 +1218,10 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 	uint8 Vol;
 	cTransmission *transmission;
 	uint8 currentGear;
-	float modificator;
-	float traction = 0.0f;
+	Real modificator;
+	Real traction = 0.0f;
 
-	if (params.m_fDistance < SQR(VEHICLE_ENGINE_MAX_DIST)) {
+	if (params.m_fDistance < SqrWide(VEHICLE_ENGINE_MAX_DIST)) {
 		if (FindPlayerVehicle() == params.m_pVehicle && params.m_pVehicle->GetStatus() == STATUS_WRECKED) {
 			SampleManager.StopChannel(CHANNEL_PLAYER_VEHICLE_ENGINE);
 			return TRUE;
@@ -1288,11 +1288,11 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 						modificator = automobile->m_fGasPedalAudio;
 					}
 					if (currentGear == 0 && automobile->m_nWheelsOnGround > 0)
-						freq = 13000 * modificator + 14000;
+						freq = RealMulToInt(modificator, 13000) + 14000;
 					else
-						freq = 1200 * currentGear + 18000 * modificator + 14000;
+						freq = 1200 * currentGear + RealMulToInt(modificator, 18000) + 14000;
 					if (modificator < 0.75f)
-						Vol = modificator / 0.75f * (VEHICLE_ENGINE_FULL_VOLUME-VEHICLE_ENGINE_BASE_VOLUME) + VEHICLE_ENGINE_BASE_VOLUME;
+						Vol = (int32)(modificator / 0.75f * (VEHICLE_ENGINE_FULL_VOLUME-VEHICLE_ENGINE_BASE_VOLUME) + VEHICLE_ENGINE_BASE_VOLUME);
 					else
 						Vol = VEHICLE_ENGINE_FULL_VOLUME;
 				} else {
@@ -1304,7 +1304,7 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 					if (automobile->GetStatus() == STATUS_SIMPLE) {
 						if (modificator < 0.02f) {
 							m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nBank - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1;
-							freq = modificator * 10000 + 22050;
+							freq = RealMulToInt(modificator, 10000) + 22050;
 							m_sQueueSample.m_nCounter = 52;
 						} else {
 							m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nAccelerationSampleIndex;
@@ -1313,7 +1313,7 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 					} else {
 						if (automobile->m_fGasPedal < 0.05f) {
 							m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nBank - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1;
-							freq = modificator * 10000 + 22050;
+							freq = RealMulToInt(modificator, 10000) + 22050;
 							m_sQueueSample.m_nCounter = 52;
 						} else {
 							m_sQueueSample.m_nSampleIndex = aVehicleSettings[params.m_nIndex].m_nAccelerationSampleIndex;
@@ -1347,8 +1347,8 @@ cAudioManager::ProcessVehicleEngine(cVehicleParams& params)
 void
 cAudioManager::UpdateGasPedalAudio(CAutomobile *automobile)
 {
-	float gasPedal = Abs(automobile->m_fGasPedal);
-	float gasPedalAudio = automobile->m_fGasPedalAudio;
+	Real gasPedal = Abs(automobile->m_fGasPedal);
+	Real gasPedalAudio = automobile->m_fGasPedalAudio;
 
 	if (gasPedalAudio < gasPedal)
 		automobile->m_fGasPedalAudio = Min(gasPedalAudio + 0.09f, gasPedal);
@@ -1422,7 +1422,7 @@ cAudioManager::ProcessCesna(cVehicleParams& params)
 		}
 	} else if (params.m_nIndex == DODO) {
 		AddPlayerCarSample(PLAYER_VEHICLE_ENGINE_VOLUME + 20, 17000, SFX_CESNA_IDLE, SFX_BANK_0, 52, TRUE);
-	} else if (params.m_fDistance < SQR(CESNA_IDLE_MAX_DIST)) {
+	} else if (params.m_fDistance < SqrWide(CESNA_IDLE_MAX_DIST)) {
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 		m_sQueueSample.m_nVolume = ComputeVolume(CESNA_VOLUME, CESNA_IDLE_MAX_DIST, m_sQueueSample.m_fDistance);
 		if (m_sQueueSample.m_nVolume > 0) {
@@ -1443,7 +1443,7 @@ cAudioManager::ProcessCesna(cVehicleParams& params)
 			SET_SOUND_REFLECTION(FALSE);
 			AddSampleToRequestedQueue();
 		}
-		if (params.m_fDistance < SQR(CESNA_REV_MAX_DIST)) {
+		if (params.m_fDistance < SqrWide(CESNA_REV_MAX_DIST)) {
 			m_sQueueSample.m_nVolume = ComputeVolume(CESNA_VOLUME, CESNA_REV_MAX_DIST, m_sQueueSample.m_fDistance);
 			if (m_sQueueSample.m_nVolume > 0) {
 				m_sQueueSample.m_nCounter = 2;
@@ -1473,10 +1473,10 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 	static int32 GearFreqAdj[] = {6000, 6000, 3400, 1200, 0, -1000};
 
 	cTransmission *transmission;
-	float relativeVelocityChange;
-	float accelerationMultipler;
+	Real relativeVelocityChange;
+	Real accelerationMultipler;
 	uint8 wheelInUseCounter;
-	float time;
+	Real time;
 	int baseFreq;
 	uint8 vol;
 	int32 freq;
@@ -1487,7 +1487,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 	int16 accelerateState;
 	bool8 channelUsed;
 	uint8 currentGear;
-	float gasPedalAudio;
+	Real gasPedalAudio;
 	CVector pos;
 	bool8 slowingDown;
 
@@ -1516,7 +1516,7 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 #else
 	if (CReplay::IsPlayingBack())
 #endif
-		accelerateState = 255 * Clamp(automobile->m_fGasPedal, 0.0f, 1.0f);
+		accelerateState = (int32)(255 * Clamp(automobile->m_fGasPedal, 0.0f, 1.0f));
 	else
 		accelerateState = Pads[0].GetAccelerate();
 
@@ -1556,9 +1556,9 @@ cAudioManager::ProcessPlayersVehicleEngine(cVehicleParams& params, CAutomobile *
 	if (params.m_fVelocityChange != 0.0f) {
 		time = params.m_pVehicle->m_vecMoveSpeed.z / params.m_fVelocityChange;
 		if (time > 0.0f)
-			freqModifier = -(Min(0.2f, time) * 3000 * 5);
+			freqModifier = RealMulToInt(Min(0.2f, time), -3000 * 5);
 		else
-			freqModifier = -(Max(-0.2f, time) * 3000 * 5);
+			freqModifier = RealMulToInt(Max(-0.2f, time), -3000 * 5);
 		if (slowingDown)
 			freqModifier = -freqModifier;
 	} else
@@ -1593,11 +1593,11 @@ PlayCruising:
 						(automobile->bIsHandbrakeOn && !bHandbrakeOnLastFrame || lostTraction && !bLostTractionLastFrame) && automobile->m_nWheelsOnGround > 0)
 						automobile->m_fGasPedalAudio *= 0.6f;
 					freqModifier = 0;
-					baseFreq = (15000 * automobile->m_fGasPedalAudio) + 14000;
-					vol = (25 * automobile->m_fGasPedalAudio) + 60;
+					baseFreq = RealMulToInt(automobile->m_fGasPedalAudio, 15000) + 14000;
+					vol = (int32)((25 * automobile->m_fGasPedalAudio) + 60);
 				} else {
-					baseFreq = (8000 * accelerationMultipler) + 16000;
-					vol = (25 * accelerationMultipler) + 60;
+					baseFreq = RealMulToInt(accelerationMultipler, 8000) + 16000;
+					vol = (int32)((25 * accelerationMultipler) + 60);
 					automobile->m_fGasPedalAudio = accelerationMultipler;
 				}
 				freq = freqModifier + baseFreq;
@@ -1655,7 +1655,7 @@ PlayCruising:
 				if (engineSoundType == SFX_BANK_TRUCK)
 					freq >>= 1;
 #ifdef USE_TIME_SCALE_FOR_AUDIO
-				SampleManager.SetChannelFrequency(CHANNEL_PLAYER_VEHICLE_ENGINE, freq * CTimer::GetTimeScale());
+				SampleManager.SetChannelFrequency(CHANNEL_PLAYER_VEHICLE_ENGINE, RealMulToInt(CTimer::GetTimeScale(), freq));
 #else
 				SampleManager.SetChannelFrequency(CHANNEL_PLAYER_VEHICLE_ENGINE, freq);
 #endif
@@ -1694,17 +1694,17 @@ PlayCruising:
 				gasPedalAudio = automobile->m_fGasPedalAudio;
 			}
 			if (gasPedalAudio > 0.05f) {
-				freq = (5000 * (gasPedalAudio - 0.05f) / 0.95f) + 19000;
+				freq = RealMulToInt((gasPedalAudio - 0.05f) / 0.95f, 5000) + 19000;
 				if (engineSoundType == SFX_BANK_TRUCK)
 					freq >>= 1;
-				AddPlayerCarSample((25 * (gasPedalAudio - 0.05f) / 0.95f) + 40, freq, (soundOffset + SFX_CAR_FINGER_OFF_ACCEL_1), engineSoundType, 63,
+				AddPlayerCarSample((int32)((25 * (gasPedalAudio - 0.05f) / 0.95f) + 40), freq, (soundOffset + SFX_CAR_FINGER_OFF_ACCEL_1), engineSoundType, 63,
 				                   FALSE);
 			}
 		}
-		freq = (10000 * gasPedalAudio) + 22050;
+		freq = RealMulToInt(gasPedalAudio, 10000) + 22050;
 		if (engineSoundType == SFX_BANK_TRUCK)
 			freq >>= 1;
-		AddPlayerCarSample(110 - (40 * gasPedalAudio), freq, (engineSoundType - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1), SFX_BANK_0, 52, TRUE);
+		AddPlayerCarSample((int32)(110 - (40 * gasPedalAudio)), freq, (engineSoundType - CAR_SFX_BANKS_OFFSET + SFX_CAR_IDLE_1), SFX_BANK_0, 52, TRUE);
 
 		CurrentPretendGear = Max(1, currentGear);
 	}
@@ -1720,10 +1720,10 @@ cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 	CAutomobile *automobile;
 	cTransmission *transmission;
 	uint8 Vol;
-	float newSkidVal = 0.0f;
-	float skidVal = 0.0f;
+	Real newSkidVal = 0.0f;
+	Real skidVal = 0.0f;
 
-	if (params.m_fDistance < SQR(VEHICLE_SKIDDING_MAX_DIST)) {
+	if (params.m_fDistance < SqrWide(VEHICLE_SKIDDING_MAX_DIST)) {
 		automobile = (CAutomobile *)params.m_pVehicle;
 		if (automobile->m_nWheelsOnGround > 0) {
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
@@ -1754,7 +1754,7 @@ cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 			}
 
 			if (skidVal > 0.0f) {
-				Vol = VEHICLE_SKIDDING_VOLUME * skidVal;
+				Vol = (int32)(VEHICLE_SKIDDING_VOLUME * skidVal);
 				m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_SKIDDING_MAX_DIST, m_sQueueSample.m_fDistance);
 				if (m_sQueueSample.m_nVolume > 0) {
 					m_sQueueSample.m_nCounter = 3;
@@ -1763,7 +1763,7 @@ cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 					case SURFACE_HEDGE:
 						m_sQueueSample.m_nSampleIndex = SFX_RAIN;
 						Vol >>= 2;
-						m_sQueueSample.m_nFrequency = 13000 * skidVal + 35000;
+						m_sQueueSample.m_nFrequency = RealMulToInt(skidVal, 13000) + 35000;
 						m_sQueueSample.m_nVolume >>= 2;
 						if (m_sQueueSample.m_nVolume == 0)
 							return TRUE;
@@ -1773,12 +1773,12 @@ cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 					case SURFACE_SAND:
 					case SURFACE_WATER:
 						m_sQueueSample.m_nSampleIndex = SFX_GRAVEL_SKID;
-						m_sQueueSample.m_nFrequency = 6000 * skidVal + 10000;
+						m_sQueueSample.m_nFrequency = RealMulToInt(skidVal, 6000) + 10000;
 						break;
 
 					default:
 						m_sQueueSample.m_nSampleIndex = SFX_SKID;
-						m_sQueueSample.m_nFrequency = 5000 * skidVal + 11000;
+						m_sQueueSample.m_nFrequency = RealMulToInt(skidVal, 5000) + 11000;
 						break;
 					}
 
@@ -1803,13 +1803,13 @@ cAudioManager::ProcessVehicleSkidding(cVehicleParams& params)
 	return FALSE;
 }
 
-float
-cAudioManager::GetVehicleDriveWheelSkidValue(uint8 wheel, CAutomobile *automobile, cTransmission *transmission, float velocityChange)
+Real
+cAudioManager::GetVehicleDriveWheelSkidValue(uint8 wheel, CAutomobile *automobile, cTransmission *transmission, Real velocityChange)
 {
-	float relativeVelChange = 0.0f;
-	float gasPedalAudio = automobile->m_fGasPedalAudio;
-	float velChange;
-	float relativeVel;
+	Real relativeVelChange = 0.0f;
+	Real gasPedalAudio = automobile->m_fGasPedalAudio;
+	Real velChange;
+	Real relativeVel;
 
 	switch (automobile->m_aWheelState[wheel])
 	{
@@ -1839,10 +1839,10 @@ cAudioManager::GetVehicleDriveWheelSkidValue(uint8 wheel, CAutomobile *automobil
 	return Max(relativeVelChange, Min(1.0f, Abs(automobile->m_vecTurnSpeed.z) * 20.0f));
 }
 
-float
-cAudioManager::GetVehicleNonDriveWheelSkidValue(uint8 wheel, CAutomobile *automobile, cTransmission *transmission, float velocityChange)
+Real
+cAudioManager::GetVehicleNonDriveWheelSkidValue(uint8 wheel, CAutomobile *automobile, cTransmission *transmission, Real velocityChange)
 {
-	float relativeVelChange = 0.0f;
+	Real relativeVelChange = 0.0f;
 
 	if (automobile->m_aWheelState[wheel] == WHEEL_STATE_SKIDDING)
 		relativeVelChange = Min(1.0f, Abs(velocityChange) / transmission->fMaxVelocity);
@@ -1853,7 +1853,7 @@ cAudioManager::GetVehicleNonDriveWheelSkidValue(uint8 wheel, CAutomobile *automo
 bool8
 cAudioManager::ProcessVehicleHorn(cVehicleParams& params)
 {
-	if (params.m_fDistance < SQR(VEHICLE_HORN_MAX_DIST)) {
+	if (params.m_fDistance < SqrWide(VEHICLE_HORN_MAX_DIST)) {
 		if (params.m_pVehicle->m_bSirenOrAlarm && UsesSirenSwitching(params.m_nIndex))
 			return TRUE;
 
@@ -1928,7 +1928,7 @@ cAudioManager::UsesSirenSwitching(uint32 model)
 bool8
 cAudioManager::ProcessVehicleSirenOrAlarm(cVehicleParams& params)
 {
-	if (params.m_fDistance < SQR(VEHICLE_SIREN_MAX_DIST)) {
+	if (params.m_fDistance < SqrWide(VEHICLE_SIREN_MAX_DIST)) {
 		CVehicle *veh = params.m_pVehicle;
 		if (veh->m_bSirenOrAlarm || veh->IsAlarmOn()) {
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
@@ -1984,7 +1984,7 @@ cAudioManager::ProcessVehicleReverseWarning(cVehicleParams& params)
 {
 	CVehicle *veh = params.m_pVehicle;
 
-	if (params.m_fDistance < SQR(VEHICLE_REVERSE_WARNING_MAX_DIST)) {
+	if (params.m_fDistance < SqrWide(VEHICLE_REVERSE_WARNING_MAX_DIST)) {
 		if (veh->bEngineOn && veh->m_fGasPedal < 0.0f) {
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 			m_sQueueSample.m_nVolume = ComputeVolume(VEHICLE_REVERSE_WARNING_VOLUME, VEHICLE_REVERSE_WARNING_MAX_DIST, m_sQueueSample.m_fDistance);
@@ -2018,9 +2018,9 @@ cAudioManager::ProcessVehicleDoors(cVehicleParams& params)
 	CAutomobile *automobile;
 	int8 doorState;
 	uint8 Vol;
-	float velocity;
+	Real velocity;
 
-	if (params.m_fDistance < SQR(VEHICLE_DOORS_MAX_DIST)) {
+	if (params.m_fDistance < SqrWide(VEHICLE_DOORS_MAX_DIST)) {
 		automobile = (CAutomobile *)params.m_pVehicle;
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 		for (uint8 i = 0; i < ARRAY_SIZE(automobile->Doors); i++) {
@@ -2029,7 +2029,7 @@ cAudioManager::ProcessVehicleDoors(cVehicleParams& params)
 				if (doorState == DOORST_OPEN || doorState == DOORST_CLOSED) {
 					velocity = Min(0.3f, Abs(automobile->Doors[i].m_fAngVel));
 					if (velocity > 0.0035f) {
-						Vol = (VEHICLE_DOORS_VOLUME * velocity / 0.3f);
+						Vol = (int32)((VEHICLE_DOORS_VOLUME * velocity / 0.3f));
 						m_sQueueSample.m_nVolume = ComputeVolume(Vol, VEHICLE_DOORS_MAX_DIST, m_sQueueSample.m_fDistance);
 						if (m_sQueueSample.m_nVolume > 0) {
 							m_sQueueSample.m_nCounter = i + 6;
@@ -2063,7 +2063,7 @@ cAudioManager::ProcessAirBrakes(cVehicleParams& params)
 	CAutomobile *automobile;
 	uint8 Vol;
 
-	if (params.m_fDistance < SQR(AIR_BRAKES_MAX_DIST)) {
+	if (params.m_fDistance < SqrWide(AIR_BRAKES_MAX_DIST)) {
 		automobile = (CAutomobile *)params.m_pVehicle;
 		if (automobile->bEngineOn && (automobile->m_fVelocityChangeForAudio >= 0.025f && params.m_fVelocityChange < 0.025f ||
 			automobile->m_fVelocityChangeForAudio <= -0.025f && params.m_fVelocityChange > 0.025f)) {
@@ -2107,7 +2107,7 @@ cAudioManager::ProcessEngineDamage(cVehicleParams& params)
 	uint8 engineStatus;
 	uint8 Vol;
 
-	if (params.m_fDistance < SQR(ENGINE_DAMAGE_MAX_DIST)) {
+	if (params.m_fDistance < SqrWide(ENGINE_DAMAGE_MAX_DIST)) {
 		veh = (CAutomobile *)params.m_pVehicle;
 		if (veh->bEngineOn) {
 			engineStatus = veh->Damage.GetEngineStatus();
@@ -2152,7 +2152,7 @@ cAudioManager::ProcessCarBombTick(cVehicleParams& params)
 {
 	CAutomobile *automobile;
 
-	if (params.m_fDistance < SQR(CAR_BOMB_TICK_MAX_DIST)) {
+	if (params.m_fDistance < SqrWide(CAR_BOMB_TICK_MAX_DIST)) {
 		automobile = (CAutomobile *)params.m_pVehicle;
 		if (automobile->bEngineOn && automobile->m_bombType == CARBOMB_TIMEDACTIVE) {
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
@@ -2186,10 +2186,10 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 {
 	int16 event;
 	uint8 Vol;
-	float eventRelVol;
-	float eventVol;
+	Real eventRelVol;
+	Real eventVol;
 	bool8 bLoop;
-	float maxDist;
+	Wide maxDist;
 
 	static uint8 WaveIndex = 41;
 	static uint8 GunIndex = 53;
@@ -2200,7 +2200,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 		event = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[i];
 		switch (event) {
 		case SOUND_CAR_WINDSHIELD_CRACK:
-			maxDist = SQR(VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_MAX_DIST);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_MAX_DIST);
 			m_sQueueSample.m_nSampleIndex = SFX_GLASS_CRACK;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_nCounter = 68;
@@ -2216,7 +2216,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 		case SOUND_CAR_DOOR_OPEN_FRONT_RIGHT:
 		case SOUND_CAR_DOOR_OPEN_BACK_LEFT:
 		case SOUND_CAR_DOOR_OPEN_BACK_RIGHT:
-			maxDist = SQR(VEHICLE_ONE_SHOT_DOOR_MAX_DIST);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_DOOR_MAX_DIST);
 			Vol = m_anRandomTable[1] % (MAX_VOLUME - VEHICLE_ONE_SHOT_DOOR_CLOSE_VOLUME) + VEHICLE_ONE_SHOT_DOOR_CLOSE_VOLUME;
 			switch (aVehicleSettings[params.m_nIndex].m_bDoorType) {
 			case OLD_DOOR:
@@ -2252,7 +2252,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 		case SOUND_CAR_DOOR_CLOSE_FRONT_RIGHT:
 		case SOUND_CAR_DOOR_CLOSE_BACK_LEFT:
 		case SOUND_CAR_DOOR_CLOSE_BACK_RIGHT:
-			maxDist = SQR(VEHICLE_ONE_SHOT_DOOR_MAX_DIST);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_DOOR_MAX_DIST);
 			Vol = m_anRandomTable[2] % (MAX_VOLUME - VEHICLE_ONE_SHOT_DOOR_OPEN_VOLUME) + VEHICLE_ONE_SHOT_DOOR_OPEN_VOLUME;
 			switch (aVehicleSettings[params.m_nIndex].m_bDoorType) {
 			case OLD_DOOR:
@@ -2284,7 +2284,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			break;
 		case SOUND_CAR_ENGINE_START: 
 			Vol = VEHICLE_ONE_SHOT_CAR_ENGINE_START_VOLUME;
-			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_ENGINE_START_MAX_DIST);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_CAR_ENGINE_START_MAX_DIST);
 			m_sQueueSample.m_nSampleIndex = SFX_CAR_STARTER;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_nCounter = 33;
@@ -2303,7 +2303,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			m_sQueueSample.m_nPriority = 7;
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_WEAPON_HIT_VEHICLE_MAX_DIST;
-			maxDist = SQR(VEHICLE_ONE_SHOT_WEAPON_HIT_VEHICLE_MAX_DIST);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_WEAPON_HIT_VEHICLE_MAX_DIST);
 			Vol = m_anRandomTable[3] % 20 + VEHICLE_ONE_SHOT_WEAPON_HIT_VEHICLE_VOLUME;
 			break;
 		case SOUND_BOMB_TIMED_ACTIVATED:
@@ -2319,7 +2319,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_BOMB_ARMED_MAX_DIST;
 			SET_SOUND_REFLECTION(TRUE);
 			Vol = VEHICLE_ONE_SHOT_BOMB_ARMED_VOLUME;
-			maxDist = SQR(VEHICLE_ONE_SHOT_BOMB_ARMED_MAX_DIST);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_BOMB_ARMED_MAX_DIST);
 			break;
 		case SOUND_CAR_LIGHT_BREAK:
 			m_sQueueSample.m_nSampleIndex = SFX_GLASS_SHARD_1;
@@ -2330,7 +2330,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			m_sQueueSample.m_nPriority = 5;
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_MAX_DIST;
-			maxDist = SQR(VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_MAX_DIST);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_WINDSHIELD_CRACK_MAX_DIST);
 			Vol = m_anRandomTable[4] % 10 + VEHICLE_ONE_SHOT_CAR_LIGHT_BREAK_VOLUME;
 			break;
 		case SOUND_PLANE_ON_GROUND: 
@@ -2341,7 +2341,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			m_sQueueSample.m_nPriority = 2;
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_PLANE_ON_GROUND_MAX_DIST;
-			maxDist = SQR(VEHICLE_ONE_SHOT_PLANE_ON_GROUND_MAX_DIST);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_PLANE_ON_GROUND_MAX_DIST);
 			Vol = m_anRandomTable[4] % 25 + VEHICLE_ONE_SHOT_PLANE_ON_GROUND_VOLUME;
 			break;
 		case SOUND_CAR_JERK: 
@@ -2353,7 +2353,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			m_sQueueSample.m_nPriority = 5;
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST;
-			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST);
 			Vol = m_anRandomTable[1] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
 			break;
 		case SOUND_CAR_HYDRAULIC_1:
@@ -2369,7 +2369,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			m_sQueueSample.m_nPriority = 5;
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST;
-			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST);
 			Vol = m_anRandomTable[0] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
 			break;
 		case SOUND_CAR_HYDRAULIC_3:
@@ -2382,7 +2382,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST;
 			m_sQueueSample.m_nFramesToPlay = 7;
 			bLoop = TRUE;
-			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_CAR_HYDRAULIC_MAX_DIST);
 			Vol = m_anRandomTable[0] % 15 + VEHICLE_ONE_SHOT_CAR_HYDRAULIC_VOLUME;
 			break;
 		case SOUND_WATER_FALL:
@@ -2393,7 +2393,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			m_sQueueSample.m_nPriority = 1;
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_WATER_FALL_MAX_DIST;
-			maxDist = SQR(VEHICLE_ONE_SHOT_WATER_FALL_MAX_DIST);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_WATER_FALL_MAX_DIST);
 			SET_SOUND_REFLECTION(TRUE);
 			Vol = m_anRandomTable[4] % 20 + VEHICLE_ONE_SHOT_WATER_FALL_VOLUME;
 			break;
@@ -2405,7 +2405,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			m_sQueueSample.m_nPriority = 3;
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_CAR_BOMB_TICK_MAX_DIST;
-			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_BOMB_TICK_MAX_DIST);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_CAR_BOMB_TICK_MAX_DIST);
 			SET_SOUND_REFLECTION(TRUE);
 			Vol = VEHICLE_ONE_SHOT_CAR_BOMB_TICK_VOLUME;
 			break;
@@ -2421,12 +2421,12 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			m_sQueueSample.m_nCounter = WaveIndex++;
 			if (WaveIndex > 46)
 				WaveIndex = 41;
-			m_sQueueSample.m_nFrequency = (7000 * eventRelVol) + 6000;
+			m_sQueueSample.m_nFrequency = RealMulToInt(eventRelVol, 7000) + 6000;
 			m_sQueueSample.m_nPriority = 3;
 			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_CAR_SPLASH_MAX_DIST;
-			Vol = (VEHICLE_ONE_SHOT_CAR_SPLASH_VOLUME * eventRelVol);
-			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_SPLASH_MAX_DIST);
+			Vol = (int32)((VEHICLE_ONE_SHOT_CAR_SPLASH_VOLUME * eventRelVol));
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_CAR_SPLASH_MAX_DIST);
 			break;
 		case SOUND_BOAT_SLOWDOWN:
 			m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_THUMB_OFF;
@@ -2436,14 +2436,14 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			m_sQueueSample.m_nPriority = 2;
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_BOAT_SLOWDOWN_MAX_DIST;
-			Vol = m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i];
-			maxDist = SQR(VEHICLE_ONE_SHOT_BOAT_SLOWDOWN_MAX_DIST);
+			Vol = (int32)(m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i]);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_BOAT_SLOWDOWN_MAX_DIST);
 			break;
 		case SOUND_CAR_JUMP:
 		{
 			static uint8 iWheelIndex = 82;
-			Vol = Max(VEHICLE_ONE_SHOT_CAR_JUMP_VOLUME, 2 * (100 * m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i]));
-			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_JUMP_MAX_DIST);
+			Vol = (int32)Max(Real(VEHICLE_ONE_SHOT_CAR_JUMP_VOLUME), 2 * (100 * m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i]));
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_CAR_JUMP_MAX_DIST);
 			m_sQueueSample.m_nSampleIndex = SFX_TYRE_BUMP;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_nCounter = iWheelIndex++;
@@ -2462,7 +2462,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 		}
 		case SOUND_WEAPON_SHOT_FIRED:
 			Vol = m_anRandomTable[2];
-			maxDist = SQR(VEHICLE_ONE_SHOT_WEAPON_SHOT_FIRED_MAX_DIST);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_WEAPON_SHOT_FIRED_MAX_DIST);
 			m_sQueueSample.m_nSampleIndex = SFX_UZI_LEFT;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_nCounter = GunIndex++;
@@ -2484,7 +2484,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			m_sQueueSample.m_nPriority = 5;
 			m_sQueueSample.m_fSpeedMultiplier = 5.0f;
 			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_TRAIN_DOOR_MAX_DIST;
-			maxDist = SQR(VEHICLE_ONE_SHOT_TRAIN_DOOR_MAX_DIST);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_TRAIN_DOOR_MAX_DIST);
 			Vol = m_anRandomTable[1] % 20 + VEHICLE_ONE_SHOT_TRAIN_DOOR_VOLUME;
 			break;
 		case SOUND_SPLATTER:
@@ -2498,7 +2498,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_SPLATTER_MAX_DIST;
 			CrunchOffset++;
-			maxDist = SQR(VEHICLE_ONE_SHOT_SPLATTER_MAX_DIST);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_SPLATTER_MAX_DIST);
 			Vol = m_anRandomTable[4] % 20 + VEHICLE_ONE_SHOT_SPLATTER_VOLUME;
 			CrunchOffset %= 2;
 			SET_SOUND_REFLECTION(TRUE);
@@ -2506,7 +2506,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 		}
 		case SOUND_CAR_PED_COLLISION:
 			eventVol = Min(20.0f, m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_afVolume[i]);
-			Vol = (eventVol / 20 * MAX_VOLUME);
+			Vol = (int32)((eventVol / 20 * MAX_VOLUME));
 			if (Vol == 0)
 				continue;
 
@@ -2517,7 +2517,7 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			m_sQueueSample.m_nPriority = 1;
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_CAR_PED_COLLISION_MAX_DIST;
-			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_PED_COLLISION_MAX_DIST);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_CAR_PED_COLLISION_MAX_DIST);
 			break;
 		case SOUND_PED_HELI_PLAYER_FOUND:
 		{
@@ -2542,13 +2542,13 @@ cAudioManager::ProcessVehicleOneShots(cVehicleParams& params)
 			m_sQueueSample.m_nSampleIndex = SFX_TANK_TURRET;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_nCounter = 79;
-			m_sQueueSample.m_nFrequency = (3000 * eventVol / (96.0f / 2500.0f)) + 9000;
+			m_sQueueSample.m_nFrequency = RealMulToInt(eventVol / (96.0f / 2500.0f), 3000) + 9000;
 			m_sQueueSample.m_nPriority = 2;
 			m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 			m_sQueueSample.m_nFramesToPlay = 3;
 			m_sQueueSample.m_MaxDistance = VEHICLE_ONE_SHOT_CAR_TANK_TURRET_MAX_DIST;
-			Vol = (37 * eventVol / (96.0f / 2500.0f)) + VEHICLE_ONE_SHOT_CAR_TANK_TURRET_VOLUME;
-			maxDist = SQR(VEHICLE_ONE_SHOT_CAR_TANK_TURRET_MAX_DIST);
+			Vol = (int32)((37 * eventVol / (96.0f / 2500.0f)) + VEHICLE_ONE_SHOT_CAR_TANK_TURRET_VOLUME);
+			maxDist = SqrWide(VEHICLE_ONE_SHOT_CAR_TANK_TURRET_MAX_DIST);
 			bLoop = TRUE;
 			break;
 		default:
@@ -2580,14 +2580,14 @@ cAudioManager::ProcessTrainNoise(cVehicleParams& params)
 {
 	CTrain *train;
 	uint8 Vol;
-	float speedMultipler;
+	Real speedMultipler;
 
-	if (params.m_fDistance < SQR(TRAIN_NOISE_FAR_MAX_DIST)){
+	if (params.m_fDistance < SqrWide(TRAIN_NOISE_FAR_MAX_DIST)){
 		if (params.m_fVelocityChange > 0.0f) {
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 			train = (CTrain *)params.m_pVehicle;
 			speedMultipler = Min(1.0f, train->m_fSpeed * 250.0f / 51.0f);
-			Vol = (TRAIN_NOISE_VOLUME * speedMultipler);
+			Vol = (int32)((TRAIN_NOISE_VOLUME * speedMultipler));
 			if (train->m_fWagonPosition == 0.0f) {
 				m_sQueueSample.m_nVolume = ComputeVolume(Vol, TRAIN_NOISE_FAR_MAX_DIST, m_sQueueSample.m_fDistance);
 				if (m_sQueueSample.m_nVolume > 0) {
@@ -2609,7 +2609,7 @@ cAudioManager::ProcessTrainNoise(cVehicleParams& params)
 					AddSampleToRequestedQueue();
 				}
 			}
-			if (params.m_fDistance < SQR(TRAIN_NOISE_NEAR_MAX_DIST)) {
+			if (params.m_fDistance < SqrWide(TRAIN_NOISE_NEAR_MAX_DIST)) {
 				m_sQueueSample.m_nVolume = ComputeVolume(Vol, TRAIN_NOISE_NEAR_MAX_DIST, m_sQueueSample.m_fDistance);
 				if (m_sQueueSample.m_nVolume > 0) {
 					m_sQueueSample.m_nCounter = 33;
@@ -2640,16 +2640,16 @@ bool8
 cAudioManager::ProcessBoatEngine(cVehicleParams& params)
 {
 	CBoat *boat;
-	float padRelativeAccerate;
-	float gasPedal;
-	float padAccelerate;
+	Real padRelativeAccerate;
+	Real gasPedal;
+	Real padAccelerate;
 	uint8 Vol;
-	float oneShotVol;
+	Real oneShotVol;
 
 	static uint16 LastAccel = 0;
 	static uint8 LastVol = 0;
 
-	if (params.m_fDistance < SQR(BOAT_ENGINE_MAX_DIST)) {
+	if (params.m_fDistance < SqrWide(BOAT_ENGINE_MAX_DIST)) {
 		boat = (CBoat *)params.m_pVehicle;
 		if (params.m_nIndex == REEFER) {
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
@@ -2676,15 +2676,15 @@ cAudioManager::ProcessBoatEngine(cVehicleParams& params)
 			if (FindPlayerVehicle() == params.m_pVehicle) {
 				padAccelerate = Max(Pads[0].GetAccelerate(), Pads[0].GetBrake());
 				padRelativeAccerate = padAccelerate / 255.0f;
-				Vol = (BOAT_ENGINE_REEFER_ACCEL_VOLUME_MULT * padRelativeAccerate) + BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME;
-				m_sQueueSample.m_nFrequency = (3000 * padRelativeAccerate) + 6000;
+				Vol = (int32)((BOAT_ENGINE_REEFER_ACCEL_VOLUME_MULT * padRelativeAccerate) + BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME);
+				m_sQueueSample.m_nFrequency = RealMulToInt(padRelativeAccerate, 3000) + 6000;
 				if (!boat->bPropellerInWater)
 					m_sQueueSample.m_nFrequency = 11 * m_sQueueSample.m_nFrequency / 10;
 			} else {
 				gasPedal = Abs(boat->m_fGasPedal);
 				if (gasPedal > 0.0f) {
-					Vol = (BOAT_ENGINE_REEFER_ACCEL_VOLUME_MULT * gasPedal) + BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME;
-					m_sQueueSample.m_nFrequency = (3000 * gasPedal) + 6000;
+					Vol = (int32)((BOAT_ENGINE_REEFER_ACCEL_VOLUME_MULT * gasPedal) + BOAT_ENGINE_REEFER_ACCEL_MIN_VOLUME);
+					m_sQueueSample.m_nFrequency = RealMulToInt(gasPedal, 3000) + 6000;
 					if (!boat->bPropellerInWater)
 						m_sQueueSample.m_nFrequency = 11 * m_sQueueSample.m_nFrequency / 10;
 				} else {
@@ -2715,8 +2715,8 @@ cAudioManager::ProcessBoatEngine(cVehicleParams& params)
 			if (FindPlayerVehicle() == params.m_pVehicle) {
 				padAccelerate = Max(Pads[0].GetAccelerate(), Pads[0].GetBrake());
 				if (padAccelerate <= 20) {
-					Vol = BOAT_ENGINE_LOW_ACCEL_VOLUME - BOAT_ENGINE_LOW_ACCEL_VOLUME * padAccelerate / 40;
-					m_sQueueSample.m_nFrequency = 100 * padAccelerate + 11025;
+					Vol = (int32)(BOAT_ENGINE_LOW_ACCEL_VOLUME - BOAT_ENGINE_LOW_ACCEL_VOLUME * padAccelerate / 40);
+					m_sQueueSample.m_nFrequency = RealMulToInt(padAccelerate, 100) + 11025;
 					m_sQueueSample.m_nCounter = 39;
 					m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_IDLE;
 					if (LastAccel > 20) {
@@ -2724,20 +2724,20 @@ cAudioManager::ProcessBoatEngine(cVehicleParams& params)
 						PlayOneShot(m_sQueueSample.m_nEntityIndex, SOUND_BOAT_SLOWDOWN, oneShotVol);
 					}
 				} else {
-					Vol = BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT * padAccelerate / 255 + BOAT_ENGINE_HIGH_ACCEL_MIN_VOLUME;
-					m_sQueueSample.m_nFrequency = 4000 * padAccelerate / 255 + 8000;
+					Vol = (int32)(BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT * padAccelerate / 255 + BOAT_ENGINE_HIGH_ACCEL_MIN_VOLUME);
+					m_sQueueSample.m_nFrequency = RealMulToInt(padAccelerate, 4000) / 255 + 8000;
 					if (!boat->m_bIsAnchored)
 						m_sQueueSample.m_nFrequency = 11 * m_sQueueSample.m_nFrequency / 10;
 					m_sQueueSample.m_nCounter = 40;
 					m_sQueueSample.m_nSampleIndex = SFX_POLICE_BOAT_ACCEL;
 				}
 				LastVol = Vol;
-				LastAccel = padAccelerate;
+				LastAccel = (int32)(padAccelerate);
 			} else {
 				gasPedal = Abs(boat->m_fGasPedal);
 				if (gasPedal > 0.0f) {
-					Vol = (BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT * gasPedal) + BOAT_ENGINE_HIGH_ACCEL_MIN_VOLUME;
-					m_sQueueSample.m_nFrequency = (4000 * gasPedal) + 8000;
+					Vol = (int32)((BOAT_ENGINE_HIGH_ACCEL_VOLUME_MULT * gasPedal) + BOAT_ENGINE_HIGH_ACCEL_MIN_VOLUME);
+					m_sQueueSample.m_nFrequency = RealMulToInt(gasPedal, 4000) + 8000;
 					if (!boat->m_bIsAnchored)
 						m_sQueueSample.m_nFrequency = 11 * m_sQueueSample.m_nFrequency / 10;
 					m_sQueueSample.m_nCounter = 40;
@@ -2776,17 +2776,17 @@ cAudioManager::ProcessBoatEngine(cVehicleParams& params)
 bool8
 cAudioManager::ProcessBoatMovingOverWater(cVehicleParams& params)
 {
-	float velocityChange;
+	Real velocityChange;
 	uint8 Vol;
-	float multiplier;
+	Real multiplier;
 
-	if (params.m_fDistance < SQR(BOAT_MOVING_OVER_WATER_MAX_DIST)) {
+	if (params.m_fDistance < SqrWide(BOAT_MOVING_OVER_WATER_MAX_DIST)) {
 		velocityChange = Abs(params.m_fVelocityChange);
 		if (velocityChange > 0.0005f && ((CBoat*)params.m_pVehicle)->bBoatInWater) {
 			velocityChange = Min(0.75f, velocityChange);
 			multiplier = (velocityChange - 0.0005f) / (1499.0f / 2000.0f);
 			CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
-			Vol = (BOAT_MOVING_OVER_WATER_VOLUME * multiplier);
+			Vol = (int32)((BOAT_MOVING_OVER_WATER_VOLUME * multiplier));
 			m_sQueueSample.m_nVolume = ComputeVolume(Vol, BOAT_MOVING_OVER_WATER_MAX_DIST, m_sQueueSample.m_fDistance);
 			if (m_sQueueSample.m_nVolume > 0) {
 				m_sQueueSample.m_nCounter = 38;
@@ -2794,7 +2794,7 @@ cAudioManager::ProcessBoatMovingOverWater(cVehicleParams& params)
 				m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 				m_sQueueSample.m_bIs2D = FALSE;
 				m_sQueueSample.m_nPriority = 3;
-				m_sQueueSample.m_nFrequency = (6050 * multiplier) + 16000;
+				m_sQueueSample.m_nFrequency = RealMulToInt(multiplier, 6050) + 16000;
 				m_sQueueSample.m_nLoopCount = 0;
 				SET_EMITTING_VOLUME(Vol);
 				SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
@@ -2813,8 +2813,8 @@ cAudioManager::ProcessBoatMovingOverWater(cVehicleParams& params)
 }
 
 struct tHelicopterSampleData {
-	float m_fMaxDistance;
-	float m_fBaseDistance;
+	Real m_fMaxDistance;
+	Real m_fBaseDistance;
 	uint8 m_bBaseVolume;
 };
 static Const tHelicopterSampleData gHeliSfxRanges[3] = {{400, 380, 100}, {100, 70, MAX_VOLUME}, {60, 30, MAX_VOLUME}};
@@ -2823,12 +2823,12 @@ bool8
 cAudioManager::ProcessHelicopter(cVehicleParams& params)
 {
 	CHeli *heli;
-	float MaxDist;
-	float dist;
-	float baseDist;
+	Real MaxDist;
+	Real dist;
+	Real baseDist;
 	uint8 Vol;
 
-	if (params.m_fDistance < SQR(gHeliSfxRanges[0].m_fMaxDistance)) {
+	if (params.m_fDistance < SqrWide(gHeliSfxRanges[0].m_fMaxDistance)) {
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 		heli = (CHeli *)params.m_pVehicle;
 		for (uint32 i = 0; i < ARRAY_SIZE(gHeliSfxRanges); i++) {
@@ -2839,7 +2839,7 @@ cAudioManager::ProcessHelicopter(cVehicleParams& params)
 				if (dist < baseDist)
 					Vol = gHeliSfxRanges[i].m_bBaseVolume;
 				else
-					Vol = (gHeliSfxRanges[i].m_bBaseVolume * ((MaxDist - dist) / (MaxDist - baseDist)));
+					Vol = (int32)((gHeliSfxRanges[i].m_bBaseVolume * ((MaxDist - dist) / (MaxDist - baseDist))));
 			} else
 				return TRUE;
 
@@ -2898,9 +2898,9 @@ void
 cAudioManager::ProcessJumbo(cVehicleParams& params)
 {
 	CPlane *plane;
-	float position;
+	Real position;
 
-	if (params.m_fDistance < SQR(JUMBO_MAX_DIST)) {
+	if (params.m_fDistance < SqrWide(JUMBO_MAX_DIST)) {
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 		plane = (CPlane *)params.m_pVehicle;
 		DoJumboVolOffset();
@@ -2944,23 +2944,23 @@ cAudioManager::ProcessJumboAccel(CPlane *plane)
 {
 	uint32 engineFreq;
 	uint8 vol;
-	float modificator;
-	float freqMult;
+	Real modificator;
+	Real freqMult;
 
 	if (SetupJumboFlySound(20)) {
 		modificator = Min(1.0f, (plane->m_fSpeed - 0.103344f) * 1.6760077f);
-		if (SetupJumboRumbleSound(MAX_VOLUME * modificator) && SetupJumboTaxiSound((1.0f - modificator) * 75)) {
+		if (SetupJumboRumbleSound((int32)(MAX_VOLUME * modificator)) && SetupJumboTaxiSound((int32)((1.0f - modificator) * 75))) {
 			if (modificator >= 0.2f) {
 				freqMult = 1;
 				engineFreq = 22050;
 				vol = MAX_VOLUME;
 			} else {
 				freqMult = modificator * 5;
-				vol = freqMult * MAX_VOLUME;
-				engineFreq = freqMult * 6050 + 16000;
+				vol = (int32)(freqMult * MAX_VOLUME);
+				engineFreq = RealMulToInt(freqMult, 6050) + 16000;
 			}
 			SetupJumboEngineSound(vol, engineFreq);
-			SetupJumboWhineSound(18, 14600 * freqMult + 29500);
+			SetupJumboWhineSound(18, RealMulToInt(freqMult, 14600) + 29500);
 		}
 	}
 }
@@ -2968,10 +2968,10 @@ cAudioManager::ProcessJumboAccel(CPlane *plane)
 void
 cAudioManager::ProcessJumboTakeOff(CPlane *plane)
 {
-	float modificator = (PlanePathPosition[plane->m_nPlaneId] - TakeOffPoint) / 300;
-	if (SetupJumboFlySound((107 * modificator) + 20) && SetupJumboRumbleSound(MAX_VOLUME * (1.0f - modificator))) {
+	Real modificator = (PlanePathPosition[plane->m_nPlaneId] - TakeOffPoint) / 300;
+	if (SetupJumboFlySound((int32)((107 * modificator) + 20)) && SetupJumboRumbleSound((int32)(MAX_VOLUME * (1.0f - modificator)))) {
 		if (SetupJumboEngineSound(MAX_VOLUME, 22050))
-			SetupJumboWhineSound(18 * (1.0f - modificator), 44100);
+			SetupJumboWhineSound((int32)(18 * (1.0f - modificator)), 44100);
 	}
 }
 
@@ -2985,11 +2985,11 @@ cAudioManager::ProcessJumboFlying()
 void
 cAudioManager::ProcessJumboLanding(CPlane *plane)
 {
-	float modificator = (LandingPoint - PlanePathPosition[plane->m_nPlaneId]) / 350;
-	if (SetupJumboFlySound(107 * modificator + 20)) {
-		if (SetupJumboTaxiSound(75 * (1.0f - modificator))) {
+	Real modificator = (LandingPoint - PlanePathPosition[plane->m_nPlaneId]) / 350;
+	if (SetupJumboFlySound((int32)(107 * modificator + 20))) {
+		if (SetupJumboTaxiSound((int32)(75 * (1.0f - modificator)))) {
 			SetupJumboEngineSound(MAX_VOLUME, 22050);
-			SetupJumboWhineSound(18 * (1.0f - modificator), 14600 * modificator + 29500);
+			SetupJumboWhineSound((int32)(18 * (1.0f - modificator)), RealMulToInt(modificator, 14600) + 29500);
 		}
 	}
 }
@@ -2998,8 +2998,8 @@ void
 cAudioManager::ProcessJumboDecel(CPlane *plane)
 {
 	if (SetupJumboFlySound(20) && SetupJumboTaxiSound(75)) {
-		float modificator = Min(1.0f, (plane->m_fSpeed - 0.103344f) * 1.6760077f);
-		SetupJumboEngineSound(MAX_VOLUME * modificator, 6050 * modificator + 16000);
+		Real modificator = Min(1.0f, (plane->m_fSpeed - 0.103344f) * 1.6760077f);
+		SetupJumboEngineSound((int32)(MAX_VOLUME * modificator), RealMulToInt(modificator, 6050) + 16000);
 		SetupJumboWhineSound(18, 29500);
 	}
 }
@@ -3008,7 +3008,7 @@ bool8
 cAudioManager::SetupJumboTaxiSound(uint8 vol)
 {
 	if (m_sQueueSample.m_fDistance < JUMBO_ENGINE_SOUND_MAX_DIST) {
-		uint8 Vol = (vol >> 1) + ((vol >> 1) * m_sQueueSample.m_fDistance / JUMBO_ENGINE_SOUND_MAX_DIST);
+		uint8 Vol = (vol >> 1) + (int32)((vol >> 1) * m_sQueueSample.m_fDistance / JUMBO_ENGINE_SOUND_MAX_DIST);
 
 		if (m_sQueueSample.m_fDistance / JUMBO_ENGINE_SOUND_MAX_DIST < 0.7f)
 			Vol -= Vol * gJumboVolOffsetPercentage / 100;
@@ -3159,7 +3159,7 @@ cAudioManager::SetupJumboRumbleSound(uint8 Vol)
 int32
 cAudioManager::GetJumboTaxiFreq()
 {
-	return (1.0f / 180 * 10950 * m_sQueueSample.m_fDistance) + 22050;
+	return RealMulToInt(m_sQueueSample.m_fDistance, 10950) / 180 + 22050;
 }
 
 #pragma endregion Some jumbo crap
@@ -3189,7 +3189,7 @@ cAudioManager::ProcessPedHeadphones(cPedParams &params)
 	CAutomobile *veh;
 	uint8 Vol;
 
-	if (params.m_fDistance < SQR(PED_HEADPHONES_MAX_DIST)) {
+	if (params.m_fDistance < SqrWide(PED_HEADPHONES_MAX_DIST)) {
 		ped = params.m_pPed;
 		if (ped->bBodyPartJustCameOff && ped->m_bodyPartBleeding == PED_HEAD)
 			return;
@@ -3244,9 +3244,9 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 	bool8 stereo;
 	CWeapon *weapon;
 #ifdef FIX_BUGS
-	float maxDist = 0.0f; // uninitialized variable
+	Wide maxDist = Real(0); // uninitialized variable
 #else
-	float maxDist;
+	Wide maxDist;
 #endif
 
 	static uint8 iSound = 21;
@@ -3262,7 +3262,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 		case SOUND_FALL_COLLAPSE:
 			if (ped->bIsInTheAir)
 				continue;
-			maxDist = SQR(PED_ONE_SHOT_FALL_MAX_DIST);
+			maxDist = SqrWide(PED_ONE_SHOT_FALL_MAX_DIST);
 			Vol = m_anRandomTable[3] % 20 + PED_ONE_SHOT_FALL_VOLUME;
 			if (ped->m_nSurfaceTouched == SURFACE_WATER)
 				m_sQueueSample.m_nSampleIndex = (m_anRandomTable[3] % 4) + SFX_FOOTSTEP_WATER_1;
@@ -3291,7 +3291,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			Vol = m_anRandomTable[3] % 15 + PED_ONE_SHOT_STEP_VOLUME;
 			if (FindPlayerPed() != m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_pEntity)
 				Vol >>= 1;
-			maxDist = SQR(PED_ONE_SHOT_STEP_MAX_DIST);
+			maxDist = SqrWide(PED_ONE_SHOT_STEP_MAX_DIST);
 			switch (params.m_pPed->m_nSurfaceTouched) {
 			case SURFACE_GRASS:
 				sampleIndex = m_anRandomTable[1] % 5 + SFX_FOOTSTEP_GRASS_1;
@@ -3373,7 +3373,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			m_sQueueSample.m_nPriority = 3;
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_BULLET_ECHO_MAX_DIST;
-			maxDist = SQR(PED_ONE_SHOT_WEAPON_BULLET_ECHO_MAX_DIST);
+			maxDist = SqrWide(PED_ONE_SHOT_WEAPON_BULLET_ECHO_MAX_DIST);
 			m_sQueueSample.m_nLoopCount = 1;
 			RESET_LOOP_OFFSETS
 			Vol = m_anRandomTable[4] % 10 + PED_ONE_SHOT_WEAPON_BULLET_ECHO_VOLUME;
@@ -3396,7 +3396,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			m_sQueueSample.m_nPriority = 3;
 			m_sQueueSample.m_fSpeedMultiplier = 4.0f;
 			m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_FLAMETHROWER_FIRE_MAX_DIST;
-			maxDist = SQR(PED_ONE_SHOT_WEAPON_FLAMETHROWER_FIRE_MAX_DIST);
+			maxDist = SqrWide(PED_ONE_SHOT_WEAPON_FLAMETHROWER_FIRE_MAX_DIST);
 			m_sQueueSample.m_nLoopCount = 1;
 			RESET_LOOP_OFFSETS
 			Vol = PED_ONE_SHOT_WEAPON_FLAMETHROWER_FIRE_VOLUME;
@@ -3417,7 +3417,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				m_sQueueSample.m_nPriority = 3;
 				m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 				m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_COLT45_MAX_DIST;
-				maxDist = SQR(PED_ONE_SHOT_WEAPON_COLT45_MAX_DIST);
+				maxDist = SqrWide(PED_ONE_SHOT_WEAPON_COLT45_MAX_DIST);
 				m_sQueueSample.m_nLoopCount = 1;
 				RESET_LOOP_OFFSETS
 				Vol = m_anRandomTable[1] % 10 + PED_ONE_SHOT_WEAPON_COLT45_VOLUME;
@@ -3441,7 +3441,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				m_sQueueSample.m_nPriority = 1;
 				m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 				m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_ROCKETLAUNCHER_MAX_DIST;
-				maxDist = SQR(PED_ONE_SHOT_WEAPON_ROCKETLAUNCHER_MAX_DIST);
+				maxDist = SqrWide(PED_ONE_SHOT_WEAPON_ROCKETLAUNCHER_MAX_DIST);
 				m_sQueueSample.m_nLoopCount = 1;
 				RESET_LOOP_OFFSETS
 				Vol = m_anRandomTable[0] % 20 + PED_ONE_SHOT_WEAPON_ROCKETLAUNCHER_VOLUME;
@@ -3464,7 +3464,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				m_sQueueSample.m_nPriority = 3;
 				m_sQueueSample.m_fSpeedMultiplier = 4.0f;
 				m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_FLAMETHROWER_MAX_DIST;
-				maxDist = SQR(PED_ONE_SHOT_WEAPON_FLAMETHROWER_MAX_DIST);
+				maxDist = SqrWide(PED_ONE_SHOT_WEAPON_FLAMETHROWER_MAX_DIST);
 				m_sQueueSample.m_nLoopCount = 0;
 				SET_LOOP_OFFSETS(m_sQueueSample.m_nSampleIndex)
 				SET_EMITTING_VOLUME(PED_ONE_SHOT_WEAPON_FLAMETHROWER_VOLUME);
@@ -3488,7 +3488,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				m_sQueueSample.m_nPriority = 3;
 				m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 				m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_AK47_MAX_DIST;
-				maxDist = SQR(PED_ONE_SHOT_WEAPON_AK47_MAX_DIST);
+				maxDist = SqrWide(PED_ONE_SHOT_WEAPON_AK47_MAX_DIST);
 				m_sQueueSample.m_nLoopCount = 1;
 				RESET_LOOP_OFFSETS
 				Vol = m_anRandomTable[1] % 15 + PED_ONE_SHOT_WEAPON_AK47_VOLUME;
@@ -3506,7 +3506,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				m_sQueueSample.m_nPriority = 3;
 				m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 				m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_UZI_MAX_DIST;
-				maxDist = SQR(PED_ONE_SHOT_WEAPON_UZI_MAX_DIST);
+				maxDist = SqrWide(PED_ONE_SHOT_WEAPON_UZI_MAX_DIST);
 				m_sQueueSample.m_nLoopCount = 1;
 				RESET_LOOP_OFFSETS
 				Vol = m_anRandomTable[3] % 15 + PED_ONE_SHOT_WEAPON_UZI_VOLUME;
@@ -3524,7 +3524,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				m_sQueueSample.m_nPriority = 3;
 				m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 				m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_SNIPERRIFLE_MAX_DIST;
-				maxDist = SQR(PED_ONE_SHOT_WEAPON_SNIPERRIFLE_MAX_DIST);
+				maxDist = SqrWide(PED_ONE_SHOT_WEAPON_SNIPERRIFLE_MAX_DIST);
 				m_sQueueSample.m_nLoopCount = 1;
 				RESET_LOOP_OFFSETS
 				Vol = m_anRandomTable[4] % 10 + PED_ONE_SHOT_WEAPON_SNIPERRIFLE_VOLUME;
@@ -3548,7 +3548,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				m_sQueueSample.m_nPriority = 3;
 				m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 				m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_SHOTGUN_MAX_DIST;
-				maxDist = SQR(PED_ONE_SHOT_WEAPON_SHOTGUN_MAX_DIST);
+				maxDist = SqrWide(PED_ONE_SHOT_WEAPON_SHOTGUN_MAX_DIST);
 				m_sQueueSample.m_nLoopCount = 1;
 				RESET_LOOP_OFFSETS
 				Vol = m_anRandomTable[2] % 10 + PED_ONE_SHOT_WEAPON_SHOTGUN_VOLUME;
@@ -3572,7 +3572,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 				m_sQueueSample.m_nPriority = 3;
 				m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 				m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_M16_MAX_DIST;
-				maxDist = SQR(PED_ONE_SHOT_WEAPON_M16_MAX_DIST);
+				maxDist = SqrWide(PED_ONE_SHOT_WEAPON_M16_MAX_DIST);
 				m_sQueueSample.m_nLoopCount = 1;
 				RESET_LOOP_OFFSETS
 				Vol = m_anRandomTable[4] % 15 + PED_ONE_SHOT_WEAPON_M16_VOLUME;
@@ -3627,7 +3627,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			m_sQueueSample.m_nPriority = 5;
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_RELOAD_MAX_DIST;
-			maxDist = SQR(PED_ONE_SHOT_WEAPON_RELOAD_MAX_DIST);
+			maxDist = SqrWide(PED_ONE_SHOT_WEAPON_RELOAD_MAX_DIST);
 			m_sQueueSample.m_nLoopCount = 1;
 			RESET_LOOP_OFFSETS
 			SET_EMITTING_VOLUME(PED_ONE_SHOT_WEAPON_RELOAD_VOLUME);
@@ -3645,7 +3645,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			m_sQueueSample.m_nPriority = 7;
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_WEAPON_HIT_PED_MAX_DIST;
-			maxDist = SQR(PED_ONE_SHOT_WEAPON_HIT_PED_MAX_DIST);
+			maxDist = SqrWide(PED_ONE_SHOT_WEAPON_HIT_PED_MAX_DIST);
 			m_sQueueSample.m_nLoopCount = 1;
 			RESET_LOOP_OFFSETS
 			Vol = m_anRandomTable[0] % 20 + PED_ONE_SHOT_WEAPON_HIT_PED_VOLUME;
@@ -3662,7 +3662,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			m_sQueueSample.m_nPriority = 3;
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_PUNCH_MAX_DIST;
-			maxDist = SQR(PED_ONE_SHOT_PUNCH_MAX_DIST);
+			maxDist = SqrWide(PED_ONE_SHOT_PUNCH_MAX_DIST);
 			m_sQueueSample.m_nLoopCount = 1;
 			RESET_LOOP_OFFSETS
 			Vol = m_anRandomTable[2] % 20 + PED_ONE_SHOT_PUNCH_VOLUME;
@@ -3731,7 +3731,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			m_sQueueSample.m_nPriority = 3;
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_PUNCH_MAX_DIST;
-			maxDist = SQR(PED_ONE_SHOT_PUNCH_MAX_DIST);
+			maxDist = SqrWide(PED_ONE_SHOT_PUNCH_MAX_DIST);
 			m_sQueueSample.m_nLoopCount = 1;
 			RESET_LOOP_OFFSETS
 			Vol = m_anRandomTable[3] % 26 + PED_ONE_SHOT_PUNCH_VOLUME;
@@ -3749,7 +3749,7 @@ cAudioManager::ProcessPedOneShots(cPedParams &params)
 			m_sQueueSample.m_nPriority = 1;
 			m_sQueueSample.m_fSpeedMultiplier = 0.0f;
 			m_sQueueSample.m_MaxDistance = PED_ONE_SHOT_SPLASH_MAX_DIST;
-			maxDist = SQR(PED_ONE_SHOT_SPLASH_MAX_DIST);
+			maxDist = SqrWide(PED_ONE_SHOT_SPLASH_MAX_DIST);
 			m_sQueueSample.m_nLoopCount = 1;
 			RESET_LOOP_OFFSETS
 			Vol = m_anRandomTable[2] % 30 + PED_ONE_SHOT_SPLASH_PED_VOLUME;
@@ -3805,7 +3805,7 @@ cAudioManager::SetupPedComments(cPedParams &params, uint16 sound)
 {
 	CPed *ped = params.m_pPed;
 	uint8 Vol;
-	float maxDist;
+	Real maxDist;
 	tPedComment pedComment;
 
 	if (ped != nil) {
@@ -3860,7 +3860,7 @@ cAudioManager::SetupPedComments(cPedParams &params, uint16 sound)
 		}
 	}
 
-	if (params.m_fDistance < SQR(maxDist)) {
+	if (params.m_fDistance < SqrWide(maxDist)) {
 		CalculateDistance(params.m_bDistanceCalculated, params.m_fDistance);
 		if (sound != SOUND_PAGER) {
 			switch (sound) {
@@ -6442,7 +6442,7 @@ void
 cAudioManager::ProcessExplosions(int32 id)
 {
 	uint8 type;
-	float distSquared;
+	Wide distSquared;
 
 	for (uint8 i = 0; i < ARRAY_SIZE(gaExplosion); i++) {
 		if (CExplosion::GetExplosionActiveCounter(i) == 1) {
@@ -6494,7 +6494,7 @@ cAudioManager::ProcessExplosions(int32 id)
 			}
 			m_sQueueSample.m_vecPos = *CExplosion::GetExplosionPosition(i);
 			distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-			if (distSquared < SQR(m_sQueueSample.m_MaxDistance)) {
+			if (distSquared < SqrWide(m_sQueueSample.m_MaxDistance)) {
 				m_sQueueSample.m_fDistance = Sqrt(distSquared);
 				m_sQueueSample.m_nVolume = ComputeVolume(MAX_VOLUME, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
 				if (m_sQueueSample.m_nVolume > 0) {
@@ -6520,7 +6520,7 @@ cAudioManager::ProcessFires(int32 id)
 {
 	CEntity *entity;
 	uint8 Vol;
-	float distSquared;
+	Wide distSquared;
 
 	for (uint8 i = 0; i < NUM_FIRES; i++) {
 		if (gFireManager.m_aFires[i].m_bIsOngoing && gFireManager.m_aFires[i].m_bAudioSet) {
@@ -6561,7 +6561,7 @@ cAudioManager::ProcessFires(int32 id)
 			}
 			m_sQueueSample.m_vecPos = gFireManager.m_aFires[i].m_vecPos;
 			distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-			if (distSquared < SQR(m_sQueueSample.m_MaxDistance)) {
+			if (distSquared < SqrWide(m_sQueueSample.m_MaxDistance)) {
 				m_sQueueSample.m_fDistance = Sqrt(distSquared);
 				m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
 				if (m_sQueueSample.m_nVolume > 0) {
@@ -6589,8 +6589,8 @@ cAudioManager::ProcessWaterCannon(int32 id)
 	for (uint32 i = 0; i < NUM_WATERCANNONS; i++) {
 		if (CWaterCannons::aCannons[i].m_nId) {
 			m_sQueueSample.m_vecPos = CWaterCannons::aCannons[0].m_avecPos[CWaterCannons::aCannons[i].m_nCur];
-			float distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-			if (distSquared < SQR(WATER_CANNON_MAX_DIST)) {
+			Wide distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
+			if (distSquared < SqrWide(WATER_CANNON_MAX_DIST)) {
 				m_sQueueSample.m_fDistance = Sqrt(distSquared);
 #ifdef FIX_BUGS
 				m_sQueueSample.m_nVolume = ComputeVolume(WATER_CANNON_VOLUME, WATER_CANNON_MAX_DIST, m_sQueueSample.m_fDistance);
@@ -6601,7 +6601,7 @@ cAudioManager::ProcessWaterCannon(int32 id)
 #ifdef FIX_BUGS
 					m_sQueueSample.m_MaxDistance = WATER_CANNON_MAX_DIST;
 #else
-					m_sQueueSample.m_MaxDistance = SQR(WATER_CANNON_MAX_DIST);
+					m_sQueueSample.m_MaxDistance = SqrWide(WATER_CANNON_MAX_DIST);
 #endif
 					m_sQueueSample.m_nSampleIndex = SFX_JUMBO_TAXI;
 					m_sQueueSample.m_nBankIndex = SFX_BANK_0;
@@ -6643,7 +6643,7 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 {
 	CPlayerPed *playerPed;
 	uint8 Vol;
-	float distSquared;
+	Wide distSquared;
 
 	static uint8 iSound = 0;
 
@@ -6853,7 +6853,7 @@ cAudioManager::ProcessOneShotScriptObject(uint8 sound)
 	}
 
 	distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-	if (distSquared < SQR(m_sQueueSample.m_MaxDistance)) {
+	if (distSquared < SqrWide(m_sQueueSample.m_MaxDistance)) {
 		m_sQueueSample.m_fDistance = Sqrt(distSquared);
 		m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
 		if (m_sQueueSample.m_nVolume > 0) {
@@ -6872,8 +6872,8 @@ void
 cAudioManager::ProcessLoopingScriptObject(uint8 sound)
 {
 	uint8 Vol;
-	float distSquared;
-	float maxDistSquared;
+	Wide distSquared;
+	Wide maxDistSquared;
 	bool8 bLoadBank = FALSE;
 
 	switch (sound) {
@@ -6924,11 +6924,11 @@ cAudioManager::ProcessLoopingScriptObject(uint8 sound)
 		ProcessPoliceCellBeatingScriptObject(sound);
 		return;
 	case SCRIPT_SOUND_BANK_ALARM_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto BankAlarm;
 	case SCRIPT_SOUND_BANK_ALARM_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 BankAlarm:
 		m_sQueueSample.m_nSampleIndex = SFX_BANK_ALARM_1;
@@ -6941,11 +6941,11 @@ BankAlarm:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_POLICE_BALL_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto PoliceBall;
 	case SCRIPT_SOUND_POLICE_BALL_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 PoliceBall:
 		m_sQueueSample.m_nSampleIndex = SFX_POLICE_BALL_1;
@@ -6958,11 +6958,11 @@ PoliceBall:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_PARTY_1_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto Party1;
 	case SCRIPT_SOUND_PARTY_1_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 Party1:
 		m_sQueueSample.m_nSampleIndex = SFX_CLUB_1;
@@ -6975,11 +6975,11 @@ Party1:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_PARTY_2_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto Party2;
 	case SCRIPT_SOUND_PARTY_2_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 Party2:
 		m_sQueueSample.m_nSampleIndex = SFX_CLUB_2;
@@ -6992,11 +6992,11 @@ Party2:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_PARTY_3_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto Party3;
 	case SCRIPT_SOUND_PARTY_3_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 Party3:
 		m_sQueueSample.m_nSampleIndex = SFX_CLUB_3;
@@ -7009,11 +7009,11 @@ Party3:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_PARTY_4_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto Party4;
 	case SCRIPT_SOUND_PARTY_4_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 Party4:
 		m_sQueueSample.m_nSampleIndex = SFX_CLUB_4;
@@ -7026,11 +7026,11 @@ Party4:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_PARTY_5_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto Party5;
 	case SCRIPT_SOUND_PARTY_5_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 Party5:
 		m_sQueueSample.m_nSampleIndex = SFX_CLUB_5;
@@ -7043,11 +7043,11 @@ Party5:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_PARTY_6_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto Party6;
 	case SCRIPT_SOUND_PARTY_6_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 Party6:
 		m_sQueueSample.m_nSampleIndex = SFX_CLUB_6;
@@ -7060,11 +7060,11 @@ Party6:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_PARTY_7_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto Party7;
 	case SCRIPT_SOUND_PARTY_7_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 Party7:
 		m_sQueueSample.m_nSampleIndex = SFX_CLUB_7;
@@ -7077,11 +7077,11 @@ Party7:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_PARTY_8_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto Party8;
 	case SCRIPT_SOUND_PARTY_8_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 Party8:
 		m_sQueueSample.m_nSampleIndex = SFX_CLUB_8;
@@ -7094,11 +7094,11 @@ Party8:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_PARTY_9_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto Party9;
 	case SCRIPT_SOUND_PARTY_9_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 Party9:
 		m_sQueueSample.m_nSampleIndex = SFX_CLUB_9;
@@ -7111,11 +7111,11 @@ Party9:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_PARTY_10_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto Party10;
 	case SCRIPT_SOUND_PARTY_10_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 Party10:
 		m_sQueueSample.m_nSampleIndex = SFX_CLUB_10;
@@ -7128,11 +7128,11 @@ Party10:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_PARTY_11_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto Party11;
 	case SCRIPT_SOUND_PARTY_11_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 Party11:
 		m_sQueueSample.m_nSampleIndex = SFX_CLUB_11;
@@ -7145,11 +7145,11 @@ Party11:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_PARTY_12_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto Party12;
 	case SCRIPT_SOUND_PARTY_12_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 Party12:
 		m_sQueueSample.m_nSampleIndex = SFX_CLUB_12;
@@ -7162,11 +7162,11 @@ Party12:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_PARTY_13_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto Party13;
 	case SCRIPT_SOUND_PARTY_13_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 Party13:
 		m_sQueueSample.m_nSampleIndex = SFX_CLUB_RAGGA;
@@ -7179,11 +7179,11 @@ Party13:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_STRIP_CLUB_LOOP_1_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto StripClub1;
 	case SCRIPT_SOUND_STRIP_CLUB_LOOP_1_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 StripClub1:
 		m_sQueueSample.m_nSampleIndex = SFX_STRIP_CLUB_1;
@@ -7196,11 +7196,11 @@ StripClub1:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_STRIP_CLUB_LOOP_2_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto StripClub2;
 	case SCRIPT_SOUND_STRIP_CLUB_LOOP_2_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 StripClub2:
 		m_sQueueSample.m_nSampleIndex = SFX_STRIP_CLUB_2;
@@ -7213,11 +7213,11 @@ StripClub2:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_PARTY_1_LOOP:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto Party1; // BUG? Shouldn't this be Frankie piano?
 	case SCRIPT_SOUND_FRANKIE_PIANO:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 		m_sQueueSample.m_nSampleIndex = SFX_PIANO_BAR_1;
 		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PIANO_BAR;
@@ -7229,11 +7229,11 @@ StripClub2:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_DOG_FOOD_FACTORY_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto DogFoodFactory;
 	case SCRIPT_SOUND_DOG_FOOD_FACTORY_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 DogFoodFactory:
 		m_sQueueSample.m_nSampleIndex = SFX_DOG_FOOD_FACTORY;
@@ -7246,11 +7246,11 @@ DogFoodFactory:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_CHINATOWN_RESTAURANT_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto ChinatownRestaurant;
 	case SCRIPT_SOUND_CHINATOWN_RESTAURANT_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 ChinatownRestaurant:
 		m_sQueueSample.m_nSampleIndex = SFX_RESTAURANT_CHINATOWN;
@@ -7263,11 +7263,11 @@ ChinatownRestaurant:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_CIPRIANI_RESAURANT_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto CiprianiRestaurant;
 	case SCRIPT_SOUND_CIPRIANI_RESAURANT_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 CiprianiRestaurant:
 		m_sQueueSample.m_nSampleIndex = SFX_RESTAURANT_ITALY;
@@ -7280,11 +7280,11 @@ CiprianiRestaurant:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_47_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto GenericRestaurant1;
 	case SCRIPT_SOUND_46_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 GenericRestaurant1:
 		m_sQueueSample.m_nSampleIndex = SFX_RESTAURANT_GENERIC_1;
@@ -7297,11 +7297,11 @@ GenericRestaurant1:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_MARCO_BISTRO_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto GenericRestaurant2;
 	case SCRIPT_SOUND_MARCO_BISTRO_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 GenericRestaurant2:
 		m_sQueueSample.m_nSampleIndex = SFX_RESTAURANT_GENERIC_2;
@@ -7314,11 +7314,11 @@ GenericRestaurant2:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_RAVE_LOOP_INDUSTRIAL_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto RaveLoop;
 	case SCRIPT_SOUND_RAVE_LOOP_INDUSTRIAL_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 RaveLoop:
 		m_sQueueSample.m_nSampleIndex = SFX_RAVE_INDUSTRIAL;
@@ -7332,12 +7332,12 @@ RaveLoop:
 		break;
 	case SCRIPT_SOUND_RAVE_1_LOOP_L:
 	case SCRIPT_SOUND_RAVE_2_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto Rave1;
 	case SCRIPT_SOUND_RAVE_1_LOOP_S:
 	case SCRIPT_SOUND_RAVE_2_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 Rave1:
 		m_sQueueSample.m_nSampleIndex = SFX_RAVE_COMMERCIAL;
@@ -7350,11 +7350,11 @@ Rave1:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_RAVE_3_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 		goto Rave3;
 	case SCRIPT_SOUND_RAVE_3_LOOP_S:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 Rave3:
 		m_sQueueSample.m_nSampleIndex = SFX_RAVE_SUBURBAN;
@@ -7367,7 +7367,7 @@ Rave3:
 		m_sQueueSample.m_fSpeedMultiplier = 2.0f;
 		break;
 	case SCRIPT_SOUND_PRETEND_FIRE_LOOP:
-		maxDistSquared = SQR(FIRE_DEFAULT_MAX_DIST);
+		maxDistSquared = SqrWide(FIRE_DEFAULT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = FIRE_DEFAULT_MAX_DIST;
 		m_sQueueSample.m_nSampleIndex = SFX_CAR_ON_FIRE;
 		m_sQueueSample.m_nBankIndex = SFX_BANK_0;
@@ -7409,15 +7409,15 @@ cAudioManager::ProcessPornCinema(uint8 sound)
 	eSfxSample sample;
 	uint32 time;
 	int32 rand;
-	float distSquared;
-	float maxDistSquared;
+	Wide distSquared;
+	Wide maxDistSquared;
 
 	switch (sound) {
 	case SCRIPT_SOUND_PORN_CINEMA_1_S:
 	case SCRIPT_SOUND_MISTY_SEX_S:
 		m_sQueueSample.m_nSampleIndex = SFX_PORN_1_LOOP;
 		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_1;
-		maxDistSquared = SQR(PORN_CINEMA_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(PORN_CINEMA_SHORT_MAX_DIST);
 		sample = SFX_PORN_1_GROAN_1;
 		m_sQueueSample.m_MaxDistance = PORN_CINEMA_SHORT_MAX_DIST;
 		break;
@@ -7425,35 +7425,35 @@ cAudioManager::ProcessPornCinema(uint8 sound)
 	case SCRIPT_SOUND_MISTY_SEX_L:
 		m_sQueueSample.m_nSampleIndex = SFX_PORN_1_LOOP;
 		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_1;
-		maxDistSquared = SQR(PORN_CINEMA_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(PORN_CINEMA_LONG_MAX_DIST);
 		sample = SFX_PORN_1_GROAN_1;
 		m_sQueueSample.m_MaxDistance = PORN_CINEMA_LONG_MAX_DIST;
 		break;
 	case SCRIPT_SOUND_PORN_CINEMA_2_S:
 		m_sQueueSample.m_nSampleIndex = SFX_PORN_2_LOOP;
 		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_2;
-		maxDistSquared = SQR(PORN_CINEMA_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(PORN_CINEMA_SHORT_MAX_DIST);
 		sample = SFX_PORN_2_GROAN_1;
 		m_sQueueSample.m_MaxDistance = PORN_CINEMA_SHORT_MAX_DIST;
 		break;
 	case SCRIPT_SOUND_PORN_CINEMA_2_L:
 		m_sQueueSample.m_nSampleIndex = SFX_PORN_2_LOOP;
 		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_2;
-		maxDistSquared = SQR(PORN_CINEMA_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(PORN_CINEMA_LONG_MAX_DIST);
 		sample = SFX_PORN_2_GROAN_1;
 		m_sQueueSample.m_MaxDistance = PORN_CINEMA_LONG_MAX_DIST;
 		break;
 	case SCRIPT_SOUND_PORN_CINEMA_3_S:
 		m_sQueueSample.m_nSampleIndex = SFX_PORN_3_LOOP;
 		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_3;
-		maxDistSquared = SQR(PORN_CINEMA_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(PORN_CINEMA_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = PORN_CINEMA_SHORT_MAX_DIST;
 		sample = SFX_PORN_3_GROAN_1;
 		break;
 	case SCRIPT_SOUND_PORN_CINEMA_3_L:
 		m_sQueueSample.m_nSampleIndex = SFX_PORN_3_LOOP;
 		m_sQueueSample.m_nBankIndex = SFX_BANK_BUILDING_PORN_3;
-		maxDistSquared = SQR(PORN_CINEMA_LONG_MAX_DIST);
+		maxDistSquared = SqrWide(PORN_CINEMA_LONG_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = PORN_CINEMA_LONG_MAX_DIST;
 		sample = SFX_PORN_3_GROAN_1;
 		break;
@@ -7519,13 +7519,13 @@ cAudioManager::ProcessPornCinema(uint8 sound)
 void
 cAudioManager::ProcessWorkShopScriptObject(uint8 sound)
 {
-	float distSquared;
-	float maxDistSquared;
+	Wide distSquared;
+	Wide maxDistSquared;
 
 	switch (sound) {
 	case SCRIPT_SOUND_WORK_SHOP_LOOP_S:
 	case SCRIPT_SOUND_WORK_SHOP_LOOP_L:
-		maxDistSquared = SQR(WORK_SHOP_MAX_DIST);
+		maxDistSquared = SqrWide(WORK_SHOP_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = WORK_SHOP_MAX_DIST;
 		break;
 	default:
@@ -7566,13 +7566,13 @@ void
 cAudioManager::ProcessSawMillScriptObject(uint8 sound)
 {
 	uint32 time;
-	float distSquared;
-	float maxDistSquared;
+	Wide distSquared;
+	Wide maxDistSquared;
 
 	switch (sound) {
 	case SCRIPT_SOUND_SAWMILL_LOOP_S:
 	case SCRIPT_SOUND_SAWMILL_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 		break;
 	default:
@@ -7635,12 +7635,12 @@ cAudioManager::ProcessSawMillScriptObject(uint8 sound)
 void
 cAudioManager::ProcessLaunderetteScriptObject(uint8 sound)
 {
-	float maxDistSquared;
+	Wide maxDistSquared;
 
 	switch (sound) {
 	case SCRIPT_SOUND_LAUNDERETTE_LOOP_S:
 	case SCRIPT_SOUND_LAUNDERETTE_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 		break;
 	default:
@@ -7650,7 +7650,7 @@ cAudioManager::ProcessLaunderetteScriptObject(uint8 sound)
 		break;
 #endif
 	}
-	float distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
+	Wide distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
 	if (distSquared < maxDistSquared) {
 #ifdef GTA_PS2
 		if (!LoadBankIfNecessary(SFX_BANK_BUILDING_LAUNDERETTE))
@@ -7699,13 +7699,13 @@ cAudioManager::ProcessShopScriptObject(uint8 sound)
 {
 	uint32 time;
 	int32 rand;
-	float distSquared;
-	float maxDistSquared;
+	Wide distSquared;
+	Wide maxDistSquared;
 
 	switch (sound) {
 	case SCRIPT_SOUND_SHOP_LOOP_S:
 	case SCRIPT_SOUND_SHOP_LOOP_L:
-		maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+		maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 		m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 		break;
 	default:
@@ -7767,18 +7767,18 @@ cAudioManager::ProcessShopScriptObject(uint8 sound)
 void
 cAudioManager::ProcessAirportScriptObject(uint8 sound)
 {
-	float maxDistSquared;
+	Wide maxDistSquared;
 	static uint8 iSound = 0;
 
 	uint32 time = CTimer::GetTimeInMilliseconds();
 	if (time > gAirportNextTime) {
 		switch (sound) {
 		case SCRIPT_SOUND_AIRPORT_LOOP_S:
-			maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+			maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 			m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 			break;
 		case SCRIPT_SOUND_AIRPORT_LOOP_L:
-			maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+			maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 			m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 			break;
 		default:
@@ -7788,7 +7788,7 @@ cAudioManager::ProcessAirportScriptObject(uint8 sound)
 			break;
 #endif
 		}
-		float distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
+		Wide distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
 		if (distSquared < maxDistSquared) {
 #ifdef GTA_PS2
 			if (!LoadBankIfNecessary(SFX_BANK_BUILDING_AIRPORT))
@@ -7820,7 +7820,7 @@ cAudioManager::ProcessAirportScriptObject(uint8 sound)
 void
 cAudioManager::ProcessCinemaScriptObject(uint8 sound)
 {
-	float maxDistSquared;
+	Wide maxDistSquared;
 	uint8 Vol;
 
 	static uint8 iSound = 0;
@@ -7829,11 +7829,11 @@ cAudioManager::ProcessCinemaScriptObject(uint8 sound)
 	if (time > gCinemaNextTime) {
 		switch (sound) {
 		case SCRIPT_SOUND_CINEMA_LOOP_S:
-			maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+			maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 			m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 			break;
 		case SCRIPT_SOUND_CINEMA_LOOP_L:
-			maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+			maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 			m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 			break;
 		default:
@@ -7843,7 +7843,7 @@ cAudioManager::ProcessCinemaScriptObject(uint8 sound)
 			break;
 #endif
 		}
-		float distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
+		Wide distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
 		if (distSquared < maxDistSquared) {
 #ifdef GTA_PS2
 			if (!LoadBankIfNecessary(SFX_BANK_BUILDING_CINEMA))
@@ -7879,8 +7879,8 @@ cAudioManager::ProcessDocksScriptObject(uint8 sound)
 {
 	uint32 time;
 	uint8 Vol;
-	float distSquared;
-	float maxDistSquared;
+	Wide distSquared;
+	Wide maxDistSquared;
 
 	static uint8 iSound = 0;
 
@@ -7888,11 +7888,11 @@ cAudioManager::ProcessDocksScriptObject(uint8 sound)
 	if (time > gDocksNextTime) {
 		switch (sound) {
 		case SCRIPT_SOUND_DOCKS_LOOP_S:
-			maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+			maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 			m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 			break;
 		case SCRIPT_SOUND_DOCKS_LOOP_L:
-			maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+			maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 			m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 			break;
 		default:
@@ -7937,8 +7937,8 @@ cAudioManager::ProcessHomeScriptObject(uint8 sound)
 {
 	uint32 time;
 	uint8 Vol;
-	float dist;
-	float maxDistSquared;
+	Wide dist;	// squared
+	Wide maxDistSquared;
 
 	static uint8 iSound = 0;
 
@@ -7946,11 +7946,11 @@ cAudioManager::ProcessHomeScriptObject(uint8 sound)
 	if (time > gHomeNextTime) {
 		switch (sound) {
 		case SCRIPT_SOUND_HOME_LOOP_S:
-			maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+			maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 			m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 			break;
 		case SCRIPT_SOUND_HOME_LOOP_L:
-			maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+			maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 			m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 			break;
 		default:
@@ -7996,19 +7996,19 @@ cAudioManager::ProcessPoliceCellBeatingScriptObject(uint8 sound)
 	uint32 time = CTimer::GetTimeInMilliseconds();
 	int32 sampleIndex;
 	uint8 Vol;
-	float distSquared;
-	float maxDistSquared;
+	Wide distSquared;
+	Wide maxDistSquared;
 
 	static uint8 iSound = 0;
 
 	if (time > gCellNextTime) {
 		switch (sound) {
 		case SCRIPT_SOUND_POLICE_CELL_BEATING_LOOP_S:
-			maxDistSquared = SQR(SCRIPT_OBJECT_SHORT_MAX_DIST);
+			maxDistSquared = SqrWide(SCRIPT_OBJECT_SHORT_MAX_DIST);
 			m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_SHORT_MAX_DIST;
 			break;
 		case SCRIPT_SOUND_POLICE_CELL_BEATING_LOOP_L:
-			maxDistSquared = SQR(SCRIPT_OBJECT_LONG_MAX_DIST);
+			maxDistSquared = SqrWide(SCRIPT_OBJECT_LONG_MAX_DIST);
 			m_sQueueSample.m_MaxDistance = SCRIPT_OBJECT_LONG_MAX_DIST;
 			break;
 		default:
@@ -8065,13 +8065,13 @@ cAudioManager::ProcessWeather(int32 id)
 			m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_2;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_0;
 			m_sQueueSample.m_nFrequency = RandomDisplacement(500) + 4000;
-			Vol = (m_asAudioEntities[id].m_afVolume[0] * 10.0f * 0.1f);
+			Vol = (int32)((m_asAudioEntities[id].m_afVolume[0] * 10.0f * 0.1f));
 			Vol += 35;
 		} else {
 			m_sQueueSample.m_nSampleIndex = SFX_EXPLOSION_1;
 			m_sQueueSample.m_nBankIndex = SFX_BANK_GENERIC_EXTRA;
 			m_sQueueSample.m_nFrequency = RandomDisplacement(500) + 4000;
-			Vol = ((m_asAudioEntities[id].m_afVolume[0] - 10.0f) * 10.0f * 0.1f);
+			Vol = (int32)(((m_asAudioEntities[id].m_afVolume[0] - 10.0f) * 10.0f * 0.1f));
 			Vol += 40;
 		}
 		m_sQueueSample.m_nVolume = Vol;
@@ -8307,7 +8307,7 @@ void
 cAudioManager::ProcessCrane()
 {
 	CCrane *crane = (CCrane *)m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_pEntity;
-	float distSquared;
+	Wide distSquared;
 	bool8 distCalculated = FALSE;
 
 	if (crane) {
@@ -8315,7 +8315,7 @@ cAudioManager::ProcessCrane()
 			if (crane->m_nCraneState != CCrane::IDLE) {
 				m_sQueueSample.m_vecPos = crane->m_pCraneEntity->GetPosition();
 				distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-				if (distSquared < SQR(CRANE_MAX_DIST)) {
+				if (distSquared < SqrWide(CRANE_MAX_DIST)) {
 					CalculateDistance(distCalculated, distSquared);
 					m_sQueueSample.m_nVolume = ComputeVolume(CRANE_VOLUME, CRANE_MAX_DIST, m_sQueueSample.m_fDistance);
 					if (m_sQueueSample.m_nVolume > 0) {
@@ -8382,8 +8382,8 @@ cAudioManager::ProcessProjectiles()
 			m_sQueueSample.m_fSpeedMultiplier = 4.0f;
 			m_sQueueSample.m_nFramesToPlay = 3;
 			m_sQueueSample.m_vecPos = CProjectileInfo::ms_apProjectile[i]->GetPosition();
-			float distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-			if (distSquared < SQR(m_sQueueSample.m_MaxDistance)) {
+			Wide distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
+			if (distSquared < SqrWide(m_sQueueSample.m_MaxDistance)) {
 				m_sQueueSample.m_fDistance = Sqrt(distSquared);
 				m_sQueueSample.m_nVolume = ComputeVolume(Vol, m_sQueueSample.m_MaxDistance, m_sQueueSample.m_fDistance);
 				if (m_sQueueSample.m_nVolume > 0) {
@@ -8409,7 +8409,7 @@ cAudioManager::ProcessGarages()
 	uint8 state;
 	uint32 sampleIndex;
 	uint8 j;
-	float distSquared;
+	Wide distSquared;
 	bool8 distCalculated;
 
 	static uint8 iSound = 32;
@@ -8427,7 +8427,7 @@ cAudioManager::ProcessGarages()
 		m_sQueueSample.m_vecPos = entity->GetPosition();
 		distCalculated = FALSE;
 		distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-		if (distSquared < SQR(GARAGES_MAX_DIST)) {
+		if (distSquared < SqrWide(GARAGES_MAX_DIST)) {
 			state = CGarages::aGarages[i].m_eGarageState;
 			if (state == GS_OPENING || state == GS_CLOSING || state == GS_AFTERDROPOFF) {
 				CalculateDistance(distCalculated, distSquared);
@@ -8487,7 +8487,7 @@ CheckGarageEvents:
 			switch (m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_awAudioEvent[j]) {
 			case SOUND_GARAGE_DOOR_CLOSED:
 			case SOUND_GARAGE_DOOR_OPENED:
-				if (distSquared < SQR(GARAGES_MAX_DIST)) {
+				if (distSquared < SqrWide(GARAGES_MAX_DIST)) {
 					CalculateDistance(distCalculated, distSquared);
 					m_sQueueSample.m_nVolume = ComputeVolume(GARAGES_DOOR_VOLUME, GARAGES_MAX_DIST, m_sQueueSample.m_fDistance);
 					if (m_sQueueSample.m_nVolume > 0) {
@@ -8529,12 +8529,12 @@ CheckGarageEvents:
 void
 cAudioManager::ProcessFireHydrant()
 {
-	float distSquared;
+	Wide distSquared;
 	bool8 distCalculated = FALSE;
 
 	m_sQueueSample.m_vecPos = ((CParticleObject*)m_asAudioEntities[m_sQueueSample.m_nEntityIndex].m_pEntity)->GetPosition();
 	distSquared = GetDistanceSquared(m_sQueueSample.m_vecPos);
-	if (distSquared < SQR(FIRE_HYDRANT_MAX_DIST)) {
+	if (distSquared < SqrWide(FIRE_HYDRANT_MAX_DIST)) {
 		CalculateDistance(distCalculated, distSquared);
 		m_sQueueSample.m_nVolume = ComputeVolume(FIRE_HYDRANT_VOLUME, FIRE_HYDRANT_MAX_DIST, m_sQueueSample.m_fDistance);
 		if (m_sQueueSample.m_nVolume > 0) {
@@ -8562,13 +8562,13 @@ cAudioManager::ProcessFireHydrant()
 void
 cAudioManager::ProcessBridge()
 {
-	float dist;
+	Wide dist;	// squared
 	bool8 distCalculated = FALSE;
 
 	if (CBridge::pLiftRoad) {
 		m_sQueueSample.m_vecPos = CBridge::pLiftRoad->GetPosition();
 		dist = GetDistanceSquared(m_sQueueSample.m_vecPos);
-		if (dist < SQR(BRIDGE_MAX_DIST)) {
+		if (dist < SqrWide(BRIDGE_MAX_DIST)) {
 			CalculateDistance(distCalculated, dist);
 			switch (CBridge::State) {
 			case STATE_BRIDGE_LOCKED:
@@ -8646,7 +8646,7 @@ cAudioManager::ProcessBridgeMotor()
 void
 cAudioManager::ProcessBridgeOneShots()
 {
-	float maxDist;
+	Real maxDist;
 
 	if (CBridge::State == STATE_LIFT_PART_IS_UP && CBridge::OldState == STATE_LIFT_PART_MOVING_UP) {
 		maxDist = BRIDGE_MOTOR_MAX_DIST;
@@ -8800,7 +8800,7 @@ cAudioManager::GetMissionAudioLoadingStatus()
 }
 
 void
-cAudioManager::SetMissionAudioLocation(float x, float y, float z)
+cAudioManager::SetMissionAudioLocation(Real x, Real y, Real z)
 {
 	if (m_bIsInitialised) {
 		m_bIsMissionAudio2D = FALSE;
@@ -8844,10 +8844,10 @@ cAudioManager::ClearMissionAudio()
 void
 cAudioManager::ProcessMissionAudio()
 {
-	float dist;
+	Real dist;
 	uint8 Vol;
 	uint8 pan;
-	float distSquared;
+	Wide distSquared;
 	CVector vec;
 
 	static uint8 nCheckPlayingDelay = 0;
@@ -8936,7 +8936,7 @@ cAudioManager::ProcessMissionAudio()
 #endif
 					} else {
 						distSquared = GetDistanceSquared(m_vecMissionAudioPosition);
-						if (distSquared < SQR(MISSION_AUDIO_MAX_DIST)) {
+						if (distSquared < SqrWide(MISSION_AUDIO_MAX_DIST)) {
 							dist = Sqrt(distSquared);
 							Vol = ComputeVolume(MISSION_AUDIO_VOLUME, MISSION_AUDIO_MAX_DIST, dist);
 							TranslateEntity(&m_vecMissionAudioPosition, &vec);
