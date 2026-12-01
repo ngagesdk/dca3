@@ -129,7 +129,7 @@ editing the Dreamcast sources. The Dreamcast build is unaffected.
   30 fps frames in thirds of a ms; gaps above 10 s are clamped. The ms
   getters use `step * 20` (exact) instead of `step / 50 * 1000`.
 * **Audit for silent squared distances**: build with `-DFX_AUDIT_WIDE` and
-  the Wide→Real conversion becomes explicit, so every place a squared
+  the Wide->Real conversion becomes explicit, so every place a squared
   distance lands in a Real is a compile error. Run it after each batch
   (all converted directories are clean as of 2026-11-30). Hand-written
   `x * x` / `sq(var)` squares are Real×Real and are not caught: grep them.

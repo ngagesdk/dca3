@@ -16,7 +16,7 @@ only *reads* these formats; no IEEE floats reach the device.
 | collision (`models/Coll`) | 3.6 MB | ~3 MB est. | dca3's compressed format |
 | animations (`ped.ifp`, `cuts.img`) | 45.6 MB | ~15–20 MB est. | int16 keyframes |
 | radio, police, chat (4.4 h) | 522 MB | **127 MB** @16 kHz / 87 MB @11 kHz | mono 4-bit IMA ADPCM (stereo 32 kHz ADPCM in the PC data) |
-| sound effects (`sfx.RAW`, 3,032 samples, mostly 12 kHz) | 81 MB | ~20 MB | 16-bit PCM → 4-bit IMA ADPCM, rates kept |
+| sound effects (`sfx.RAW`, 3,032 samples, mostly 12 kHz) | 81 MB | ~20 MB | 16-bit PCM -> 4-bit IMA ADPCM, rates kept |
 | mission dialogue + cutscene audio (55 min WAV/MP3) | 58 MB | ~26 MB | 16 kHz mono ADPCM (no MP3 decoding on a 104 MHz ARM) |
 | HUD, fonts, frontend, loading screens (other TXDs) | ~45 MB | ~3 MB est. | as textures; console-button TXDs dropped |
 | data, text | ~11 MB | ~11 MB | as is |
@@ -34,8 +34,8 @@ So 512 MB fits with room to spare; 256 MB fits with the radio at 11 kHz.
   colours: 3,325 textures), PAL8 (≤256, median-cut above that: 4,498), never
   RAW16. On the device the indices expand to 16-bit texels unless CLUT
   textures work (see below).
-* Alpha: binary alpha (fences, foliage) → colour key below 50%. Partial alpha
-  (glass, smoke; 769 textures) → only near-zero alpha is keyed, the rest keeps
+* Alpha: binary alpha (fences, foliage) -> colour key below 50%. Partial alpha
+  (glass, smoke; 769 textures) -> only near-zero alpha is keyed, the rest keeps
   its colour and the texture is flagged `NG_TEXF_TRANSLUCENT` for a fixed 50%
   blend (CNRenderer only has constant blend factors, no per-texel alpha).
 * One stray PS2-format TXD in the PC data (`ISLANDLODCOMINDNT.TXD`) gets grey
@@ -61,5 +61,5 @@ So 512 MB fits with room to spare; 256 MB fits with the radio at 11 kHz.
 1. Models: N-Gage native geometry for `gta3_render` (baker reads PC DFFs with
    librw on the host; device reads native data chunks).
 2. IMG writer: rebuild `gta3.img`/`gta3.dir` from baked entries.
-3. Audio baker (ffmpeg → IMA ADPCM) once the sound backend exists.
+3. Audio baker (ffmpeg -> IMA ADPCM) once the sound backend exists.
 4. Animations, collision, HUD/front-end TXDs.
