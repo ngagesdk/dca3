@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout dca3
+    - name: Checkout gta3
       uses: actions/checkout@v7
       with:
         path: projects/gta3
